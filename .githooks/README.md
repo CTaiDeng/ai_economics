@@ -1,5 +1,13 @@
 # 自定义 Git Hooks 使用说明
 
+## 许可范围
+
+本项目原创钩子与辅助脚本采用 [Apache License 2.0](../LICENSE)。Git LFS 提供的 `post-commit`、`pre-push` 保留 MIT 许可。
+
+`post-checkout`、`post-merge` 中的 Git LFS 可用性检查及调用沿用 MIT 许可，仓库清理逻辑采用 Apache 2.0。两份文件的 SPDX 表达式为 `Apache-2.0 AND MIT`。四个钩子的文件头均保留 Git LFS 的版权声明和完整 MIT 条款。
+
+## 使用方法
+
 本目录包含以下钩子与文件：
 
 - `prepare-commit-msg`：当提交信息为空或为 `update` 时，基于已暂存改动自动生成提交信息（默认中文，可通过 `COMMIT_MSG_LANG=en` 输出英文）。当检测到“空信息”时，会先预填占位符 `update`，随后再触发自动生成。

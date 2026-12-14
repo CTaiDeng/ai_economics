@@ -1,12 +1,11 @@
 #!/usr/bin/env pwsh
 # SPDX-FileCopyrightText: 2026 GaoZheng
-# SPDX-License-Identifier: MIT
-# Full license: LICENSES/MIT.txt (repository root)
+# SPDX-License-Identifier: Apache-2.0
+# Full license: LICENSE (repository root)
 
 <#
   Clean workspace generated files:
-  - clear out/ while keeping out/pycache (the governed PYTHONPYCACHEPREFIX),
-    out/write_back, out/adversarial_scripts, and out/evidence_persistence;
+  - clear out/ while keeping out/pycache (the governed PYTHONPYCACHEPREFIX);
   - keep out/py_http_srv directory and only clean files under it;
   - keep json files under out/adversarial_runs and only clean non-json files inside it;
   - recursively delete all __pycache__/ directories;
@@ -106,24 +105,11 @@ $skipDirNames = @(
 
 $outDir = Join-Path $root "out"
 $outPycacheDir = Join-Path $outDir "pycache"
-$outWriteBackDir = Join-Path $outDir "write_back"
-$outAdversarialScriptsDir = Join-Path $outDir "adversarial_scripts"
-$outEvidencePersistenceDir = Join-Path $outDir "evidence_persistence"
 $outPyHttpSrvDir = Join-Path $outDir "py_http_srv"
 $outAdversarialRunsDir = Join-Path $outDir "adversarial_runs"
 # out/pycache is the repo-governed Python bytecode prefix and must never be deleted.
-$outProtectedDirs = @(
-  $outPycacheDir,
-  $outWriteBackDir,
-  $outAdversarialScriptsDir,
-  $outEvidencePersistenceDir
-)
-$scanExcludeDirs = @(
-  $outPycacheDir,
-  $outWriteBackDir,
-  $outAdversarialScriptsDir,
-  $outEvidencePersistenceDir
-)
+$outProtectedDirs = @($outPycacheDir)
+$scanExcludeDirs = $outProtectedDirs
 
 function Should-SkipGlobalScanDir([string]$Path) {
   foreach ($skip in @($scanExcludeDirs)) {
@@ -238,7 +224,7 @@ Collect-Targets -dir $root
 if ($SkipOut) {
   Write-Host "[clean] out/ skipped (SkipOut)"
 } else {
-  Write-Host "[clean] out/ will delete: $($outFiles.Count + $outDirs.Count) (preserve out/pycache, out/write_back, out/adversarial_scripts, out/evidence_persistence)"
+  Write-Host "[clean] out/ will delete: $($outFiles.Count + $outDirs.Count) (preserve out/pycache)"
   foreach ($p in @($outFiles | Sort-Object FullName)) {
     Write-Host "  - $(Get-RelPath $root $p.FullName)"
   }

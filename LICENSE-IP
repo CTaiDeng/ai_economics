@@ -1,0 +1,94 @@
+研究文稿与配套材料许可声明 / Research Materials License
+
+Copyright (C) 2026 GaoZheng（高政）
+SPDX-License-Identifier: CC-BY-NC-ND-4.0
+
+中文说明
+
+除另有许可声明外，本项目中由 GaoZheng 享有著作权或有权许可的原创研究内容，
+包括研究文稿、学术文章、数学论证、图表及配套说明，均采用知识共享
+署名—非商业性使用—禁止演绎 4.0 国际许可协议（CC BY-NC-ND 4.0）。
+
+许可范围按内容性质确定，不受文件名称、存放位置、格式或载体影响。
+同一材料中包含不同性质的内容时，各部分分别适用相应的许可。
+
+引用内容、第三方材料及另有许可声明的内容遵循各自的权利与许可声明。
+程序代码、可执行脚本、构建与维护配置及仓库维护文档适用各自的许可，
+不属于本声明的适用范围。
+
+本声明界定 CC BY-NC-ND 4.0 的适用材料。具体权利、条件、例外、免责和终止
+规则以完整法律条款为准。
+
+版本演进与延迟开放策略
+
+本项目采用持续研究、版本归档与分阶段开放相结合的权益管理策略。
+GitHub 仓库中属于本声明范围的原创研究内容默认适用 CC BY-NC-ND 4.0。
+
+著作权人可根据研究进展、版本成熟度及学术传播需要，自主决定是否、何时、
+在何种范围内另行授权，并可通过 Zenodo 等归档平台，对指定版本中有权许可的
+原创研究内容另行授予 CC BY 4.0 或其他许可。本策略不设固定开放期限或版本
+间隔，也不承诺开放所有历史版本。
+
+归档本身不自动变更许可。另行授权的版本、内容范围与许可条款以相应归档记录
+中明确公布的声明为准。同一内容有多项可选许可时，使用者可选择其中一项并
+遵守其全部条款。
+
+已授予的知识共享许可不可撤销，其终止与恢复依各自条款执行。此前版本的
+另行授权不自动涵盖后续版本新增或独立创作的内容。不同版本及发布渠道的
+差异化授权不改变著作权归属，也不影响程序代码及第三方材料各自适用的许可。
+
+English notice
+
+Unless otherwise licensed, original research content in this project,
+including manuscripts, scholarly articles, mathematical arguments, figures,
+tables, and supporting explanations, is licensed under the Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International License
+(CC BY-NC-ND 4.0) to the extent that GaoZheng owns the copyright or is
+authorized to license the content.
+
+The scope of this notice depends on the nature of the content, regardless
+of file name, location, format, or medium. When a work combines different
+types of content, each part is subject to its applicable license.
+
+Quotations, third-party materials, and separately licensed content retain
+their respective rights and license terms. Software code, executable scripts,
+build and maintenance configurations, and repository maintenance documentation
+are governed by their own licenses and fall outside the scope of this notice.
+
+The full CC BY-NC-ND 4.0 legal code governs the rights, conditions,
+exceptions, disclaimers, and termination provisions.
+
+Versioning and Delayed Open Licensing Policy
+
+This project combines ongoing research, version archiving, and phased open
+licensing. Original research content in the GitHub repository that falls
+within the scope of this notice is licensed by default under CC BY-NC-ND 4.0.
+
+The copyright holder may decide whether, when, and to what extent to offer
+an additional license based on research progress, the maturity of a release,
+and the needs of scholarly communication. Through Zenodo or other archives,
+the copyright holder may offer CC BY 4.0 or another license for original
+research content in a specified version that the holder is entitled to
+license. This policy sets no fixed delay or number of intervening releases
+and makes no commitment to offer additional licenses for all past versions.
+
+Archiving alone does not change the license. The explicit notice in the
+corresponding archive record identifies the version, content, and terms
+covered by any additional license. Where alternative licenses apply to the
+same content, users may choose one and must comply with all of its terms.
+
+Creative Commons licenses already granted are irrevocable. Their respective
+terms govern termination and reinstatement. An additional license for an
+earlier version does not automatically cover new or independently created
+content in later versions. Licensing differences across versions or
+distribution channels do not change copyright ownership or affect the
+licenses governing software code and third-party materials.
+
+许可链接 / License URL
+https://creativecommons.org/licenses/by-nc-nd/4.0/
+
+完整法律条款（简体中文） / Full legal code (Simplified Chinese)
+https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.zh-hans
+
+Full legal code (English)
+https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.en
