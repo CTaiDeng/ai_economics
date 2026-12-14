@@ -1,0 +1,1474 @@
+% !TEX program = pdflatex
+\documentclass[12pt,a4paper,openany]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage{CJKutf8}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{geometry}
+\geometry{top=25mm,bottom=25mm,left=20mm,right=20mm}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[scaled=0.84]{beramono}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Consolas}
+  \setsansfont{Consolas}
+  \setmonofont{Consolas}
+\fi
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tocloft}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{array}
+\usepackage{float}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{xurl}
+
+\Urlmuskip=0mu plus 1mu
+\def\UrlFont{\ttfamily\small}
+\DeclareRobustCommand{\urlunderscore}{\raisebox{-0.35ex}{\rule{0.55em}{0.35pt}}}
+\makeatletter
+\g@addto@macro\UrlSpecials{\do\_{\urlunderscore}}
+\makeatother
+\DeclareUrlCommand{\codeurl}{\urlstyle{tt}}
+\DeclareRobustCommand{\code}[1]{\ifmmode\text{\codeurl{#1}}\else\codeurl{#1}\fi}
+\sloppy
+
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\bibname}{参考文献}
+\newtheorem{definition}{定义}[chapter]
+\newtheorem{assumption}{假设}[chapter]
+\newtheorem{axiom}{公理}[chapter]
+\newtheorem{theorem}{定理}[chapter]
+\newtheorem{lemma}{引理}[chapter]
+\newtheorem{proposition}{命题}[chapter]
+\newtheorem{corollary}{推论}[chapter]
+\newtheorem{remark}{备注}[chapter]
+\newtheorem{Certificate}{核验记录}[chapter]
+
+\newcommand{\NN}{\mathbb N}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\DeltaN}{\Delta^{n-1}}
+\newcommand{\Gov}{\mathcal G}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Mech}{\mathcal M}
+\newcommand{\Feas}{\mathcal F}
+\newcommand{\Part}{\mathcal P}
+\newcommand{\Act}{\mathcal A}
+\newcommand{\Goods}{\mathcal J}
+\newcommand{\Rules}{\mathcal R}
+\newcommand{\States}{\mathcal X}
+\newcommand{\Budget}{\mathcal B}
+\newcommand{\Info}{\mathcal I}
+\newcommand{\DefEq}{\coloneqq}
+\newcommand{\Abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\Norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\Tuple}[1]{\left\langle #1\right\rangle}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\CapacitySlack}{CapacitySlack}
+\DeclareMathOperator{\AsymptoticSlack}{AsymptoticSlack}
+\DeclareMathOperator{\PostAI}{PostAI}
+\DeclareMathOperator{\Binding}{Binding}
+\DeclareMathOperator{\Eligible}{Eligible}
+\DeclareMathOperator{\Measured}{Measured}
+\DeclareMathOperator{\Verified}{Verified}
+\DeclareMathOperator{\Valued}{Valued}
+\DeclareMathOperator{\Entitled}{Entitled}
+\DeclareMathOperator{\Paid}{Paid}
+\DeclareMathOperator{\Auditable}{Auditable}
+\DeclareMathOperator{\Appealable}{Appealable}
+\DeclareMathOperator{\BudgetBalanced}{BudgetBalanced}
+\DeclareMathOperator{\IC}{IC}
+\DeclareMathOperator{\IR}{IR}
+\DeclareMathOperator{\DuplicateClaimResistant}{DuplicateClaimResistant}
+\DeclareMathOperator{\CollusionResistant}{CollusionResistant}
+\DeclareMathOperator{\OpportunityFair}{OpportunityFair}
+\DeclareMathOperator{\RuleTransparent}{RuleTransparent}
+\DeclareMathOperator{\LedgerConsistent}{LedgerConsistent}
+\DeclareMathOperator{\ExecutionConsistent}{ExecutionConsistent}
+\DeclareMathOperator{\GovernanceFair}{GovernanceFair}
+\DeclareMathOperator{\Sustainable}{Sustainable}
+\DeclareMathOperator{\PrimaryDominant}{PrimaryDominant}
+\DeclareMathOperator{\Financialized}{Financialized}
+\DeclareMathOperator{\RuleSensitive}{RuleSensitive}
+\DeclareMathOperator{\Falsifiable}{Falsifiable}
+
+\setlength{\emergencystretch}{8em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+
+% 本稿的增量记号与图示；所有图示均为内嵌矢量图，不依赖外部图片。
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\Ind}{\mathbf 1}
+\newcommand{\Crt}{\mathfrak C}
+\newcommand{\Core}{\mathbf g^{\mathrm{core}}}
+\newcommand{\Ext}{\mathbf g^{\mathrm{extended}}}
+\newcommand{\Xset}{\mathcal I_X}
+\newcommand{\Lset}{\mathcal E_L}
+\newcommand{\Kstock}{\mathcal K}
+\definecolor{inkblue}{RGB}{33,66,93}
+\definecolor{softblue}{RGB}{235,243,249}
+\definecolor{softgreen}{RGB}{235,246,239}
+\definecolor{softorange}{RGB}{252,241,225}
+\definecolor{softgray}{RGB}{244,245,246}
+\tikzset{box/.style={draw=inkblue,rounded corners=2pt,fill=softblue,align=center,inner sep=5pt,minimum height=9mm,font=\small},
+  greenbox/.style={box,fill=softgreen}, orangebox/.style={box,fill=softorange}, graybox/.style={box,fill=softgray},
+  arr/.style={-{Stealth[length=2.3mm]},semithick,draw=inkblue},
+  optarr/.style={arr,dashed}, lab/.style={font=\footnotesize,align=center,fill=white,inner sep=1pt}}
+\newcommand{\sourcelabel}[1]{{\small\code{#1}}}
+% 某些 TeX Live / Debian 的 gkai 字形 TFM 含异常高度（例如“非”）。
+% 只在高度超过 1.3em 或深度超过 0.35em 时修正排版盒尺寸；保留原字形和宽度。
+% 正常楷体字体的度量不受影响。此局部修复避免错误的段间留白、图框高度和越页。
+\newsavebox{\CXglyphbox}
+\let\CXoriginalCJKsymbol\CJKsymbol
+\DeclareRobustCommand{\CXfixedCJKsymbol}[1]{%
+  \leavevmode%
+  \setbox\CXglyphbox=\hbox{\CXoriginalCJKsymbol{#1}}%
+  \ifdim\ht\CXglyphbox>1.3em\ht\CXglyphbox=.92em\fi
+  \ifdim\dp\CXglyphbox>.35em\dp\CXglyphbox=.18em\fi
+  \box\CXglyphbox}
+\let\CJKsymbol\CXfixedCJKsymbol
+\let\CJKpunctsymbol\CXfixedCJKsymbol
+\raggedbottom
+\renewcommand{\textfraction}{.12}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\floatpagefraction}{.75}
+\AtBeginDocument{\renewcommand{\proofname}{证明}}
+\hypersetup{pdftitle={Cognition and Exploration in Participatory Distribution},pdfauthor={Gao Zheng}}
+\begin{document}
+\begin{CJK*}{UTF8}{gkai}
+\raggedbottom
+\renewcommand{\contentsname}{目录}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\title{认知与探索的平等参与式分配\par\vspace{0.5em}
+\large 后 AI 时代从生产能力解放到人类认知能力解放的制度构造\\[0.4em]
+\normalsize 《市场参与的形式系统》的独立扩展稿}
+\author{Gao Zheng（高政）}
+\date{2026-12-14}
+\pagenumbering{roman}
+\hypersetup{pageanchor=false}
+\maketitle
+\setcounter{page}{2}
+\hypersetup{pageanchor=true}
+
+\chapter*{摘要}
+\addcontentsline{toc}{chapter}{摘要}
+本文以 \code{ai_economics-3.0.0} 中的七篇形式系统为基础，研究认知与探索如何以平等的制度地位进入参与式分配。研究对象既包括学习、理解、解释、验证、教学等认知参与，也包括提出问题、构造理论、实验、反例、障碍识别以及开放式创造等探索参与。这里的平等不等于认知能力、成果、报酬或资源消耗相同，而是人的自主选择、有效参与、基本探索资格和已有权利不被与其无关的财富、劳动评分或单一成绩所剥夺。
+
+本文区分两种不可相互替代的活动：其一是依据真实合同提供认知与探索服务，以约定过程、可核验贡献及实际结算取得基本和差异份额；其二是不以先行劳动、商业成功或成果排名为条件的自主学习与公共探索，按照声明需求、用途、预算和真实容量取得可使用的服务。前者可以产生经济债权，后者首先产生服务资格和具体配额；私人的认知活动并不因具有意义就自动生成第三人的付款义务，公共探索的领取也不应被转换为强制劳动或强制公开个人思想的条件。
+
+以 tex1 的三项功能为继承对象，本文证明在将独立认知与探索机会纳入共同目标以后，第四项功能不能由原三项推出，并给出四项功能的逐坐标独立反例及同一资源计划上的联合构造：
+\[
+\boxed{\Ext(G)=\bigl(g_{\mathrm{part}},g_{\mathrm{diff}},g_{\mathrm{relief}},g_{\mathrm{explore}}\bigr).}
+\]
+在正基本份额合同中，探索不以发现预定答案为完成的必要条件；真实而有效的反例和排除证书可以严格收缩候选空间，但未验证失败不能冒充知识贡献。多元局部评价由有向无环图判据描述，跨任务冲突不能无损压缩为全体认知价值的单一严格总榜。公共资源部分构造可分服务的共同需求覆盖比例、多资源组合的最大共同完成比例以及不可分名额的同需同概率规则，并以完整申请、复核、资金和交付路径的配对归纳证明财富与劳动评分的条件性非干扰。
+
+本文还给出参与分配、独立救济、公共探索、提供者前置现金、真实交付及成本回收的三人有限实例。由逐笔资金前缀与非现金资源一致性保证共同可行，进一步区分市场收入、公共采购、知识积累、净需求传导及局部动态稳定的证明义务。最后给出最小兼容改造、失败传播、经验核验与文明演化的哲学解释。研究结论是声明域内的形式证明与构造性存在结论；全社会的财政规模、价格传导、因果效应和长期技术条件保留为独立经验义务。
+
+\noindent\textbf{关键词：} 后 AI；参与式分配；认知自主；探索平等；按需服务；可核验治理；贡献分配；知识沉积；G 框架。
+
+\chapter*{前言}
+\addcontentsline{toc}{chapter}{前言}
+\section*{从生产能力解放到认知能力解放}
+生产--消费是维持物质再生产的必要内核，但经济活动并不被狭义物质生产穷尽。原《市场参与的形式系统》以生产能力约束松弛、稀缺性迁移和收入传导衰减为条件，建立竞技、文化、服务等真实参与同生产--消费循环的连接，以参与式分配、能者多得与坐标最小救济为核心\cite{SourceMP}。后续补充稿把收入传导、偏好自主、真实退出、多元评价、有限修复、真实人类参与资格、公共探索与服务市场纳入同一研究序列\cite{SourceSupp,SourcePref,SourcePlural,SourceRepair,SourceHuman,SourceAuto}。
+
+本文不改变上述工作的基本区分：技术可行域不是实际配置，经济价值不是市场价格，市场价格不是组织确权，组织确权不是实际到账，社会总量增加也不是逐人发展机会增加。本文所要补齐的是原有分配哲学的一项独立目标：当学习、理解、研究与创造逐渐成为人类能够自由投入的重要活动时，人不仅需要有收入和生存能力，也需要有实际认识世界、探索未知、参与知识演化的机会。
+
+如果没有财富就无法获得最基本的认知工具，没有既有成绩就无法取得任何探索资源，没有成功结果就不能取得已经约定的探索过程报酬，那么即使物质生产成本显著下降，认知活动仍可能受旧有财富、成绩和组织控制的多重制约。此时增加 AI 能力只能扩张技术上可提供的服务集合，不能单独证明个体实际可用集合扩张。相反，如果将一切认知价值都强制兑换为收入，又会把本应自主的私人认知转化为持续被评价的劳动。因此本文选择双路径，而非一种无所不包的统一工资制。
+
+\section*{研究层次与来源边界}
+本文使用核验记录、定理与证明相互分离的版式。核验记录说明可检查的前提、构造、反例或输入；证明从这些前提演绎结论；现实核验记录是否真实取得，属于应用方的事实义务。本文不新增未经证明的数学公理。定义只规定术语，制度承诺是明确选择的规范前提，不由数学演绎强制全社会接受。
+
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 10mm]
+\node[box,text width=12.5cm] (a) {tex1：参与式分配、能者多得、坐标最小救济};
+\node[box,text width=5.6cm,below left=of a.south,anchor=north east] (b) {tex2--tex4：传导、真实退出、偏好自主、多元评价};
+\node[box,text width=5.6cm,below right=of a.south,anchor=north west] (c) {tex5--tex6：有限障碍修复、真人资格的任务表示};
+\node[greenbox,text width=12.5cm,below=26mm of a] (d) {tex7：劳动请求权与公共探索资格分离；按需配额、交付、非干扰};
+\node[orangebox,text width=12.5cm,below=of d] (e) {本稿：第四功能独立性、过程型认知合同、多资源探索、共同预算及知识演化};
+\draw[arr] (a.south west) -- (b.north);\draw[arr] (a.south east) -- (c.north);
+\draw[arr] (b.south) -- (d.north west);\draw[arr] (c.south) -- (d.north east);\draw[arr] (d)--(e);
+\end{tikzpicture}
+\end{center}
+上述关系是理论接口的继承和本稿新增构造，不表示前稿已逐字包含本稿全部结果。特别是 tex5 的有限同调否决是其特定分配复形中的数学定理；本文只将经证书确认的障碍作为知识对象的思想用于新的探索模型，不把原同调定理直接推广到任意科研失败。
+
+本文的后 AI 适用域沿用 tex1 的精确及渐近产能松弛条件（\sourcelabel{def:post-ai-applicability}）。没有通过相关产品域核验记录时，认知服务合同、按需配额与非干扰等局部制度结果仍可独立适用，但不得报告整个经济已进入后 AI 状态。本稿的“解放”指在声明制度域中扩大可行的自主认知与探索机会，而不意味着认知资源无限、所有智力差异消失、知识总量无条件增长或 AI 不再存在任何成本。
+
+\clearpage
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{形式语言、活动类型与制度目标}
+\label{chap:types}
+\section{项目继承与新增证明义务}
+七篇原文的引用采用本地文件名与原始 TeX 标签；本文交叉引用采用本稿独立标签。表~\ref{tab:source}列明主要接口，以避免将研究扩展误写成已经在来源中证明的结论。
+\begin{longtable}{@{}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}p{0.40\textwidth}@{}}
+\caption{项目原有证明接口及本文扩展}\label{tab:source}\\
+\toprule 文献 & 原有形式结果或定义 & 本稿调用方式及增量 \\ \midrule
+\endfirsthead
+\toprule 文献 & 原有形式结果或定义 & 本稿调用方式及增量 \\ \midrule
+\endhead
+tex1\cite{SourceMP} & \sourcelabel{def:three-core-functions}；\sourcelabel{thm:base-differential-coverage}；\sourcelabel{thm:minimal-sufficient-relief}；\sourcelabel{thm:cultural-stock-accumulation} & 三项功能、正基本份额、坐标救济及文化沉积；新增探索第四坐标与知识积累模型。\\
+tex2\cite{SourceSupp} & \sourcelabel{lem:payment-decomposition}；\sourcelabel{thm:exit} & 名义奖励、到账概率与真实退出；新增探索活动的风险分层与传导检查。\\
+tex3\cite{SourcePref} & \sourcelabel{def:preferences}；\sourcelabel{prop:old-rights}；\sourcelabel{thm:exit} & 偏好自主、权利保持；新增非强制披露的认知自治与探索退出。\\
+tex4\cite{SourcePlural} & \sourcelabel{lem:rank-conflict}；\sourcelabel{thm:rank-dag}；\sourcelabel{lem:payment-margin} & 多元局部标准及次序保持；新增认知任务分域及公共资格不读取总榜。\\
+tex5\cite{SourceRepair} & \sourcelabel{thm:finite-obstruction} & 特定复形的有限组合否决；本文独立构造候选空间收缩及证书可复用模型。\\
+tex6\cite{SourceHuman} & \sourcelabel{thm:minimal-refinement} & 结果表示与真人类型共同保持；本文增加探索过程、合同模式及隐私边界。\\
+tex7\cite{SourceAuto} & \sourcelabel{rights:two-objects}；\sourcelabel{rights:pay-coverage}；\sourcelabel{access:noninterference}；\sourcelabel{access:joint-rights}；\sourcelabel{joint:service-main} & 劳动权利与公共服务分离、按需配额、交付与共同资源；本文增加多资源束、四功能独立性及三人联合实例。\\
+\bottomrule
+\end{longtable}
+
+\section{对象域、主体与活动的类型}
+\begin{definition}[认知--探索参与空间]
+固定有限非空居民集合 $\Part$、离散结算期 $t\in\{0,\ldots,T\}$、规则版本 $\nu$、资源边界及法律域 $\ell$。令 $\Act_E$ 为经济相关行动空间，$\Act_P$ 为可组织的合法参与行动空间，$\Act_H$ 为更广泛的人的活动空间。取
+\[
+\Act_P=\Act_M\cup\Act_S\cup\Act_A\cup\Act_C\cup\Act_X,
+\qquad \Act_P\subseteq\Act_H,
+\]
+其中 $M,S,A,C,X$ 依次表示物质生产、社会服务、文化竞技、认知与探索。各类型可以相交。只有满足经济相关性条件的参与属于 $\Act_E$，并不把私人学习和私人思想本身强行归为经济交易。为避免重复支付，为每个经济相关事件赋予唯一标识 $u$，事件的多重类型只作为属性登记；不同合同义务如需共同支付，应保存各自真实服务和预算来源。
+\end{definition}
+
+\begin{definition}[认知、探索及其两种制度模式]
+认知活动 $C$ 主要改变主体已有的知识、理解、解释、验证及传授状态；探索活动 $X$ 主要改变尚未确定的问题、候选解释、可行路径或新构造状态。一次事件记为
+\[
+e=\Tuple{i,u,k,\nu,m,q,\pi,r,\omega},
+\quad m\in\{L,X_0\},
+\]
+其中 $i$ 是规范主体，$u$ 是唯一事件，$k$ 为合同或公共请求标识，$q$ 为任务，$\pi$ 为过程，$r$ 为结果，$\omega$ 为允许取得的证据。模式 $L$ 是有对价的合同参与；模式 $X_0$ 是不以劳动合同为前件的自主探索服务请求。一个人可以同时处于两种模式，不因其中之一成立或不成立而自动改变另一模式。
+\end{definition}
+
+\begin{definition}[人格自主与认知机会平等]
+令 $z_i^X$ 保存服务范围、真实资格、核验需求、用途及选择状态，$w_i$ 表示财富，$s_i^L$ 表示劳动评分。定义共同目标为
+\[
+\mathsf{Eq}_i=\mathsf{Choice}_i\land\mathsf{Access}_i
+\land\mathsf{PartRule}_i\land\mathsf{Rights}_i.
+\]
+其中 Choice 要求可自主决定是否及向何方向参与，Access 要求基本服务的实际入口及按需规则，PartRule 要求合同资格与局部贡献规则事前可知并允许公平进入，Rights 要求已成立权利、复核及真实退出受到保护。上述是拟实现的制度目标；其各项可操作条件由后续定理分别给出。平等只涉及声明公共服务、机会和权利，不预设全部人的偏好、禀赋、认知状态或成果完全相同。
+\end{definition}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm and 8mm]
+\node[box,text width=12.9cm] (a) {共同主体地位：生存--接入底线；自主选择；真实退出；既得权利};
+\node[greenbox,text width=5.8cm,below left=8mm and 2mm of a.south,anchor=north east] (b) {合同参与 $L$\\认知服务、探索过程、成果贡献};
+\node[orangebox,text width=5.8cm,below right=8mm and 2mm of a.south,anchor=north west] (c) {公共探索 $X_0$\\学习、理解、自主研究、知识工具};
+\node[greenbox,text width=5.8cm,below=of b] (d) {真实履约、局部计量\\正基本份额及贡献差异};
+\node[orangebox,text width=5.8cm,below=of c] (f) {独立资格、真实需求\\预算与容量内的服务配额};
+\node[box,text width=12.9cm,below=42mm of a] (g) {共同核验：真实收入／实际交付；复核；共同现金与资源计划};
+\draw[arr] (a.south west)--(b.north);\draw[arr] (a.south east)--(c.north);\draw[arr] (b)--(d);\draw[arr] (c)--(f);\draw[arr] (d.south)--(g.north west);\draw[arr] (f.south)--(g.north east);
+\end{tikzpicture}
+\caption{认知与探索的双重制度地位：收入合同与独立发展机会}
+\label{fig:dual}
+\end{figure}
+
+\section{技术能力、有效机会与成果的逻辑分离}
+\begin{definition}[技术供给与个体可达集合]
+设 $\mathcal R_{\rm tech}(A)$ 为技术上可以提供的资源集合；令 $\mathcal R_i^{\rm act}(A,G,z)$ 是主体在实际资金、设备、时间、权限、地点及服务质量约束下可选择的资源集合。用 $D_i$ 表示由技术、公共预算及治理共同构成的可达映射：
+\[
+D_i:(\mathcal R_{\rm tech},\Budget,\Gov,z)\longmapsto\mathcal R_i^{\rm act}.
+\]
+实际可达不要求必须领取或消费，领取与拒绝均保留选择记录。
+\end{definition}
+\begin{proposition}[技术扩张不充分推出个体认知机会扩张]
+\label{prop:tech}
+存在 $\mathcal R_{\rm tech}^{(0)}\subsetneq\mathcal R_{\rm tech}^{(1)}$，同时某主体的实际可达集合未扩张甚至严格收缩。反之，若原有资源路径、费用和权限全部保持，新资源至少一项经有效交付路径进入原来不可达的范围，则该主体的可达集合严格扩张。
+\end{proposition}
+\begin{Certificate}[技术扩张与实际可达双见证]
+取技术集合 $\{a,b\}$ 扩为 $\{a,b,c\}$，实际集合由 $\{a,b\}$ 变为 $\{a\}$（例如 $b$ 的接入许可丢失，$c$ 无可用预算）。正例保持 $a,b$ 且实际新增 $c$。
+\end{Certificate}
+\begin{proof}[证明（集合包含及反例）]
+反例有 $\{a,b\}\subsetneq\{a,b,c\}$ 而 $\{a\}\subsetneq\{a,b\}$，故技术集合严格包含不传递到实际集合。正例中旧路径保持给出 $\mathcal R_i^{(0)}\subseteq\mathcal R_i^{(1)}$，另有 $c\in\mathcal R_i^{(1)}\setminus\mathcal R_i^{(0)}$，故严格包含成立。证毕。
+\end{proof}
+\begin{remark}[价值、权利与技术能力]
+在共同计量尺度成立时，净社会价值仍由反事实剩余差确定。人的自主学习可以具有内在意义而没有市场成交；有效认知服务可以有合同收入而未必已经证明正社会剩余。本文沿用 tex1 的 \sourcelabel{thm:value-price-payment-separation}，不把“值得认识”与“应由某第三方付款”混为一谈。
+\end{remark}
+
+\chapter{四项核心功能的扩展与不可约性}
+\label{chap:functions}
+\section{独立的制度功能坐标}
+\begin{definition}[三项原有功能与第四项扩展功能]
+保留 tex1 的三项功能 $\Core=(g_{\rm part},g_{\rm diff},g_{\rm relief})$：每名被接纳且真实完成约定者取得正基本份额；同一可比域的严格贡献差异得到严格同序支付；全体居民的生存--市场接入底线由市场收入或坐标最小且可融资的救济覆盖。另定义
+\[
+g_{\rm explore}=\Ind\{\mathsf{Indep}\land\mathsf{Reach}\land\mathsf{NeedRule}\land\mathsf{Delivery}\land\mathsf{Review}\},
+\]
+其中 Indep 表示公共基本资格不以财富、劳动成绩或已参加另一合同为条件，Reach 表示实际可达的申请与必要辅助路径，NeedRule 表示同类按需配额或同需同概率规则，Delivery 表示签发的义务按期实际交付或按本人选择撤回，Review 表示有真实复核路径。为了排除完全空服务的真值退化，若声明基本探索服务域有正真实需求，完整第四功能还要求正可分容量及预算，或至少一个有效不可分名额；零资源时记为缺口，不称为完整探索保障。无需求期可记为不适用，不能用于证明积极覆盖。
+\end{definition}
+
+\begin{definition}[共同目标与实施核验]
+令 $\mathsf{Target}_4$ 为四项功能均成立的制度目标，$g_{\rm impl}$ 为身份、规则、证据、合同、支付、交付、审计及成本核验是否全部通过的实施坐标。则规范目标选择与证明其可实现性是不同任务。目标不预设唯一服务提供者、市场形式、税费或评价规则。
+\end{definition}
+
+\begin{theorem}[四项核心功能的逐坐标不可约性]
+\label{thm:independent}
+在含有至少两名具有严格可比贡献的有效参与者、至少一名具有真实公共探索需求的居民及声明底线的制度模型族中，四个坐标中任一个都不能由其余三个逻辑推出。特别地，
+\[
+\boxed{g_{\rm part}\land g_{\rm diff}\land g_{\rm relief}\not\Longrightarrow g_{\rm explore}.}
+\]
+\end{theorem}
+\begin{Certificate}[四个有限反模型]
+取主体 $a,b$，贡献 $(1,2)$，双方原有可支配市场收入各为 $10$，底线各为 $10$。公共探索需求均为 $1$，正常分支容量 $2$、预算 $2$、单价 $1$，身份及复核独立覆盖。其余核验条件按各行正常设置；下表只改变目标坐标所需数据。收入底线的比较在参与收入支付以后进行。
+\begin{center}
+\begin{tabular}{@{}lllll@{}}
+\toprule 见证 & 应付且到账 $(a,b)$ & 底线状态 & 探索状态 & 功能向量 \\
+\midrule
+$W_1$ & $(0,2)$ & 已满足 & 正常 & $(0,1,1,1)$\\
+$W_2$ & $(1,1)$ & 已满足 & 正常 & $(1,0,1,1)$\\
+$W_3$ & $(1,2)$ & $a$ 收入改为 $0$ 且无救济 & 正常 & $(1,1,0,1)$\\
+$W_4$ & $(1,2)$ & 已满足 & $a$ 被额外财富门槛排除 & $(1,1,1,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+在 $W_1$ 中 $a$ 真实完成但合同分配不给正基本份额；这是非合格制度的反例，而非本稿建议合同。$W_4$ 取财富 $w_a=0,w_b=2$ 及准入阈值 $w\ge1$，其余探索资格事实相同。
+\end{Certificate}
+\begin{proof}[证明（独立反模型）]
+$W_1$ 中严格贡献与严格支付次序相同，底线、探索正常，但 $a$ 的基本份额为零。$W_2$ 中两人均获正基本份额，却违反严格贡献同序。$W_3$ 中支付同序且均为正，公共探索独立供给，但 $a$ 的收入加支付仅为 $1<10$，未获得补足。$W_4$ 中原三坐标均为一，但真实需求与其他资格相同的 $a$ 因财富被排除，故 Indep 失败。对每个 $k$ 均有反模型使 $g_k=0$ 而所有 $j\ne k$ 的 $g_j=1$。若存在由其余三项推出第 $k$ 项的普遍蕴含，则代入对应反模型得到 $0=1$，矛盾。证毕。
+\end{proof}
+\begin{corollary}[探索保障不是扩大最低救济的同义词]
+\label{cor:floor}
+若生存--市场接入束只规定维持生活和真实进入一般市场的最低资源，而公共探索还要求至少一项独立的认知工具或服务，则前者充分覆盖不蕴含后者实际可达。载体可以共享基础设施或预算管理者，但两项功能需分别验收。
+\end{corollary}
+\begin{Certificate}[已满足的底线与被排除的探索请求]
+沿用 $W_4$；将公共探索工具声明为超出原底线束的独立服务，保存真实需求和失败的准入条件。
+\end{Certificate}
+\begin{proof}[证明]
+$W_4$ 给出 $g_{\rm relief}=1$ 且 $g_{\rm explore}=0$。即使通过同一组织办理，底线与探索的判断仍读取不同对象，故不能由组织身份推出功能等价。证毕。
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[graybox,text width=3cm] (a) {生存与接入\\$g_{\rm relief}$};
+\node[greenbox,text width=3cm,right=of a] (b) {有效参与\\$g_{\rm part}$};
+\node[greenbox,text width=3cm,right=of b] (c) {贡献激励\\$g_{\rm diff}$};
+\node[orangebox,text width=3cm,right=of c] (d) {认知与探索\\$g_{\rm explore}$};
+\node[box,text width=13.3cm,below=13mm of b.south east,anchor=north] (e) {四功能共同实现：同一主体、规则、期间、资金、服务与权利核验记录};
+\foreach \x in {a,b,c,d}{\draw[arr] (\x.south) -- (\x.south |- e.north);}
+\end{tikzpicture}
+\caption{扩展后的四项功能及其共同实施条件（功能之间无自动蕴含）}
+\label{fig:four}
+\end{figure}
+
+\section{最小兼容扩展而非整体替换}
+\begin{proposition}[声明目标下的功能必要性与载体非唯一性]
+\label{prop:carrier}
+任何实现 $\mathsf{Target}_4$ 的制度必须具有 $\Ext=(1,1,1,1)$；反之，具有四项经过实际核验的功能即满足所定义的共同目标。若另有不同的合法组织载体实现相同功能、且共同实施核验通过，二者均是功能等价载体。此结论不推出唯一制度，也不推出全部市场福利最优。
+\end{proposition}
+\begin{Certificate}[功能投影与共同证书]
+保存四个功能的各自输入和终端输出，以及市场、公共机构、合作组织或组合载体在同一实际资源边界内的执行证书。
+\end{Certificate}
+\begin{proof}[证明（合取与投影）]
+$\mathsf{Target}_4$ 按定义是四项功能合取，投影给出必要性；全部坐标真实为一给出该合取。不同载体若各自通过相同功能核验，映射 $G\mapsto\Ext(G)$ 取同一值，故在此目标的功能商中等价。该映射未包含所有福利或市场结构坐标，不能反推其余性质。证毕。
+\end{proof}
+
+\chapter{真实认知参与、探索过程与合同收益权}
+\label{chap:contract}
+\section{结果相同与真实参与来源不同}
+\begin{definition}[过程型合同的真实谓词与程序判断]
+固定合同 $k$ 的完成标准、允许工具、用途、最大接纳人数、规则版本及报酬。对模式 $L$ 的事件定义
+\[
+\begin{aligned}
+T_\nu^L(e)\Longleftrightarrow{}&\operatorname{Admitted}_\nu(e)\land\operatorname{HumanAct}_\nu(e)\\
+&\land\operatorname{Compliant}_\nu(e)\land\operatorname{Completed}_\nu(e)\\
+&\land\operatorname{Unique}_\nu(e).
+\end{aligned}
+\]
+真人参与指合同约定的人的实际控制、判断、验证或服务角色真实发生；符合合同的 AI 辅助不自动否定真人参与。程序输出 $\widehat T_\nu(e)\in\{1,0,?\}$ 与真实事实 $T_\nu^L(e)$ 分离，问号是待核验状态。以同一证据来源、健全检查器及正确实施为前件，才把通过记录用于真实资格的判定。
+\end{definition}
+
+\begin{lemma}[结果表示对参与资格不充分]
+\label{lem:result}
+设 $U(e)=r$ 为结果观察。在有两个结果相同、其余资格条件均真、唯真人参与谓词不同的候选事件的模型中，不存在函数 $f$ 使 $T_\nu^L=f\circ U$。
+\end{lemma}
+\begin{Certificate}[同结果异来源]
+取 $e_1,e_2$ 的结果同为一段正确推导，$e_1$ 有合同要求的真人验证过程，$e_2$ 未完成该过程；身份、接纳、其余合规及事件唯一性条件均相同。此反例是形式构造，并非对任何具体人员的判断。
+\end{Certificate}
+\begin{proof}[证明（因子化反证）]
+若 $T_\nu^L=f\circ U$，则 $U(e_1)=U(e_2)\Rightarrow T_\nu^L(e_1)=T_\nu^L(e_2)$。逐项代入资格合取却得到 $T_\nu^L(e_1)=1$、$T_\nu^L(e_2)=0$，矛盾。证毕。
+\end{proof}
+
+\begin{theorem}[任务结果与真实参与类型的最粗联合细化]
+\label{thm:quotient}
+设 $q:\mathcal E\to Q$ 为已有任务充分表示，$\tau:\mathcal E\to\mathcal T$ 为需保持的合同模式、真实资格与已声明过程验收类型。定义实际像
+\[
+q^+(e)=(q(e),\tau(e)),\qquad Q^+=\operatorname{im}(q,\tau).
+\]
+则 $q^+$ 保持旧任务及新增类型。对任意满射 $p:\mathcal E\to P$，若存在 $a:P\to Q,c:P\to\mathcal T$ 使 $q=a\circ p,\tau=c\circ p$，则存在唯一 $h:P\to Q^+$ 使 $q^+=h\circ p$。
+\end{theorem}
+\begin{Certificate}[实际像与两投影]
+逐事件保存旧观察 $q$、合同真实类型 $\tau$、两投影及共同来源；令 $h(y)=(a(y),c(y))$。该构造接续 tex6 的 \sourcelabel{thm:minimal-refinement}，但具体 $\tau$ 与探索过程类型为本文新增。
+\end{Certificate}
+\begin{proof}[证明（商表示泛性质）]
+两坐标投影直接给出 $q=\pi_1\circ q^+$ 与 $\tau=\pi_2\circ q^+$，因此旧任务中所有通过 $q$ 因子化的观察亦可通过 $q^+$ 因子化。对任意 $y\in P$，由满射取 $e$ 使 $p(e)=y$，则 $(a(y),c(y))=(q(e),\tau(e))\in Q^+$，故 $h$ 良定义。逐事件计算 $h(p(e))=q^+(e)$；满射保证满足此式的 $h$ 唯一。证毕。
+\end{proof}
+\begin{remark}[证明义务与隐私边界]
+最粗任务表示回答“哪些信息必须保持”，不是“现实来源一定可识别”。实际实施另需足够的合法证据、可判定检查器与独立复核。未经同意的私人思考过程不属于合同必需证据；对于公共探索，只核验规范主体、服务范围、资源和合法用途，不以提交全部私人思想或创作内容作为一般条件。没有足够的证据时，应停在待核验状态，不得伪造真人资格，也不得把未能检查等同于真实不合格。
+\end{remark}
+
+\section{从事实到应付再到实际到账}
+\begin{theorem}[逐项履约与真实债权保持]
+\label{thm:chain}
+设 $b_{ik}\ge0$ 为合同真实成立的净应付额，$y_{ik}$ 为具有最终性回执的累计实际付款，$L_{ik}=b_{ik}-y_{ik}$。在没有新增义务或经合法独立复核纠正金额的区间内，规则变更、拒绝新项目、退出或待复核不能仅凭程序标记改变 $b_{ik}$；付款 $p$ 的合法动作满足 $0\le p\le L_{ik}$，并更新 $y_{ik}'=y_{ik}+p,L_{ik}'=L_{ik}-p$。在初始 $0\le y_{ik}\le b_{ik}$ 时，所有有限合法动作序列保持 $b_{ik}=y_{ik}+L_{ik}$ 且 $L_{ik}\ge0$。
+\end{theorem}
+\begin{Certificate}[逐步归纳核验记录]
+保存真实合同、事件、版本、已付凭据、待付额及动作列表。令 $P(j)$ 表示前 $j$ 步后上述等式与非负性成立。退出和版本迁移不得写入旧债权坐标；真实事实纠错另有独立的理由、金额及对应账务调整。预留待复核最高可能合法义务的资金，不把未经核实的申请直接认定为债权。
+\end{Certificate}
+\begin{proof}[证明（有限动作归纳）]
+基例由 $L=b-y$ 及初始不等式给出 $P(0)$。假定 $P(j)$，非付款合法动作保持三个坐标，故 $P(j+1)$；付款动作满足
+\[
+y'+L'=y+p+L-p=b,\qquad L'=L-p\ge0.
+\]
+两类动作覆盖声明域，数学归纳法给出 $P(j)$ 对所有有限步数成立。若最终 $L=0$，才有 $y=b$；退出本身不产生该等式。证毕。
+\end{proof}
+
+\section{正基本份额与差异分配}
+\begin{definition}[有限接纳、净支付与局部评分]
+固定一个可比较任务池 $k$。设 $M_k^{\max}$ 为事前承诺接纳上界，$\mathcal E_k$ 为真实有效参与者集合，$M=|\mathcal E_k|\le M_k^{\max}$。贡献 $c_i\ge0$ 是同一规则下的已验证分值，不是人格价值或公共资格。令 $g_k$ 为严格递增且 $g_k(0)=0$ 的非负权重函数，$\beta>0$ 为净基本份额，$D\ge0$ 为差异池，$B_L$ 为扣除组织、核验等已归属成本以后可用于本合同的到位资金，要求
+\[
+M_k^{\max}\beta+D\le B_L.
+\]
+非空集合上定义 $S=\sum_{j\in\mathcal E_k}g_k(c_j)$，
+\[
+\lambda_i=\begin{cases}g_k(c_i)/S,&S>0,\\1/M,&S=0,\end{cases}
+\qquad b_i=\beta+D\lambda_i.
+\]
+空集合不执行归一公式，按预先公布的留存或返还条款处理资金。基本份额为事前约定净额，不得事后将已经纳入组织成本的项目重复扣减。
+\end{definition}
+\begin{theorem}[认知--探索过程合同的支付覆盖及贡献次序]
+\label{thm:pay}
+对非空有效集合，每一主体应付 $b_i\ge\beta>0$，总义务不超过 $B_L$，且同一可比域内同贡献同应付；当 $D>0$ 且 $c_i>c_j$ 时 $b_i>b_j$。若真实应付额被正确确认且最终足额支付，则实际到账具有相同下界和次序。\end{theorem}
+\begin{Certificate}[事前资金与逐人终端记录]
+接纳上限、真实完成标准、有效名单、零权重分支、已验证贡献、基本份额和差异池、资金用途限制、独立复核成本、净应付及最终性回执。空名单不产生虚假的参与覆盖率。
+\end{Certificate}
+\begin{proof}[证明（归一恒等式与严格单调性）]
+在 $S>0$ 与 $S=0$ 两个分支，均有 $\lambda_i\ge0$ 且 $\sum_i\lambda_i=1$。所以
+\[
+ b_i\ge\beta,\qquad \sum_i b_i=M\beta+D\le M_k^{\max}\beta+D\le B_L.
+\]
+等贡献给出等权重；若 $c_i>c_j$，则 $S>0$，
+\[
+b_i-b_j=D\frac{g_k(c_i)-g_k(c_j)}{S}>0\quad(D>0).
+\]
+若 $D=0$ 则无严格差异支付结论。最后由定理~\ref{thm:chain} 的最终付款条件 $L_i=0$，得到 $y_i=b_i$。该推演没有把未付状态当成实际收入。证毕。
+\end{proof}
+
+\begin{remark}[与原有合同的关系]
+本节是 tex1 的 \sourcelabel{thm:base-differential-coverage} 与 tex7 的 \sourcelabel{rights:pay-coverage} 在认知与探索任务域中的自包含实例化；新内容在于过程完成条件、后续非成功分支及独立公共探索资格，而不是声称新的归一公式此前不存在。
+\end{remark}
+
+\chapter{探索不确定性、失败证书与认知贡献}
+\label{chap:negative}
+\section{过程验收与成果验收的分离}
+\begin{definition}[探索结果的三种互斥状态]
+固定探索问题、方法、观测窗口及验收标准。把报告状态划分为 $\mathcal R_+$（取得约定的正面结果）、$\mathcal R_-$（得到已核验的反例、否决或有效排除）、$\mathcal R_?$（尚未得到确定结论）。对于同一问题，同一窗口的主判定采用事前公布的互斥分类；同时存在多个子结论的研究应按子问题分别记载。设过程合同的完成判据为 $H(\pi,\omega)$，成果合同的成功判据为 $J(r,\omega)$。允许过程合同以 $H=1$ 为完成条件，不要求 $J=1$；若是明确的成果奖励合同，则仍依相应成果条件确认奖励。
+\end{definition}
+\begin{theorem}[非成功探索与正基本份额的相容性]
+\label{thm:negativepay}
+若过程合同允许至少一个真实完成且结果属于 $\mathcal R_-$ 或 $\mathcal R_?$ 的事件，并且该事件满足其余真实参与条件，则在定理~\ref{thm:pay} 的预算和最终支付条件下，该主体取得正基本份额。结果未成功不是已经完成过程合同的拒付理由。
+\end{theorem}
+\begin{Certificate}[两类非成功过程见证]
+例一：受托核验有限候选算法在给定测试域上的一个性质，完成全部约定步骤后发现有效反例。例二：受托完成一个事前指定的实验批次，得到不足以区分假设的记录，且合同只要求合规执行及报告，不要求显著结果。两例的过程均由证据确认，分别归入 $\mathcal R_-$ 与 $\mathcal R_?$。提供者资金足以支付基本份额。
+\end{Certificate}
+\begin{proof}[证明（过程谓词与成功谓词的逻辑独立）]
+对证书中的有效事件，$H(\pi,\omega)=1$ 且其余资格条件成立，故 $T_\nu^L(e)=1$。由于合同定义不含成功谓词 $J$，$J=0$ 不改变上述合取。由定理~\ref{thm:pay} 得 $b_i\ge\beta>0$；由终端回执得 $y_i=b_i$。因两个见证的结果分别不是正面成功，故
+\[
+\exists e:\quad T_\nu^L(e)=1\land r(e)\notin\mathcal R_+\land y_i>0.
+\]
+该存在结论依赖至少一个合法非成功事件的见证，不由“合同未写成功条件”这一句单独推出。证毕。
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm]
+\node[box,text width=12.5cm] (a) {真实接纳 $\land$ 合规真人参与 $\land$ 过程完成 $\land$ 唯一事件};
+\node[greenbox,text width=3.7cm,below=of a.south west,anchor=north west] (b) {正面结果 $\mathcal R_+$\\验证预期结论};
+\node[orangebox,text width=3.7cm,below=of a] (c) {有效否决 $\mathcal R_-$\\反例、障碍、排除};
+\node[graybox,text width=3.7cm,below=of a.south east,anchor=north east] (d) {未定结果 $\mathcal R_?$\\保留真实过程记录};
+\node[greenbox,text width=12.5cm,below=of c] (e) {过程合同合格者：正基本份额 $\beta$；实际到账另由回执确认};
+\node[box,text width=12.5cm,below=of e] (f) {经独立核验的可比较贡献 $c_i$：差异份额 $D\lambda_i$};
+\draw[arr] (a.south west)--(b.north);\draw[arr] (a)--(c);\draw[arr] (a.south east)--(d.north);
+\draw[arr] (b.south)--(e.north west);\draw[arr] (c)--(e);\draw[arr] (d.south)--(e.north east);\draw[arr] (e)--(f);
+\end{tikzpicture}
+\caption{过程合同不以探索成功为必要前件；基本报酬与差异贡献分别验收}
+\label{fig:outcome}
+\end{figure}
+
+\section{障碍作为可核验知识对象}
+\begin{definition}[候选空间与有效排除证书]
+设有限非空候选空间 $\mathcal H$ 中包含真实目标解释 $h_*$（其身份不必已知）。对于经确认的观测或逻辑约束 $v$，定义一致候选集 $\mathcal H(v)=\{h\in\mathcal H:h\models v\}$。有效排除证书需要 $h_*\models v$，并且逐项被排除候选确实不能满足 $v$。这里的健全性可以来自证明、经限定条件核验的实验结果或其他可靠的排除程序；未证实的猜想不作为排除证书。
+\end{definition}
+\begin{theorem}[有效排除的严格信息增益及目标保持]
+\label{thm:exclude}
+若 $A=\mathcal H\setminus\mathcal H(v)$ 非空且排除证书健全，则 $h_*\in\mathcal H'\subsetneq\mathcal H$，其中 $\mathcal H'=\mathcal H\setminus A$。对均匀计数意义的候选不确定性，定义
+\[
+I(v;\mathcal H)=\log_2\frac{|\mathcal H|}{|\mathcal H'|},
+\]
+则 $I>0$。该量只描述有限候选空间的计数收缩，不等于一般 Shannon 期望信息、社会剩余或市场价格。
+\end{theorem}
+\begin{Certificate}[有限排除表]
+保存问题域、初始候选、可核验约束、排除理由及保留条件。例如 $\mathcal H=\{h_1,h_2,h_3,h_4\}$，经证书排除 $h_1,h_2$，并证明至少一个正确目标仍在 $\{h_3,h_4\}$ 中，则 $I=\log_2(4/2)=1$。所有候选只代表声明模型内的对象。
+\end{Certificate}
+\begin{proof}[证明（子集与基数）]
+由 $h_*\models v$，得 $h_*\in\mathcal H(v)=\mathcal H'$，故 $|\mathcal H'|\ge1$。由 $A\ne\varnothing$ 且 $A\subseteq\mathcal H$，得 $|\mathcal H'|=|\mathcal H|-|A|<|\mathcal H|$，即严格包含。比值大于一，对数严格正。证毕。
+\end{proof}
+\begin{corollary}[有限探索的累积收缩与重复排除去重]
+\label{cor:exclude}
+对初始有限候选集 $\mathcal H_0$，每步以健全证书排除 $A_t\subseteq\mathcal H_t$，取 $\mathcal H_{t+1}=\mathcal H_t\setminus A_t$。则所有 $t$ 均有 $h_*\in\mathcal H_t$，且
+\[
+\sum_{t=0}^{T-1}\log_2\frac{|\mathcal H_t|}{|\mathcal H_{t+1}|}
+=\log_2\frac{|\mathcal H_0|}{|\mathcal H_T|}.
+\]
+有效的严格收缩步数不超过 $|\mathcal H_0|-1$。重复报告已排除的候选不产生本计数模型中的新增收缩，但独立复现可能有另经评价的可靠性价值。
+\end{corollary}
+\begin{Certificate}[逐步候选及来源账]
+保存 $\mathcal H_t$、已验证排除 $A_t$、版本、问题和来源；旧排除与本步实际新增排除分别登记。
+\end{Certificate}
+\begin{proof}[证明（数学归纳法与望远镜和）]
+初态含 $h_*$。若第 $t$ 步含 $h_*$，健全性使 $h_*\notin A_t$，故下一步仍含 $h_*$。数学归纳法得到每一步非空。对数和中间基数逐项消去即得等式。每次严格排除至少减少一个元素而集合不为空，故严格步数有限并满足上界。对于重复排除，若其对象已不属于 $\mathcal H_t$，新排除与 $\mathcal H_t$ 的交为空，基数不变，对数增量为零。证毕。
+\end{proof}
+\begin{remark}[G 框架的障碍识别与本模型的适用边界]
+tex5 的 \sourcelabel{thm:finite-obstruction} 在声明链复形中计算同调并否决规定修复族的全部有限组合。它展示障碍可由严格证书表示。本文的有限候选集结果是独立证明，并不声称一切负面实验都构成同调类，或所有探索都可以离散化为有限候选集。无限候选域需要另行定义拓扑、测度或逻辑后果关系；在未证明健全性时不能报告真实目标保持。
+\end{remark}
+
+\section{探索风险与参加机会}
+\begin{proposition}[成功奖励与过程保障的风险分离]
+\label{prop:risk}
+设一个探索项目的成功概率为 $q\in[0,1]$，仅成功时支付奖励 $R>0$，合法完成过程的私人货币等价成本为 $c>0$，外部选择收益归一为零。对风险中性主体，纯成功奖励的期望净收益为 $qR-c$；若在资金覆盖下另承诺过程净基本报酬 $\beta>0$，并保持同一成功奖励，则期望净收益为 $\beta+qR-c$。存在 $qR<c\le\beta+qR$ 的非空参数域，使过程保障改变自愿参与可行性。
+\end{proposition}
+\begin{Certificate}[非空参数及最坏状态资金]
+例如 $q=1/4,R=4,c=2,\beta=3/2$，纯成功奖励期望净额为 $-1$，过程保障后为 $1/2$。组织须预留最高可能支付 $\beta+R$ 及各项成本；不使用期望金额替代最大义务。
+\end{Certificate}
+\begin{proof}[证明（两状态条件期望）]
+纯奖励的两分支收入为 $R,0$，全期望为 $qR$；加入过程报酬后为 $q(R+\beta)+(1-q)\beta=qR+\beta$。减成本得两式。所列不等式使前者严格负，后者非负，故在本偏好及成本模型中参与约束改变。若主体还缺少前置生活资金，仍需独立时间和现金条件，期望净收益非负不自动意味着可实际参与。证毕。
+\end{proof}
+\begin{remark}[失败不能成为无条件收益凭证]
+该结果只保障已接纳、真实完成、资金覆盖的过程合同，不鼓励为取得报酬制造无效失败。对于未完成、伪造或重复事件，仍执行真实性核验；对于已完成而未取得增量信息的事件，基本报酬与差异评分分离。应按任务性质选择过程合同、成果合同或混合合同，且在接受合同前明确规则。
+\end{remark}
+
+\chapter{认知多样性、局部比较与人格自主}
+\label{chap:plural}
+\section{局部次序的可表示性}
+\begin{definition}[任务族与贡献偏序]
+令 $\mathcal J_C$ 为有限认知任务族。对任务 $j$，$c_{ij}$ 表示按其自身合法指标确认的贡献，$\succ_j$ 表示该任务中需要保留的严格比较。无证据的跨任务可比性不予假定。可选择共同折算单位的任务应明确折算系数、误差、合法来源与适用窗口；否则分别形成差异池，不把不等量纲直接相加。
+\end{definition}
+\begin{lemma}[交叉优势排除无损统一总榜]
+\label{lem:rank}
+若 $i\succ_{j_1}k$ 且 $k\succ_{j_2}i$，则不存在同时严格保持两条比较的实值总分 $S$。
+\end{lemma}
+\begin{Certificate}[交叉比较]
+构造两人两任务的局部分值 $c_i=(9,2),c_k=(2,9)$，分别按数学推导与实验验证的声明标准排序。数值为示例参数，不是实际人员测评。
+\end{Certificate}
+\begin{proof}[证明（实数严格次序）]
+第一条要求 $S(i)>S(k)$，第二条要求 $S(k)>S(i)$。传递性推出 $S(i)>S(i)$，与严格次序的非自反性矛盾。证毕。
+\end{proof}
+\begin{theorem}[有限任务族的共同严格表示判据]
+\label{thm:rank}
+将所有需要严格保持的局部比较表示为有向图 $D=(V,E)$，边 $i\to k$ 表示某任务要求 $i\succ k$。则存在实值函数 $S$ 使全部边满足 $S(i)>S(k)$，当且仅当 $D$ 无有向环。
+\end{theorem}
+\begin{Certificate}[有向环或最长路证书]
+失败见证是一个有向环；通过见证是无环图及由每点到汇点的最长有向路长度 $S(i)$。本结果重述 tex4 的 \sourcelabel{thm:rank-dag}，用于本文认知任务的评价域。
+\end{Certificate}
+\begin{proof}[证明（必要性及有限构造）]
+有向环 $i_1\to\cdots\to i_m\to i_1$ 导致 $S(i_1)>\cdots>S(i_m)>S(i_1)$，不可能。若无环，所有有向路长度至多 $|V|-1$，故每点的最长路长度存在。对边 $i\to k$，从 $k$ 出发的最长路不可能再次包含 $i$，否则产生环；故把该边接到最长路之前得到 $S(i)\ge1+S(k)>S(k)$。证毕。
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[greenbox,text width=3.3cm] (a) {主体甲\\数学 $9$，实验 $2$};
+\node[greenbox,text width=3.3cm,right=43mm of a] (b) {主体乙\\数学 $2$，实验 $9$};
+\draw[arr,bend left=28] (a.east) to node[lab,above] {数学严格比较} (b.west);
+\draw[arr,bend left=28] (b.west) to node[lab,below] {实验严格比较} (a.east);
+\node[orangebox,text width=11.8cm,below=17mm of $(a.south)!0.5!(b.south)$] (c) {合并严格边产生环：不存在无损实数总榜};
+\node[box,text width=11.8cm,below=of c] (d) {分别保留任务标准与分配池；公共基本探索资格不读取总榜};
+\draw[arr] (c)--(d);
+\end{tikzpicture}
+\caption{交叉优势的有向环与多元局部评价}
+\label{fig:rank}
+\end{figure}
+
+\section{收入排序的适用边界与错误容限}
+\begin{proposition}[有限误差下严格支付次序的充分余量]
+\label{prop:margin}
+在同一非空比较域，设真实应付差 $b_i-b_j=\Delta_{ij}>0$。若核验与计价合成的每人应付误差满足 $|\widehat b_h-b_h|\le\epsilon_b$，实际最终付款误差满足 $|y_h-\widehat b_h|\le\epsilon_y$，则
+\[
+y_i-y_j\ge\Delta_{ij}-2\epsilon_b-2\epsilon_y.
+\]
+特别地，$\Delta_{ij}>2(\epsilon_b+\epsilon_y)$ 足以保持实际支付严格次序。该容限仅用于经验次序判断，不免除真实应付额的补足义务。
+\end{proposition}
+\begin{Certificate}[同域误差预算]
+保存真实或参考应付、可复算估计、实际回执、评分及计价误差界，并核验两人的可比任务与同一结算窗口。不得只用完成支付的样本估计误差。
+\end{Certificate}
+\begin{proof}[证明（三角不等式）]
+逐人有 $|y_h-b_h|\le\epsilon_b+\epsilon_y$。于是
+\[
+y_i-y_j=(b_i-b_j)+(y_i-b_i)-(y_j-b_j)
+\ge\Delta_{ij}-2(\epsilon_b+\epsilon_y).
+\]
+严格余量使右侧为正。证毕。
+\end{proof}
+\begin{proposition}[选择集扩张与非强制参与]
+\label{prop:choice}
+设居民 $i$ 的自主合法选择集 $\mathcal A_i$ 非空且包含不参加某项目的选项 $a^0$。若公共探索扩展保持全部旧选项及其约束，并新增至少一项可执行选项，使 $\mathcal A_i\subsetneq\mathcal A_i'$，则在同一偏好函数且最优值存在时
+\[
+\max_{a\in\mathcal A_i'}u_i(a)\ge\max_{a\in\mathcal A_i}u_i(a).
+\]
+若新增选项严格优于旧最优值则严格改善。该结论不以个体实际领取、公开成果或改变偏好为前件，也不推出跨主体效用可比。
+\end{proposition}
+\begin{Certificate}[保留原选项和真实退出]
+记录旧选择、加入后的真实合法选项、完整费用、服务容量和退出状态；核验拒绝服务不导致无关既得权利或底线被撤销。固定个人评价尺度，仅在同一主体内部作比较。
+\end{Certificate}
+\begin{proof}[证明（可行集单调性）]
+旧最优点仍属于新集合，故新最大值不小于旧最大值；若有新增点严格超过旧最大值，新最大值至少为该点的效用。由于 $a^0$ 仍可选择，制度并未以增加选择为由强制某一新选项。证毕。
+\end{proof}
+\begin{remark}[共同底线与多元生活]
+评价只在自愿参加且声明可比的任务内决定相应收入，不成为对人格、私人兴趣、哲学立场及未来学习机会的全局评价。专业项目可以有能力、质量和用途的相关准入条件，但不能把某一专业排名未经论证地扩张为所有基础探索服务的共同门槛。该制度分工接续 tex3 的自主偏好及 tex4 的共同权利底线。
+\end{remark}
+
+\chapter{独立认知资源的按需配额与可执行容量}
+\label{chap:allocation}
+\section{探索资格与劳动请求权的类型分离}
+\begin{definition}[基本探索资格、需求与服务类别]
+对自然人 $i$，固定服务类别 $j$、窗口和版本 $\nu$，令
+\[
+E_{\nu j}^X(i)=\operatorname{Person}(i)\land\operatorname{UniqueId}_\nu(i)
+\land\operatorname{Scope}_{\nu j}(i)\land\operatorname{SafeUse}_{\nu j}(i).
+\]
+符合条件并提出真实请求者组成 $\Xset$，$n_i\ge0$ 为同一质量单位、类别及期限下已正确确认的需求。身份及用途核验采用必要、相关的字段；资格不读取财富、劳动分数、产出排名或完成其他项目的事实。需求核验不得以无关的个人思想披露替代资源需求，也不得以财富或学历的代理字段变相排除。
+\end{definition}
+\begin{proposition}[劳动未参与不排除公共探索资格]
+\label{prop:two}
+存在 $i$ 没有本期有效劳动合同且 $E_{\nu j}^X(i)=1$。相反，也可以有真实劳动合同履约成立而某个具体受限制探索请求不满足相关用途条件。两类权利按各自真实事实确认。
+\end{proposition}
+\begin{Certificate}[两种权利的双向非蕴含]
+取一个未订立合同但满足全部公共资格条件的自学者，以及一个完成合法教学合同但所请求的另一类受限设备不满足该设备相关用途条件的主体。两个例子的资格向量分别为 $(T^L,E^X)=(0,1),(1,0)$，不把具体设备许可与全部探索资格混为一谈。
+\end{Certificate}
+\begin{proof}[证明（类型分离）]
+逐项代入两类谓词定义。第一见证的劳动接纳条件为假而探索合取为真；第二见证的劳动合取为真而对应服务的用途条件为假。故任一权利的真假不一般决定另一类型。证毕。
+\end{proof}
+
+\section{可分服务的比例规则及最优性}
+\begin{definition}[同类服务、实际容量和公共购买预算]
+固定 $p>0$（同类服务完整单位价格）、实际可分容量 $K\ge0$、已经到位且未重复承诺的购买资金 $B\ge0$，另行覆盖必要申请、身份、设备、辅助和复核费用。令 $N=\sum_{i\in\Xset}n_i$，定义
+\[
+\alpha^*=\begin{cases}
+\min\{1,K/N,B/(pN)\},&N>0,\\0,&N=0,
+\end{cases}\qquad a_i=\alpha^*n_i.
+\]
+这里 $a_i$ 是签发的具体服务量，不是货币工资或已经取得的服务。实际交付另记 $d_i$。
+\end{definition}
+\begin{theorem}[按需配额、同需同量与主体置换对称]
+\label{thm:allocation}
+在有限非负需求、容量及预算条件下，规则有定义，并满足
+\[
+0\le a_i\le n_i,\qquad\sum_i a_i\le K,\qquad p\sum_i a_i\le B.
+\]
+同需求主体取得同配额；置换主体标识和其需求只置换配额向量。若 $N,K,B>0$，则每个 $n_i>0$ 有 $a_i>0$；若 $N=0$ 或 $K=0$ 或 $B=0$，则全部配额为零。
+\end{theorem}
+\begin{Certificate}[同质可分资源记录]
+保存完整资格名单、真实需求、共同单位、容量核验、价格、已到账预算、必要费用及计算分支。本结果接续 tex7 的 \sourcelabel{access:proportional}、\sourcelabel{access:symmetry}。
+\end{Certificate}
+\begin{proof}[证明（最小值约束与对称性）]
+$N=0$ 时各需求为零。$N>0$ 时三项比值均有定义，$0\le\alpha^*\le1$，故逐人配额非负且不超过需求；有限求和给出 $\sum_i a_i=\alpha^*N\le K$ 且 $p\alpha^*N\le B$。同需求乘同一 $\alpha^*$ 得同配额，置换不改变总需求，故只置换输出。正 $N,K,B,p$ 使最小值严格正；零容量或零预算使最小值为零。证毕。
+\end{proof}
+
+\begin{theorem}[共同需求覆盖比例的最大性]
+\label{thm:maxmin}
+当 $N>0$ 时，在可行集
+\[
+\mathcal F_X=\{x:0\le x_i\le n_i,\ \sum_i x_i\le K,\ p\sum_i x_i\le B\}
+\]
+上，定义 $m(x)=\min_{i:n_i>0}x_i/n_i$。则 $\max_{x\in\mathcal F_X}m(x)=\alpha^*$，比例配额 $a$ 是该最大值的一个实现。在额外要求每个正需求者的覆盖比例相同的子域，$a$ 是使共同覆盖比例最大的唯一配额向量。
+\end{theorem}
+\begin{Certificate}[共同覆盖的上界与达到点]
+保存任意可行向量 $x$ 的三项上界及比例点 $a=\alpha^*n$；对零需求坐标固定 $x_i=0$。共同覆盖比例最大化是本稿选择的公平准则，不是任意偏好下的社会福利最优准则。
+\end{Certificate}
+\begin{proof}[证明（上界与可达）]
+设 $m=m(x)$，则对每个正需求者 $x_i\ge mn_i$。求和得到 $mN\le\sum_i x_i\le K$，并有 $pmN\le B$；逐人上界给出 $m\le1$，故 $m\le\alpha^*$。由定理~\ref{thm:allocation}，比例点可行并且其每个正需求坐标比例为 $\alpha^*$，达到上界。若所有正需求者比例相同，最大共同值必须为 $\alpha^*$，零需求配额又固定为零，故配额唯一。证毕。
+\end{proof}
+\begin{remark}[按需不是任意无限需求]
+真实需求需要按共同服务单位、合法用途、质量和期限确认。对于连续资源，比例规则保证同需同量及共同覆盖比例最大，而不是保证每人所有需求均满足。申报需求可能存在策略性夸大；正确需求核验是前提，不由比例公式自动保证。若改用不同优先级或差异成本，必须声明并重新证明相应公平性质。
+\end{remark}
+
+\section{多资源组合的共同完成比例}
+\begin{definition}[异质资源束与公共可行域]
+设 $d$ 类可分资源 $\ell=1,\ldots,d$，如计算时段、数据服务、导师时段、辅助设备。为避免强行比较不同单位，$n_{i\ell}\ge0$ 表示主体 $i$ 的经核验资源束；$K_\ell\ge0$ 为实际容量，$p_\ell>0$ 为单位价格。$N_\ell=\sum_i n_{i\ell}$，$C_N=\sum_\ell p_\ell N_\ell$。各资源可由同一预算 $B$ 采购，完整组合可以按统一比例缩放，且不包含最低不可分启动量。定义
+\[
+\alpha_{\rm bundle}=\begin{cases}
+\min\bigl(\{1,B/C_N\}\cup\{K_\ell/N_\ell:N_\ell>0\}\bigr),&C_N>0,\\
+0,&C_N=0,
+\end{cases}
+\quad a_{i\ell}=\alpha_{\rm bundle}n_{i\ell}.
+\]
+\end{definition}
+\begin{theorem}[异质资源束的最大共同完成比例]
+\label{thm:bundle}
+上述配额满足每类容量、总采购预算与逐坐标需求上界。当至少一个需求坐标严格为正时，在全部可行配额 $x$ 上最大化
+\[
+\min_{(i,\ell):n_{i\ell}>0}\frac{x_{i\ell}}{n_{i\ell}}
+\]
+的最优值为 $\alpha_{\rm bundle}$。若两主体具有相同核验资源束，则各坐标配额相同。若某个正需求资源的容量为零，则共同完成比例为零；此时允许按另经授权的非互补服务类别重新分组，不能把不完整资源束虚报为完整交付。
+\end{theorem}
+\begin{Certificate}[多资源矩阵与共同预算]
+保存需求矩阵 $(n_{i\ell})$、真实容量、各资源单价、共享预算和资源可分性；对所有正需求坐标保存共同缩放的可执行性。以 $N=(8,4),K=(6,4),p=(1,2),B=12$ 为例，$C_N=16$，共同完成比例 $\min(1,6/8,4/4,12/16)=3/4$，实际资源总配额 $(6,3)$，采购额 $12$。
+\end{Certificate}
+\begin{proof}[证明（逐坐标求和与可达性）]
+若 $C_N=0$，严格正价格使全部需求为零，配额均为零。否则，$\alpha_{\rm bundle}\le1$ 且非负，给出逐坐标上界；对正需求资源 $\alpha_{\rm bundle}N_\ell\le K_\ell$，其余资源配额为零。总采购为 $\alpha_{\rm bundle}C_N\le B$。对任意可行 $x$，令 $m$ 为全部正需求坐标的最小覆盖比，则 $x_{i\ell}\ge mn_{i\ell}$；逐资源求和给出 $mN_\ell\le K_\ell$，加权求和给出 $mC_N\le B$，且 $m\le1$。故 $m\le\alpha_{\rm bundle}$，比例配额达到该上界。同束同量直接由定义得出。证毕。
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.65cm,font=\small]
+\node[anchor=west] at (0,5.5) {计算资源：需求 $8$，容量 $6$};
+\fill[softgray] (0,4.65) rectangle (8,5.05);\fill[inkblue!70] (0,4.65) rectangle (6,5.05);\draw[inkblue] (0,4.65) rectangle (8,5.05);
+\node[anchor=west] at (8.15,4.85) {$6/8=0.75$};
+\node[anchor=west] at (0,3.95) {导师资源：需求 $4$，容量 $4$};
+\fill[softgray] (0,3.1) rectangle (4,3.5);\fill[inkblue!70] (0,3.1) rectangle (4,3.5);\draw[inkblue] (0,3.1) rectangle (4,3.5);
+\node[anchor=west] at (4.15,3.3) {$4/4=1$};
+\node[anchor=west] at (0,2.4) {共同购买预算：完全需求成本 $16$，预算 $12$};
+\fill[softgray] (0,1.55) rectangle (8,1.95);\fill[inkblue!70] (0,1.55) rectangle (6,1.95);\draw[inkblue] (0,1.55) rectangle (8,1.95);
+\node[anchor=west] at (8.15,1.75) {$12/16=0.75$};
+\node[orangebox,text width=11cm] at (5.5,0.35) {共同覆盖上界 $\alpha_{\rm bundle}=0.75$\\实际分配计算资源 $6$、导师资源 $3$；采购额 $12$};
+\end{tikzpicture}
+\caption{多资源组合的容量与预算瓶颈示例（模型参数）}
+\label{fig:bundle}
+\end{figure}
+
+\section{不可分服务的同需同概率}
+\begin{theorem}[有限整数名额的对称分配]
+\label{thm:lottery}
+固定一个等需求类，$m$ 名合格申请者每人需要一个不可分名额；名额容量为非负整数 $K_I$，每个名额价格 $p>0$，公共预算 $B_I\ge0$。取
+\[
+k=\min\{m,K_I,\lfloor B_I/p\rfloor\}.
+\]
+从冻结的真实名单上均匀抽取 $k$ 人（$m=0$ 时取空集）。则每次实际签发均满足容量及预算；当 $m>0$，任一人被提供名额的概率为 $k/m$。若 $k>0$，所有主体机会严格为正，但未必在同一期都取得服务。
+\end{theorem}
+\begin{Certificate}[冻结名单和可复算随机过程]
+保存唯一主体名单、同需求类条件、可用名额和资金、随机源正确性、不可选择性重抽及实际结果。可以用均匀随机排列的前 $k$ 人实施；单次记录不足以证明随机源的分布正确。
+\end{Certificate}
+\begin{proof}[证明（整数约束与组合计数）]
+$k\le K_I$ 且 $pk\le B_I$，故每次实现可行。$m>0$ 且 $k=0$ 时每人概率零；若 $1\le k\le m$，含给定 $i$ 的 $k$ 元子集共有 $\binom{m-1}{k-1}$ 个，总子集 $\binom mk$ 个，故概率为 $\binom{m-1}{k-1}/\binom mk=k/m$。这与实际接受、使用、退出或后续轮换分开记录。证毕。
+\end{proof}
+\begin{corollary}[固定独立重复批次的累计机会]
+\label{cor:repeat}
+若同一等需求类名单、预算、容量及独立均匀抽签机制在 $T$ 个批次保持不变，$m>0,k>0$，则固定主体至少一次取得名额提供的概率为 $1-(1-k/m)^T$，随 $T\to\infty$ 趋于一。有限 $T$ 不保证所有人都已经获得一次名额，实际轮换、公平等待时间、资格更新及长期预算另行核验。
+\end{corollary}
+\begin{Certificate}[独立重复与稳定参数]
+逐批记录冻结名单、资金、容量及独立随机输入。若采用优先补偿或无放回跨期轮换，该概率公式不再直接适用，应使用对应规则。
+\end{Certificate}
+\begin{proof}[证明（独立事件乘积）]
+每批不获提供的概率为 $1-k/m$；独立性给出全未获的概率 $(1-k/m)^T$。取补集得到结论。因为 $0\le1-k/m<1$，其幂趋于零。证毕。
+\end{proof}
+
+\chapter{全流程非干扰、真实接入与可复核交付}
+\label{chap:noninterference}
+\section{末端分配与完整入口的区别}
+\begin{definition}[探索服务的有限执行链]
+对一个服务批次，将公共程序分为规范主体归并、申请材料取得、资格确认、需求确认、资金及资源预留、签发配额、交付接收、付款与复核。用 $x_s$ 表示第 $s$ 阶段的状态，用 $F_s$ 表示已声明规则下的状态转移，用 $G_s(x_s)$ 表示进入下一阶段的守卫条件。每一步均需保留前态、适用规则、实际外部响应、后态及证据来源。只有守卫通过并有实际执行记录，才确认 $x_{s+1}=F_s(x_s)$；失败状态为待复核、拒绝或未交付，不用后续理论配额覆盖其实际失败。
+\end{definition}
+\begin{lemma}[末端财富无关不足以推出全流程非干扰]
+\label{lem:fee}
+即使末端配额函数只读取需求、共同预算和容量，若必要申请条件依赖申请者未获得补偿的财富，则可能存在真实探索资格和需求相同但一个能进入配额计算、另一个不能的主体。
+\end{lemma}
+\begin{Certificate}[隐性门槛反例]
+取必要身份核验垫资 $f=1$，两名真实需求相同的合格主体财富 $w_a=0,w_b=2$。办理方不提供垫资替代路径。申请后配额采用定理~\ref{thm:allocation}，但 $a$ 无法进入最终名单，$b$ 可以。
+\end{Certificate}
+\begin{proof}[证明（守卫的反例）]
+申请守卫为 $w_i\ge f$，因此 $G(a)=0,G(b)=1$。两人的真实服务条件及需求相同却具有不同的实际申请状态，公共过程已在配额计算前失去对应。无论末端函数是否出现财富变量，都不能恢复被排除的申请者，故末端无关不蕴含全流程无关。证毕。
+\end{proof}
+
+\begin{definition}[合法配对执行与非干扰投影]
+比较两个分别可达的实际状态 $z,z'$，允许财富向量 $w,w'$ 和劳动评分向量 $s^L,s^{L\prime}$ 不同，其他比较条件为：
+\begin{enumerate}[label=\textnormal{N\arabic*:},leftmargin=3.5em]
+\item 两边具有对应的规范主体、相同真实探索资格事实、服务质量、用途、请求、真实需求、规则版本及期限；全部申请者的对应关系固定，而非仅比较一个人。
+\item 各自具有实际可用的身份和材料取得途径，必要费用、设备、时间、语言或无障碍协助在需要之前真实可用；不依赖仅另一状态才具有的私人垫资。
+\item 正确核验与复核路径均通过，申请处理容量、预算 $B$、服务容量 $K$、单价 $p$、分配规则及必要辅助资源保持一致。没有财富或劳动分数的隐性代理字段。
+\item 各阶段所读取的相关公共输入相同，外部响应或随机输入存在相应的配对记录；每个阶段的实际守卫均通过。两边各自共同满足资金、时序和非现金资源约束。
+\item 若比较实际交付，双方均有按期足额履行，且主体作出相同的接受、使用或撤回选择。只比较不可分名额的机会时，保持同一冻结名单及抽签分布；若比较同一次实现结果，另需配对随机输入。
+\end{enumerate}
+令 $\pi_X(x_s)$ 为第 $s$ 阶段公共资格、需求、规则、资源和已履行公共义务的相关投影。N1--N4 要求在对应前态、公共输入及响应下，该投影的下一步确定，且不读取无关财富和劳动评分。该条件是全流程结构要求，不等于在定义中直接假定最终配额相同。
+\end{definition}
+\begin{theorem}[财富与劳动评分变化下的全流程非干扰]
+\label{thm:noninterference}
+若 N1--N4 及两份各自合法可行的完整执行见证成立，则对应公共探索资格和签发可分配额相同：
+\[
+E_{\nu j}^X(i;z)=E_{\nu j}^X(i;z'),\qquad a_i(z)=a_i(z').
+\]
+若 N5 中的实际交付条件成立，且撤回量 $Z_i$ 一致，则 $d_i(z)=d_i(z')$；不可分名额在相同抽签分布下具有相同机会，配对同一随机输入时才保证对应的同次签发结果相同。劳动合同报酬可以不同，不影响上述比较域内的结论。
+\end{theorem}
+\begin{Certificate}[双执行的归纳核验记录]
+保存 $z,z'$、两份独立资金前缀和资源时间表、完整申请与复核记录、逐阶段响应、配额计算、交付与付款回执。令 $P(s)$ 表示两边至第 $s$ 阶段均真实可执行，且对应相关投影相同。每一步核验守卫、输入、实际转移和共同来源。此处明确调用 tex7 的 \sourcelabel{access:paired-witness} 与 \sourcelabel{access:noninterference} 的全流程条件。
+\end{Certificate}
+\begin{proof}[证明（有限阶段归纳及配额函数）]
+基例由 N1 的规范主体及共同相关事实给出 $\pi_X(x_0)=\pi_X(x'_0)$，两边各自拥有必要入口，故 $P(0)$ 成立。设 $P(s)$ 成立，N2--N4 使双方均能进入下一阶段，且公共输入、规则及外部响应在比较坐标上对应。由于相关投影的转移只依赖这些字段，得到
+\[
+\begin{aligned}
+P(s)\land G_s(x_s)=G_s(x'_s)=1
+\land\text{共同相关输入}\quad&\Longrightarrow\quad
+\pi_X(F_s(x_s))=\pi_X(F_s(x'_s))\\
+&\Longrightarrow P(s+1).
+\end{aligned}
+\]
+由数学归纳法得到有限程序末端的对应资格、全部申请名单、需求向量及资源参数相同，因此 $N'=N,B'=B,K'=K,p'=p$。定理~\ref{thm:allocation} 的同一分支给出 $\alpha'=\alpha$ 与 $a_i'=a_i$。交付按承诺量减合法撤回量确认，N5 给出 $d_i=a_i-Z_i=a'_i-Z'_i=d'_i$。不可分规则的同一分布给出同一概率，若随机输入也配对相同，则确定的抽签实现给出相同结果。各自劳动账本可以改变，但 N4 要求资源相容仍成立，故其变化不破坏比较结论。证毕。
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=5.5mm,font=\small]
+\node[graybox,text width=5.9cm] (a) {执行 A：财富 $w$，劳动评分 $s^L$};
+\node[graybox,text width=5.9cm,right=12mm of a] (b) {执行 B：财富 $w'$，劳动评分 $s^{L\prime}$};
+\foreach \i/\txt in {1/身份材料与入口,2/申请、用途与资格,3/真实需求、复核,4/资金、设备、时间,5/配额与实际交付}{
+\ifnum\i=1
+\node[box,text width=5.9cm,below=of a] (a\i) {\txt};
+\node[box,text width=5.9cm,below=of b] (b\i) {\txt};
+\draw[arr] (a)--(a\i);\draw[arr] (b)--(b\i);
+\else
+\pgfmathtruncatemacro{\prev}{\i-1}
+\node[box,text width=5.9cm,below=of a\prev] (a\i) {\txt};
+\node[box,text width=5.9cm,below=of b\prev] (b\i) {\txt};
+\draw[arr] (a\prev)--(a\i);\draw[arr] (b\prev)--(b\i);
+\fi
+\draw[inkblue,dashed] (a\i.east)--node[lab] {$\cong$} (b\i.west);
+}
+\node[greenbox,text width=12.8cm,below=7mm of $(a5.south)!0.5!(b5.south)$] (c) {资格与配额保持；相同实际履约及选择下交付保持\\不是收入相等，也不是预算随财富变化恒定};
+\draw[arr] (a5.south)--(c.north west);\draw[arr] (b5.south)--(c.north east);
+\end{tikzpicture}
+\caption{完整配对执行的非干扰证明：每一阶段均需要实际守卫及核验记录}
+\label{fig:noninterference}
+\end{figure}
+
+\section{时间、设备与真实可用性}
+\begin{proposition}[认知工具的名义可得与有效可用的区分]
+\label{prop:time}
+设某类公共探索服务每单位消耗可自主支配时间 $\tau_i>0$、辅助设备量 $e_i\ge0$。主体可用时间为 $T_i$，设备容量为 $E_i$。若签发 $a_i$ 单位服务，则真实可执行至少需要 $\tau_i a_i\le T_i$ 以及 $e_i a_i\le E_i$。存在配额、服务价格及需求相同的两名主体，因时间或设备约束不同而不能实现同等服务使用。若对两者都提供不与必要劳动、生活及其他任务冲突的时间和设备配置，并且其余交付条件通过，则该特定约束不再阻止按承诺量履行。
+\end{proposition}
+\begin{Certificate}[时间和设备约束]
+例如 $a_i=a_j=1,\tau_i=\tau_j=2$ 小时，$T_i=1,T_j=3$ 小时，其他条件保持，则 $i$ 无法执行。若实际增加 $i$ 自主可用时间至 $2$ 小时以上且辅助资源覆盖，时间约束恢复可行。增加可用时间不等于强制使用该时间。
+\end{Certificate}
+\begin{proof}[证明（资源必要条件及修复）]
+完成 $a_i$ 单位至少消耗 $\tau_i a_i$ 与 $e_i a_i$。若任一严格超过可用量，则资源平衡无解；例中 $2>1$ 构成反例。修复后两个不等式成立，因另假设其他资源及时可用、时段无冲突及交付守卫通过，时间和设备坐标不再否决履约。该结论只排除声明瓶颈，不能由两条不等式单独推出完整实际使用。证毕。
+\end{proof}
+
+\section{交付、拒绝、撤回与独立复核}
+\begin{theorem}[服务配额的有限履约保持]
+\label{thm:delivery}
+对已签发的 $a_i$，初态设实际交付 $d_i=0$、合法撤回 $Z_i=0$、未履约承诺 $u_i=a_i$。每次只允许：交付 $0\le q\le u_i$，使 $(d_i,u_i)\mapsto(d_i+q,u_i-q)$；或本人合法撤回 $0\le z\le u_i$，使 $(Z_i,u_i)\mapsto(Z_i+z,u_i-z)$。交付动作还需真实服务、有效接收证据、资源守卫与相应账单资金。则任意有限动作序列保持
+\[
+a_i=d_i+Z_i+u_i,\quad d_i,Z_i,u_i\ge0.
+\]
+若承诺在期限内全部实际履行或合法撤回，即 $u_i=0$，则 $d_i=a_i-Z_i$；未完成的 $u_i$ 不得冒充交付或撤回。
+\end{theorem}
+\begin{Certificate}[交付动作、退出及账单]
+保存逐人原配额、服务请求、实际时段、接收、撤回授权、未履约余额、付款来源及退款义务。撤回必须由本人或其合法代理自愿作出，提供者单方拒绝不能改写为本人撤回。初核错误及中途停止不能删除真实应付额和退款责任。令 $P(s)$ 表示前 $s$ 步后的服务守恒及非负条件。
+\end{Certificate}
+\begin{proof}[证明（有限守恒归纳）]
+初态直接满足 $a_i=0+0+a_i$。若 $P(s)$ 成立，交付增加 $d_i$ 同时减少 $u_i$ 等额，撤回增加 $Z_i$ 同时减少 $u_i$ 等额；其守卫均保证剩余非负。其他坐标保持，故 $P(s+1)$ 成立。归纳得任意有限步后均保持。期限末若 $u_i=0$，移项即得 $d_i=a_i-Z_i$。若 $u_i>0$，则仍有未兑现承诺，不能确认足额交付。证毕。
+\end{proof}
+\begin{remark}[治理的限度]
+可复核性是对外部经济相关事实和制度动作的可检查要求，而不是对全体个人认知过程的监视要求。参与者有权使用符合合同的工具、自愿不领取公共服务、改变偏好、停止私人研究或退出组织；已成立的债权、必要退款及独立基本资格不因此消失。保护合法探索机会不要求无条件开放具有特殊风险、保密或专业用途限制的全部资源。
+\end{remark}
+
+\chapter{资金、市场供给与认知资源的经济循环}
+\label{chap:market}
+\section{公共购买、个人支付与提供者成本覆盖}
+\begin{definition}[同一服务账单的两种付款来源]
+对已实际验收的服务 $d_i$，单价 $p>0$，个人自愿支付 $h_i\ge0$，公共购买支付 $s_i\ge0$，要求 $h_i+s_i=pd_i$。提供者实际交付总量 $Q=\sum_i d_i$，完整固定成本 $F\ge0$、单位成本 $c\ge0$。模型的成本为 $C(Q)=F+cQ$，包括实际归属的人员、设备、耗材、合规及维护费用；未货币化的社会损害与其他机会成本需在福利评价中另行记录。实际收入 $R$ 只计相应已结算款项。
+\end{definition}
+\begin{theorem}[个人零支付与正成本回收的相容性]
+\label{thm:service}
+若 $Q>0$，全部有效账单已足额实际结算，且 $h_i=0,s_i=pd_i$，则提供者收入仍为 $R=pQ$。其完整经济利润为
+\[
+\Pi=R-C(Q)=(p-c)Q-F.
+\]
+当 $(p-c)Q\ge F$ 时成本覆盖成立；若严格大于，则有正经济利润。若另有足够的前置工作资金及所有实际资源条件，可以在声明窗口内完成上述服务而不要求个人缴费。公共购买不是免费生产，也不当然要求公共机构直接生产。
+\end{theorem}
+\begin{Certificate}[账单与成本分离]
+逐服务记录有效量、合同单价、付款主体、已到账金额、提供者成本、前置资金与现金时序。若提供者先花费后收款，须有独立资金覆盖，不以未到账采购收入替代期初可用现金。公共采购支出与提供者收入是同一笔交易，不作为两份外部新增资金。
+\end{Certificate}
+\begin{proof}[证明（逐单恒等与成本差）]
+逐单已结算给出 $R=\sum_i(h_i+s_i)=\sum_i pd_i=pQ$，与个人是否支付无关。扣除一次完整成本得利润式。所列不等式等价于利润非负；前置资源条件使过程中的费用能在回款前真实支付，故与实际交付相容。证毕。
+\end{proof}
+
+\begin{proposition}[可负担价格与提供者成本覆盖的交集]
+\label{prop:price}
+给定需实际交付的固定量 $Q>0$，公共购买预算 $B_E$，成本 $F+cQ$，允许价格区间由正单价、公共可负担性 $pQ\le B_E$ 及提供者成本覆盖 $pQ\ge F+cQ$ 共同确定。若 $B_E\ge F+cQ$ 且 $B_E>0$，则至少存在一个正价满足两项约束；若 $B_E>F+cQ$，则存在严格正利润的可行价格。若 $B_E<F+cQ$，在没有其他真实资金的条件下不能同时满足两项约束。
+\end{proposition}
+\begin{Certificate}[价格下界与上界]
+保存 $Q,F,c,B_E$ 及价格区间
+\[
+(0,\infty)\cap[c+F/Q,\ B_E/Q].
+\]
+与实际成交机制、合法质量标准、竞争和前置工作现金分别核验，不把区间存在直接称为市场均衡存在。
+\end{Certificate}
+\begin{proof}[证明（区间非空）]
+把两个资金约束分别除以严格正的 $Q$ 得到所列上下界。非负成本及 $B_E>0$ 保证当上界不低于下界时存在正价；若上界严格高于下界，取其间任一点即可产生正利润。若上界低于下界则任何价格至少违反一项约束。证毕。
+\end{proof}
+
+\section{标准化认知工具、费用下降与资源传导}
+\begin{corollary}[同预算下单位价格下降的弱扩张]
+\label{cor:cost}
+固定真实需求 $N$、实际容量 $K$、公共购买预算 $B$ 与同一服务质量，$p>0$，可提供量为 $Q(p)=\min\{N,K,B/p\}$。若 $p_1<p_0$，则 $Q(p_1)\ge Q(p_0)$。当 $B>0$ 且 $B/p_0<\min\{N,K\}$ 时，严格提高。若技术成本下降但价格不变，或下降伴随容量、预算、质量失效，则不能直接使用此严格结论。
+\end{corollary}
+\begin{Certificate}[价格、质量和有效瓶颈]
+保存自动化前后完整单位成本、合规质量、已成交或可执行报价、预算、实际容量及真实需求；只有价格传导另行确认后才代入 $p_1<p_0$。以 $N=10,K=8,B=12$ 为例，价格由 $3$ 降到 $2$，可购买量从 $4$ 到 $6$。
+\end{Certificate}
+\begin{proof}[证明（最小值单调性）]
+$B/p_1\ge B/p_0$，而另外两项保持不变，故最小值不下降。若 $B>0$ 且旧价格项严格小于其余两项，则新价格项严格上升，其他两项也严格大于旧最小值，故新最小值严格增加。证毕。
+\end{proof}
+\begin{remark}[白盒 AI 的条件性基础设施角色]
+可核验、标准化和可复用的自动化服务可以成为基础认知工具的提供方式；是否实际降低成本、保证质量、取得合法用途许可并形成价格传导，须通过 tex7 的相应任务表示、用途治理和服务市场核验记录。生产自动化、认知辅助自动化、治理自动化不能互相代替。若可复制计算成本趋低，而真人导师、设备、数据、身份复核或注意力仍稀缺，则瓶颈转移到对应资源，不能宣称一切认知资源已经没有稀缺性。
+\end{remark}
+
+\section{公共基础层与商业附加层的相容}
+\begin{proposition}[公共配额保持下的商业附加供给]
+\label{prop:layers}
+设同类服务的公共承诺量为 $Q_E$，总实际容量为 $K$，公共资金及前置履约已独立预留。若商业新增需求的实际量 $Q_M\ge0$ 满足 $Q_E+Q_M\le K$，且新增任务不挤占公共承诺的时段、预算、设备及必要人力，则允许商业附加交易不改变既有公共配额。若共享容量不足且没有替代资源，商业需求可能侵占公共承诺，不能仅由账务分离推出容量不干扰。
+\end{proposition}
+\begin{Certificate}[容量与用途分账]
+保存公共服务承诺的独立资源时段和资金；新增市场服务使用其余资源。反例取 $K=3,Q_E=3,Q_M=1$ 且全部服务同一时段，只能完成三单位，无法实现四单位共同承诺。
+\end{Certificate}
+\begin{proof}[证明（共同可行集合与反例）]
+资源相容条件允许将商业任务排入剩余容量 $K-Q_E$，并保留公共任务原有时段和资金，因此公共履约路径仍可执行。反例的需求总量严格超过实际容量，故即使两个账户各自有钱，也不存在共同交付计划。证毕。
+\end{proof}
+
+\section{市场资金来源与净需求传导}
+\begin{definition}[分账的参与桥接与公共购买]
+认知与探索行业可以获得真实教学、验证、研究、内容、协作服务等市场合同收入 $F_t^{\rm op}$，可以获得经过自愿合同的生产者赞助 $I_t$，也可以通过公共预算 $B_{E,t}$ 购买服务。三类来源按经济性质分开；风险资本、信用、储备及捐赠也独立列示。令 $b_{it}$ 为本期真实合同净支付，$R_{it}$ 为独立底线补足，$s_{it}$ 为公共探索采购款。只有实际结算的个人收入可以进入当期购买力，公共服务的实物价值不重复作为个体现金收入。
+\end{definition}
+\begin{proposition}[认知参与的净需求回流条件]
+\label{prop:demand}
+固定产品域、计量时点与反事实基线，令 $\Delta D^{\rm pref}$ 为经识别的偏好购买增量，$\Delta D^{\rm inc}$ 为认知与探索参与实际收入变化带来的直接消费增量，$\Lambda\ge0$ 为未包含在前两项中的既有消费替代、筹资机会成本、储蓄及其他泄漏。若共同口径下的净变化可写为
+\[
+\Gamma^{\rm net}=\Delta D^{\rm pref}+\Delta D^{\rm inc}-\Lambda,
+\]
+则 $\Gamma^{\rm net}>0$ 足以确认声明域内净需求增量为正；若基准需求缺口 $\Omega\ge0$，$\Gamma^{\rm net}\ge\Omega$ 足以覆盖该期缺口。该结果不证明未来市场必然形成上述正通道，也不替代完整的社会福利、产业规模或动态稳定核验。
+\end{proposition}
+\begin{Certificate}[反事实净额与机会成本]
+登记市场交易、公共采购、逐人实收、消费用途、筹资原来源、同域无机制基线与所有替代项。若收入增量已经按净消费倾向扣除储蓄，不得再次在 $\Lambda$ 中重复扣除。若赞助只改变品牌之间的购买份额，则共同产品域中该部分净增量可能为零。与 tex1 的 \sourcelabel{thm:dual-channel-bridge} 及需求缺口检验一致。
+\end{Certificate}
+\begin{proof}[证明（净额及缺口覆盖）]
+按同口径分解，新增需求为 $\Gamma^{\rm net}$；正值即有严格正增量。若 $D^\dagger$ 为再生产所需基准，$D^0$ 为无桥接需求，$\Omega=[D^\dagger-D^0]_+$，则
+\[
+D^0+\Gamma^{\rm net}\ge D^0+\Omega\ge D^\dagger.
+\]
+这只是同一期声明域的规模判断。缺少前述共同口径或反事实识别时，代数等式不承担实际因果识别。证毕。
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm and 9mm]
+\node[box,text width=5.8cm] (a) {真实市场需求、研究合同\\教育、验证、生产者赞助};
+\node[orangebox,text width=5.8cm,right=of a] (b) {独立公共资金\\按需探索购买、底线及复核};
+\node[greenbox,text width=5.8cm,below=of a] (c) {认知与探索参与合同\\实际基本及差异收入};
+\node[orangebox,text width=5.8cm,below=of b] (d) {公共服务提供者\\实际交付、完整成本回收};
+\node[box,text width=5.8cm,below=of c] (e) {个体购买力与消费选择\\扣除替代、泄漏与机会成本};
+\node[box,text width=5.8cm,below=of d] (f) {自主学习、研究及发现\\可核验知识沉积};
+\node[graybox,text width=12.8cm,below=8mm of $(e.south)!0.5!(f.south)$] (g) {共同核验：现金前缀、资源容量、真实收入与实际服务；\\净需求、知识存量及长期融资分别检验};
+\draw[arr] (a)--(c);\draw[arr] (b)--(d);\draw[arr] (c)--(e);\draw[arr] (d)--(f);
+\draw[arr] (e.south)--(g.north west);\draw[arr] (f.south)--(g.north east);
+\draw[optarr] (f.west) to[bend right=12] node[lab,above] {可形成后续服务} (c.east);
+\end{tikzpicture}
+\caption{市场参与收入、公共购买及认知能力形成的分账循环；虚线为待核验的后续通道}
+\label{fig:flow}
+\end{figure}
+
+\chapter{同一资源计划上的联合构造与有限实例}
+\label{chap:joint}
+\section{独立底线、共同现金前缀及资源占用}
+\begin{theorem}[坐标最小救济及独立探索的预算区分]
+\label{thm:relief}
+给定居民市场净收入 $Y_i^m\ge0$ 和最低生存--市场接入束成本 $F_i\ge0$，满足 $Y_i^m+R_i\ge F_i$ 且 $R_i\ge0$ 的坐标最小补足向量唯一，为
+\[
+R_i^*=[F_i-Y_i^m]_+.
+\]
+若到期前独立救济资金足以覆盖 $\sum_iR_i^*$ 及必要管理成本，且全部补足已到账，则底线逐人满足。在此基础上，按需公共探索仍由其独立购买、容量及辅助资源核验确定，不能把同一笔资金同时保留给两个尚未履行的义务。
+\end{theorem}
+\begin{Certificate}[逐人缺口与资源归属]
+保存最低束、市场净收入、到期日、实际补足、管理成本与公共探索资金来源；以同一实际账户中的专款标签或独立账户记录用途边界。该补足公式沿用 tex1 的 \sourcelabel{thm:minimal-sufficient-relief}，跨期财政储备仍按原稿核验。
+\end{Certificate}
+\begin{proof}[证明（逐坐标下界）]
+两项约束等价于 $R_i\ge\max\{0,F_i-Y_i^m\}$。向量 $R^*$ 达到全部下界，任何坐标再减少都会违反对应条件，故唯一坐标最小。真实资金及时支付使该补足进入可用资源，得到底线结论。探索义务是不同请求对象，其支付另受资金约束；若同一资金已预留于一义务，则不能在未释放时再次预留给另一义务。证毕。
+\end{proof}
+
+\begin{definition}[共同执行计划与现金前缀]
+固定有限主体账户集合 $\mathcal V$，包括参与者、组织合同池、独立救济账户、公共探索基金、提供者、独立复核服务者以及声明系统边界内的其他账户。按实际先后将事件编号 $s=1,\ldots,M$。对账户 $v$，以 $C_v(s)$ 表示第 $s$ 步后可用账面现金，以 $A_v(s)$ 表示尚未履行、已保留的专款额。设 $f_{uv}(s)\ge0$ 为账户 $u$ 向 $v$ 的真实付款，$I_v(s),O_v(s)\ge0$ 为同一边界下外部流入、流出，则
+\[
+C_v(s)=C_v(s-1)+I_v(s)-O_v(s)+\sum_u f_{uv}(s)-\sum_u f_{vu}(s).
+\]
+共同资金守卫要求所有前缀均有 $C_v(s)\ge A_v(s)\ge0$；每个已预留义务只能用其授权的资金履行或释放，外部流入必须真实到账而非预期。对资源 $\ell$ 和实际时段 $h$，各作业 $j$ 的占用 $u_{j\ell h}$ 满足 $\sum_j u_{j\ell h}\le K_{\ell h}$，且各项具名依赖、人员时段和完成先后条件成立。若服务非可分，还须保存实际排程而非仅用总量估计。
+\end{definition}
+\begin{lemma}[内部转移守恒与前置现金不可替代]
+\label{lem:cash}
+在上述共同账户域中，对任一前缀有
+\[
+\sum_v C_v(s)=\sum_v C_v(0)+\sum_{r=1}^s\sum_v(I_v(r)-O_v(r)).
+\]
+内部采购、劳动结算或救济付款不会凭空增加共同账户现金。期末账户非负也不能单独推出所有付款前缀可执行。
+\end{lemma}
+\begin{Certificate}[有限资金账与时序反例]
+对每笔内部转移保存付款人与收款人的同一交易标识；逐前缀核对现金和预留。反例为某提供者初始现金 $0$，第一个时点需支付成本 $3$，第二个时点可收到 $6$；代数期末余额为 $3$，但第一时点余额为 $-3$，无额外授信或前置资金时无法执行。
+\end{Certificate}
+\begin{proof}[证明（有限求和与前缀反例）]
+对账户等式求和，每一内部项 $f_{uv}$ 在一个账户为负、另一个为正，逐项相消。对 $s$ 归纳展开剩余外部净流入即得公式。反例给出期末非负而首个前缀严格负，故期末总量条件不蕴含前缀可行性。证毕。
+\end{proof}
+\begin{theorem}[共同计划的有限归纳闭合]
+\label{thm:schedule}
+给定真实初态及有限动作序列 $\gamma=(a_1,\ldots,a_M)$。若每步的合同、用途、来源、现金前缀、专款、非现金资源与时段守卫在当步均成立；每步实际执行的后态满足其已声明的转移关系；且所有相关权利账本具有定理~\ref{thm:chain} 和定理~\ref{thm:delivery} 所列更新类型，则共同计划保持非负余额、未重复承诺及已声明权利守恒，且可从同一初态逐步重放其已确认的有限轨迹。所有到期义务均在终态有真实履约或合法处置记录时，方确认共同履约完成。
+\end{theorem}
+\begin{Certificate}[共同状态、前缀和动作覆盖]
+记录初态、各账户和资源索引、唯一任务与付款索引、全部授权动作、真实响应、前后态及终端凭证。令 $P(s)$ 表示前 $s$ 步已在同一计划中实际执行、现金及资源守卫成立且权利账本不变量保持。不能以分别独立存在的三个计划替代共同计划；不能把缺失的实际执行写成理论上的成功结果。
+\end{Certificate}
+\begin{proof}[证明（有限归纳）]
+基例由真实初态和无重复预留条件给出 $P(0)$。若 $P(s)$ 成立，当步守卫和实际响应使 $a_{s+1}$ 合法执行并生成声明后态，现金更新、非现金作业表和专款守卫确保下一前缀可行。权利账本的付款、交付及撤回更新分别由两项守恒定理保持，未涉及的坐标保持，故 $P(s+1)$。归纳得 $P(M)$。终端核验再逐一排除未履行的到期义务，得到共同履约完成；若尚有未付或未交付余额，则只报告对应已通过的部分。证毕。
+\end{proof}
+
+\section{三人实例：收入不同、探索服务平等}
+\begin{definition}[共同构造参数]
+取甲、乙、丙三名真实自然人。甲完成认知服务合同，乙完成探索过程合同，两个任务存在事前公开且有依据的共同贡献单位；丙未订立本期合同，但提出真实公共探索需求。甲、乙的已验证贡献为 $1,3$，基础份额 $\beta=4$，差异池 $D=4$，合同预算 $B_L=12$，最大接纳人数二。三人的公共探索需求均为二；同类服务容量 $K=3$、单位价格 $p=2$、购买预算 $B_E=6$。
+
+为把原三人分配例中的独立底线与公共资金也纳入共同见证，新增明确参数：三人的期初外部可用个人现金均为零；最低生存--接入束成本均为 $2$，在劳动结算后到期；独立救济账户预留 $2$，用于丙。三人各需一单位的申请、身份及复核服务费，总计 $3$，由独立账户支付。合同池 $12$ 已扣除其他组织成本，本实例假定合同核验及探索申请的必要独立费用均由该复核账户覆盖，未计入其他成本；其具体服务均能在声明期限完成。公共提供者拥有期初工作资金 $3$，固定成本 $F=0$，每单位完整归属成本 $c=1$；提供者在交付前先支付三单位的全部成本。实际需要的设备和时间独立可用。
+
+在此构造中，甲与乙的劳动成本已通过事前任务、支付条件与实际可用时间核验，除已声明的最低生活束与独立费用外不另需前置现金；若现实项目还需交通、耗材或其他成本，必须另外增加并重算前缀。所有金额为模型计价单位，不是现实市场报价。
+\end{definition}
+
+\begin{theorem}[三人四功能及公共服务正成本回收的共同存在]
+\label{thm:example}
+在上述参数及实际资源见证下，可以同时实现：
+\[
+(b_a,b_b,b_c)=(5,7,0),\qquad(y_a,y_b,y_c)=(5,7,0),
+\]
+\[
+(R_a^*,R_b^*,R_c^*)=(0,0,2),\qquad(a_a,a_b,a_c)=(1,1,1),
+\qquad(d_a,d_b,d_c)=(1,1,1).
+\]
+三人个人探索服务付款均为零；提供者取得公共采购款 $6$，实际成本为 $3$，完整经济利润为 $3$。全部合同、底线、复核、公共探索和提供者前置现金在同一资源计划中可行。初始非重复资金准备为 $26$，其中 $3$ 是提供者工作资金而非新的服务采购支出。若不计本稿新增的 $2$ 单位生活救济，原三人扩展例的准备额为 $24$。
+\end{theorem}
+\begin{Certificate}[逐人义务、资源与完整账户前缀]
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule 项目 & 甲 & 乙 & 丙\\\midrule
+可比较合同贡献 & $1$ & $3$ & 不适用\\
+基本份额 & $4$ & $4$ & 不适用\\
+差异份额 & $1$ & $3$ & 不适用\\
+真实应付及实际到账 & $5$ & $7$ & $0$\\
+坐标最小底线补足 & $0$ & $0$ & $2$\\
+生活支出前可用个人资金 & $5$ & $7$ & $2$\\
+核验探索需求 & $2$ & $2$ & $2$\\
+实际签发、实际交付 & $1$ & $1$ & $1$\\
+个人探索支付 & $0$ & $0$ & $0$\\
+公共基金采购款 & $2$ & $2$ & $2$\\\bottomrule
+\end{tabular}
+\end{center}
+在共同账户中，先冻结合同、公共、救济及复核各项预算，并冻结提供者工作资金。然后按下列真实交易顺序执行。表中列是余额，不是累计收入；复核服务者及资源成本收款方列在系统外部接受方，居民的生活支出同样归为实际外部付款。
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule 步骤 & 合同池 & 探索池 & 复核池 & 救济池 & 提供者 & 三人合计\\\midrule
+初态 &12&6&3&2&3&0\\
+身份、申请及复核付款 &12&6&0&2&3&0\\
+实际合同结算 &0&6&0&2&3&12\\
+独立底线补足 &0&6&0&0&3&14\\
+提供者先支付资源成本 &0&6&0&0&0&14\\
+三项交付、基金实际付款 &0&0&0&0&6&14\\
+三人支付最低生活束 &0&0&0&0&6&8\\\bottomrule
+\end{tabular}
+\end{center}
+合同与复核的必要时段先于结算；公共服务按三名申请者的三个独立时段完成，每人获得一单位。身份、复核、公共资金和交付均无个人垫资条件，丙可自由选择是否实际使用，证书中的实例选择三人均接受。提供者期末现金 $6$ 包括工作本金回收 $3$ 和经济利润 $3$。外部支出为复核 $3$、提供者资源成本 $3$、最低生活束 $6$；期末共同账户内余额为 $14$。核对 $26=12+14$，其中外部支出合计为 $12$，而合同、采购和救济是内部转移。
+\end{Certificate}
+\begin{proof}[证明（显式代入与前缀核对）]
+甲、乙合同有效，$M^{\max}\beta+D=2\cdot4+4=12$。取权重 $g(c)=c$，贡献和为四，得
+\[
+b_a=4+4\frac14=5,\qquad b_b=4+4\frac34=7.
+\]
+丙没有合同，故本期合同应付为零；不影响公共资格。实际合同回执给出 $y_a=5,y_b=7$，并有 $y_b>y_a>0$。由底线公式，甲乙本期已可支付各自的两单位最低束，丙需 $[2-0]_+=2$，独立救济账户及时付款使三人均可支付底线。配额部分 $N=6$，
+\[
+\alpha=\min\{1,3/6,6/(2\cdot6)\}=\tfrac12,
+\qquad(a_a,a_b,a_c)=(1,1,1).
+\]
+三个独立服务时段均已履行，撤回量为零，故 $d_i=a_i=1$。公共基金支付 $2\cdot3=6$，提供者成本为 $1\cdot3=3$，由定理~\ref{thm:service} 得正利润 $3$。各账户前缀均非负，专款未重复承诺，独立资源时段不冲突；按定理~\ref{thm:schedule} 共同计划闭合。故本实例满足四项核心功能及实际交付和完整成本回收。
+
+特别地，
+\[
+\boxed{y_b>y_a>y_c=0\quad\land\quad d_a=d_b=d_c=1.}
+\]
+前一项比较本期合同收入，不把丙的独立救济、人格价值或其他经济活动写成零；后一项比较同类公共探索实际服务。证毕。
+\end{proof}
+
+\begin{remark}[三人实例的配对非干扰见证]
+另构造第二份执行：甲期初可用个人现金增加一单位，甲、乙的已验证贡献改为 $(3,1)$，丙不变；全部公共资格事实、需求、规则、价格、容量、复核及交付条件保持。新增私人现金不进入探索基金，也不替代任何公共申请条件。新劳动结算为 $(7,5,0)$，底线补足仍为 $(0,0,2)$。第二份执行的期初合计为 $27$；各组织与提供者账户的前缀与表中完全一致，三人合计现金列在每一步较表中增加一单位。外部实际支出仍为 $12$，期末合计为 $15$，有 $27=12+15$。这提供两份各自可行且工资、财富不同的模型执行；公共需求及预算未变，故仍有 $a_i'=d_i'=1$。从而本构造不仅满足同一状态的同需同量，也包含定理~\ref{thm:noninterference} 所需的一对有限比较见证。这里比较的是构造的模型执行，不是两个已在现实中开展的试点。
+\end{remark}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.52cm,font=\small]
+\node[anchor=west,font=\bfseries\small] at (0,10.4) {本期合同收入与独立救济};
+\draw[inkblue!40] (0,0.8)--(0,9);\draw[inkblue!40] (0,0.8)--(6,0.8);
+\foreach \y in {0,2,4,6,8}{\draw[inkblue!20] (0,\y+0.8)--(5.9,\y+0.8);\node[anchor=east,font=\footnotesize] at (-0.1,\y+0.8) {\y};}
+\foreach \x/\v/\n in {1/5/甲,3/7/乙,5/0/丙}{\fill[inkblue!72] (\x-0.42,0.8) rectangle (\x+0.42,\v+0.8);\node at (\x,\v+1.2) {\v};\node at (\x,0.1) {\n};}
+\fill[softorange!70!orange] (5.45,0.8) rectangle (5.82,2.8);\node at (5.65,3.2) {2};
+\node[anchor=west,font=\bfseries\small] at (7.1,10.4) {公共探索实际服务量};
+\draw[inkblue!40] (7.1,0.8)--(7.1,9);\draw[inkblue!40] (7.1,0.8)--(13.1,0.8);
+\foreach \y/\lab in {0/0,4/1,8/2}{\draw[inkblue!20] (7.1,\y+0.8)--(13.1,\y+0.8);\node[anchor=east,font=\footnotesize] at (7,\y+0.8) {\lab};}
+\foreach \x/\n in {8.1/甲,10.1/乙,12.1/丙}{\fill[softgreen!45!green!60!black] (\x-0.42,0.8) rectangle (\x+0.42,4.8);\node at (\x,5.2) {1};\node at (\x,0.1) {\n};}
+\draw[dashed,inkblue] (7.1,8.8)--(13.1,8.8);
+\node[anchor=west,font=\footnotesize] at (7.2,9.3) {同需 $2$，均获 $1$};
+\fill[inkblue!72] (0,-1.15) rectangle (0.35,-0.8);\node[anchor=west] at (0.45,-0.98) {合同收入};
+\fill[softorange!70!orange] (3,-1.15) rectangle (3.35,-0.8);\node[anchor=west] at (3.45,-0.98) {底线补足};
+\fill[softgreen!45!green!60!black] (7.1,-1.15) rectangle (7.45,-0.8);\node[anchor=west] at (7.55,-0.98) {实际探索服务};
+\end{tikzpicture}
+\caption{三人共同实例：差异合同收入与等需求探索资源并存（虚构参数）}
+\label{fig:example}
+\end{figure}
+
+\section{单独可行与联合可行的严格区分}
+\begin{lemma}[分立见证不蕴含共同见证]
+\label{lem:joint}
+一般地，$\forall k\,\exists z_k:P_k(z_k)$ 不蕴含 $\exists z_*\,\forall k:P_k(z_*)$。特别地，多个模块可以分别具有合法资金和资源，而不存在同一期共同可行的安排。
+\end{lemma}
+\begin{Certificate}[同一资源的双重需求]
+取一个不可分设备，在唯一时段容量为一；两项不可推迟任务分别各需一单位。各自单独有安排，合并时需求为二。或取一个现金池 $10$，两个相互独立且不可削减的到期义务分别为 $6,6$，没有外部资金。
+\end{Certificate}
+\begin{proof}[证明（有限反例）]
+设备例中分别安排均满足 $1\le1$；共同安排要求 $2\le1$，为假。现金例中每项分别满足 $6\le10$，共同支付需要 $12\le10$，为假。因此独立见证不能被直接合取为同一见证。证毕。
+\end{proof}
+\begin{remark}[联合存在不是现实规模的充分证明]
+三人实例给出非空可行参数域，而不是现实经济每人都能获得该收入或探索服务的测量。增加参与人数、期限、治理成本、必要生活支出或复杂探索设备时，必须重新核算预算、合法资源及提供者履约，不可把有限见证简单乘以人口数。
+\end{remark}
+
+\chapter{认知演化、知识沉积与文明发展的条件模型}
+\label{chap:knowledge}
+\section{历史成果、未来机会与循环排斥}
+\begin{definition}[探索入口的状态依赖模型]
+令 $k_{i,t}\ge0$ 表示在声明任务域中可核验的知识能力、成果或资格记录坐标；这不是个人全部智力。设 $x_{i,t}\ge0$ 为实际探索服务量，旧入口规则 $x_{i,t}=A(k_{i,t},w_{i,t})$ 可以依赖已有成绩与财富。定义简化演化
+\[
+k_{i,t+1}=(1-\delta)k_{i,t}+\phi_i(x_{i,t},\xi_{i,t}),\quad 0<\delta\le1,
+\]
+其中 $\phi_i$ 是非负的声明坐标增量，$\xi$ 表示努力、环境、方法与不确定性。模型不假定任意探索都会形成知识成果。
+\end{definition}
+\begin{proposition}[既有成绩门槛可能形成吸收态]
+\label{prop:trap}
+设旧入口对某主体满足 $A(0,w)=0$（在其全部可达财富状态内），且 $\phi_i(0,\xi)=0$，初态 $k_{i,0}=0$。则无其他独立入口时，在本状态模型内对所有有限 $t$ 都有 $k_{i,t}=0,x_{i,t}=0$。若新制度在某期提供 $a_i>0$ 且实际领取 $x_{i,t}=a_i$，并且该期确有 $\phi_i(a_i,\xi_{i,t})>0$，则该主体在下一期离开零成果吸收态。
+\end{proposition}
+\begin{Certificate}[零态递推与真实增量]
+记录旧规则中依赖已有成绩或财富的门槛，初始知识记录、无其他入口的条件及零服务零增量前提；新制度另提交实际配额、交付和真实非零知识增量记录。零坐标只代表声明的记录，不代表人的内在认知为零。
+\end{Certificate}
+\begin{proof}[证明（数学归纳法及严格增量）]
+初态 $k_{i,0}=0$，旧规则给出 $x_{i,0}=0$；于是 $k_{i,1}=0$。若 $k_{i,t}=0$，同理 $x_{i,t}=0$，代入递推得到 $k_{i,t+1}=0$。归纳得吸收态结论。新制度中若实际获得正服务且知识增量严格正，则 $k_{i,t+1}=\phi_i(a_i,\xi_{i,t})>0$，零态被打破。仅提供正服务而无严格增量证据时，只证明机会扩张，不声称已经形成成果。证毕。
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm and 8mm]
+\node[graybox,text width=5.8cm] (a) {旧入口：以既有成绩或财富为普遍门槛};
+\node[orangebox,text width=5.8cm,right=of a] (b) {新入口：独立基本探索资格及按需配额};
+\node[graybox,text width=5.8cm,below=of a] (c) {无实际工具或探索时段};
+\node[orangebox,text width=5.8cm,below=of b] (d) {实际服务、时间与自主选择};
+\node[graybox,text width=5.8cm,below=of c] (e) {声明成果坐标不能增长};
+\node[greenbox,text width=5.8cm,below=of d] (f) {经核验的非零知识增量};
+\draw[arr] (a)--(c);\draw[arr] (c)--(e);\draw[arr] (b)--(d);\draw[optarr] (d)--(f);
+\draw[arr] (e.west) -- ++(-0.45,0) |- (a.west);
+\node[box,text width=12.5cm,below=10mm of $(e.south)!0.5!(f.south)$] (g) {打破特定入口循环不等于保证成功；正知识增量另由证书确认};
+\draw[optarr] (f.south)--(g.north east);
+\end{tikzpicture}
+\caption{历史成果门槛的吸收态模型与独立探索入口的条件性修复}
+\label{fig:trap}
+\end{figure}
+
+\section{知识沉积、复用与独立来源}
+\begin{definition}[知识存量与两类增量]
+沿用 tex1 的文化沉积结构，令 $\Kstock_t\in\RR_+^d$ 记录声明范围内可验证、可查证及允许复用的知识坐标，如证明、实验、反例、教学方法、可执行构造及失败边界。设 $Z_t^C$ 为真实认知活动的知识输入，$Z_t^X$ 为真实探索活动的知识输入，非负沉积函数分别为 $\Phi_C,\Phi_X$。对共同版本 $\nu_t$，定义
+\[
+\Kstock_{t+1}=(I-\Delta)\Kstock_t+u_t,
+\qquad u_t=\Phi_C(Z_t^C;\nu_t)+\Phi_X(Z_t^X;\nu_t),
+\]
+其中 $\Delta=\operatorname{diag}(\delta_1,\ldots,\delta_d)$，$0<\delta_j\le1$。衰减表示遗忘、失效、版本不再适用或有效可用性下降，并不声称数学真理本身随时间折旧。知识归属、许可和实际可复用性按来源独立保存；重复上传同一对象不重复计入同一知识增量。个人保留的私人知识不因使用公共工具就当然成为共同可用知识。
+\end{definition}
+\begin{theorem}[有限知识沉积的递推与非零极限]
+\label{thm:knowledge}
+对任意 $T\ge1$，上述递推有唯一解
+\[
+\Kstock_T=(I-\Delta)^T\Kstock_0+\sum_{t=0}^{T-1}(I-\Delta)^{T-1-t}u_t.
+\]
+若 $u_t\to\bar u\in\RR_+^d$，则 $\Kstock_t\to\Delta^{-1}\bar u$。当 $\bar u\ne0$，长期声明知识存量非零。仅有无限多次严格正但趋零的输入，不足以证明非零极限。
+\end{theorem}
+\begin{Certificate}[输入、版本与衰减的可核验记录]
+保存知识坐标、初态、沉积映射、授权来源、去重和版本迁移、衰减参数及真实输入序列。极限结论另需 $u_t$ 收敛的前件；例如 $d=1,\delta=1,u_t=1/(t+1)$ 每期均正却趋零，是省略非零极限输入条件的反例。
+\end{Certificate}
+\begin{proof}[证明（数学归纳法与稳定线性递推）]
+基例 $T=1$ 由定义成立。若公式对 $T$ 成立，乘以 $A=I-\Delta$ 再加 $u_T$，得到对 $T+1$ 的同一求和形式。初态和每步确定映射保证唯一性，归纳得有限解。
+
+设 $K^*=\Delta^{-1}\bar u$，则 $K^*=AK^*+\bar u$。取最大范数，有 $q=\max_j(1-\delta_j)<1$。误差 $e_t=\Kstock_t-K^*$ 满足 $e_{t+1}=Ae_t+(u_t-\bar u)$。对任意 $\epsilon>0$，由输入收敛取 $t_0$，使 $t\ge t_0$ 时 $\Norm{u_t-\bar u}_\infty\le(1-q)\epsilon/2$。故对 $m\ge1$，
+\[
+\Norm{e_{t_0+m}}_\infty\le q^m\Norm{e_{t_0}}_\infty+\frac{(1-q)\epsilon}{2}\sum_{r=0}^{m-1}q^r
+\le q^m\Norm{e_{t_0}}_\infty+\frac\epsilon2.
+\]
+充分大的 $m$ 使第一项小于 $\epsilon/2$，故 $e_t\to0$。严格正的某一 $\bar u_j$ 给出相应极限坐标 $\bar u_j/\delta_j>0$。反例在 $\delta=1$ 时 $K_{t+1}=u_t\to0$，证毕。
+\end{proof}
+\begin{proposition}[认知工具复用的条件性成本节约]
+\label{prop:reuse}
+固定 $m\ge1$ 个可比较任务。直接重复构造的总成本为 $C_D=\sum_{j=1}^m c_j^D$；共享母体或共同工具的完整构造与验证成本为 $C_M$，每项任务的合法适配、回读、独立必要核验及运行成本为 $c_j^R$。若每项任务的声明谓词、质量与使用许可经适配保持，且
+\[
+ C_M+\sum_{j=1}^m c_j^R<\sum_{j=1}^m c_j^D,
+\]
+则共享构造在同一任务族的完整成本意义下具有严格节约。若 $c_j^D-c_j^R\ge\eta>0$ 对全部任务成立，则 $m>C_M/\eta$ 足以保证严格节约。
+\end{proposition}
+\begin{Certificate}[同一任务义务与成本对照]
+保存母体构造证书、任务映射、回读义务、适配、验证、使用及维护成本，以及独立直接构造的共同基线。本文不把“共同结构”直接等同于所有任务已经得证或所有适配成本可以忽略。该思路与项目关于 G 框架的结构复用及证书方法相容。
+\end{Certificate}
+\begin{proof}[证明（完整成本差）]
+由质量及谓词保持，两种路径属于同一任务交付口径。净节约为 $C_D-C_M-\sum_jc_j^R=\sum_j(c_j^D-c_j^R)-C_M$，在第一组条件下为正；若逐项差至少 $\eta$，则净节约至少为 $m\eta-C_M$，由阈值条件严格正。证毕。
+\end{proof}
+\begin{remark}[从物质稀缺转向发展机会]
+物质产能松弛不推出知识能力差异消失。本文证明的是：认知工具的真实成本若下降并传导到价格，可以扩大有限公共预算的服务覆盖；独立入口可以阻断某些既有成绩门槛的排斥循环；有效探索可能形成可复用知识，进而在另有证据时降低后续成本。这些环节共同给出认知能力解放的可能路径，并不把人的意义、自主探索价值或全部认知质量约化为一个可支付分数。
+\end{remark}
+
+\chapter{跨期可持续性、最小兼容修复与总定理}
+\label{chap:main}
+\section{跨期探索账户的预算条件}
+\begin{definition}[公共探索基金与独立成本归属]
+令 $K_t^E$ 为第 $t$ 期初公共探索资金储备，$r_t>-1$ 为该期储备收益率，$J_t^E\ge0$ 为已到位非重复合法收入，$P_t^E$ 为该期采购实际支出，$C_t^E$ 为申请、辅助设备、身份、复核及管理等归属费用，$\underline K_t^E\ge0$ 为事前储备下界。采用
+\[
+K_{t+1}^E=(1+r_t)K_t^E+J_t^E-P_t^E-C_t^E.
+\]
+收入来源可以包括公共资产收益、依法确定的财政资源、独立捐赠或其他明确来源；不由模型预先确定任何一种筹资制度为唯一选择。其他救济、市场合同和提供者账户分别记录。若提供者采购回款进入其劳动支出，两笔交易在合并账中按同一来源衔接，不重复算作外部收入。
+\end{definition}
+\begin{theorem}[有限期限公共探索基金的储备保持]
+\label{thm:reserve}
+若初态 $K_0^E\ge\underline K_0^E$，且对 $0\le t<T$ 均有真实资金前缀通过并满足
+\[
+(1+r_t)K_t^E+J_t^E-P_t^E-C_t^E\ge\underline K_{t+1}^E,
+\]
+则整个声明时间窗内 $K_t^E\ge\underline K_t^E$。若另有长期平稳模型 $r_t=0,J_t^E=J,P_t^E+C_t^E=C$ 及固定有限初始储备，则 $J<C$ 不能无限期维持非负储备；$J\ge C$ 与逐期资金、资源和履约条件相容时，储备不会下降。
+\end{theorem}
+\begin{Certificate}[逐期来源、压力条件及资源一致性]
+保存实际到账及先后时点、用途限制、完整采购成本、管理辅助支出、期初储备、最低余额、其他共同账户和压力情景。长期模型的平稳参数为额外条件；不得以预测税收、未来信用或账面估值冒充已经到位的资金。
+\end{Certificate}
+\begin{proof}[证明（递推归纳与平稳反证）]
+初始储备满足下界。若第 $t$ 期可行，所列条件和更新式给出下一期 $K_{t+1}^E\ge\underline K_{t+1}^E$，故归纳成立。平稳条件下展开得 $K_T^E=K_0^E+T(J-C)$。若 $J<C$，有限 $K_0^E$ 下充分大 $T$ 导致严格负值；若 $J\ge C$，序列非减。逐期成本和实际资源仍须通过，非负期末余额不替代期间履约。证毕。
+\end{proof}
+
+\section{局部动态稳定的独立证明义务}
+\begin{definition}[共同状态与动态核验]
+将产能、实际市场收入、独立底线基金、参与合同及未付债权、公共探索基金、需求和实际配额、服务商工作现金、资源容量、知识存量与规则版本共同记为 $x_t$。在固定规则版本和有限维连续可微的局部截面中，令 $x_{t+1}=F(x_t,\xi_t)$；离散规则更新另需迁移证书。没有真实数据时仅讨论模型内的固定点 $x^*=F(x^*,0)$ 及其稳定条件，不把结算成功等同于存在稳定均衡。
+\end{definition}
+\begin{proposition}[局部收缩与可行邻域的充分条件]
+\label{prop:stable}
+设 $x^*$ 为无冲击固定点。若有闭范数球 $U=\{x:\Norm{x-x^*}_*\le r\}$，其全部状态共同满足上述资金及资源守卫；并且对所有 $x\in U$，
+\[
+\Norm{F(x,0)-x^*}_*\le q\Norm{x-x^*}_*,\quad 0\le q<1,
+\]
+则从 $U$ 出发的无冲击轨迹始终在 $U$ 并收敛于 $x^*$。若另有加性扰动 $\xi_t$ 且 $\Norm{\xi_t}_*\le(1-q)r$，则 $x_{t+1}=F(x_t,0)+\xi_t$ 仍留在 $U$；有持续扰动时不保证收敛到同一固定点。
+\end{proposition}
+\begin{Certificate}[收缩余量及共同可行邻域]
+记录固定点、局部状态坐标、范数、收缩界、共同前缀与资源守卫、扰动界。连续可微时可以用固定点雅可比谱半径小于一来构造局部等价范数与收缩邻域，但必须验证该邻域实际可行；否则只能证明数学动力系统的局部稳定。
+\end{Certificate}
+\begin{proof}[证明（不变性及归纳误差界）]
+无冲击时若 $x_t\in U$，则下一误差不超过 $qr\le r$，所以 $x_{t+1}\in U$。归纳得到 $\Norm{x_t-x^*}_*\le q^t\Norm{x_0-x^*}_*\to0$。有扰动时三角不等式给出下一误差不超过 $qr+(1-q)r=r$，故归纳保持可行邻域。更一般地误差界包含 $\sum_{j=0}^{t-1}q^{t-1-j}\Norm{\xi_j}_*$，持续非零扰动可能使误差不趋零。证毕。
+\end{proof}
+
+\section{声明基线上的最小兼容扩展}
+\begin{definition}[已核验失灵点与候选改造]
+沿用 tex1 的 \sourcelabel{def:minimal-compatible-baseline} 与 tex2 的 \sourcelabel{prop:minimal-compatible}。固定有限制度坐标集 $\mathcal U$，现行制度基线 $\Sigma_0$，已核验的认知与探索排斥点 $\mathcal F$ 及其必要依赖坐标 $D(\mathcal F)$。对候选制度 $\Sigma$，定义
+\[
+\Delta(\Sigma;\Sigma_0)=\{u\in\mathcal U:\Sigma_u\ne\Sigma_{0,u}\},\quad
+ d_w(\Sigma,\Sigma_0)=\sum_{u\in\Delta(\Sigma;\Sigma_0)}w_u,\ w_u>0.
+\]
+预注册有限候选族 $\mathfrak A$ 中，只保留同时修复失灵、守住已有权利、与独立底线及原参与合同共同相容、合法且资金资源通过的候选，并要求 $\Delta(\Sigma;\Sigma_0)\subseteq D(\mathcal F)$。定义按字典序最小化 $(|\Delta|,d_w)$ 的全部候选为最小兼容路径。若没有可行候选，则报告障碍，不得虚构最小路径。
+\end{definition}
+\begin{theorem}[有限候选族内的最小兼容探索修复]
+\label{thm:repair}
+若 $\mathfrak A$ 有限非空，则至少存在一个最小兼容路径；每条最小路径修复已核验的探索失灵点，并保持与该修复无关的基线坐标；没有候选以严格更小的变更支集，或同规模更小预注册权重取得同一已声明可行目标。多个并列路径全部保留。
+\end{theorem}
+\begin{Certificate}[候选穷尽及差异支集]
+登记旧规则、具体失灵点（如财富垫资、不可复核拒绝、过程合同被成果门槛替换）、必要依赖、候选有限菜单、逐候选真实成本和资源可行性、差异支集与权重、所有并列结果。最小性只相对于此菜单、目标及基线，不声称全局最优或历史唯一。若要求以此作为整体后 AI 转型路径，另需通过 tex1 的后 AI 适用域核验。
+\end{Certificate}
+\begin{proof}[证明（有限字典序极小）]
+有限非空整数集合 $\{|\Delta(\Sigma;\Sigma_0)|:\Sigma\in\mathfrak A\}$ 存在最小值。限制在取得该值的非空有限子集，实数权重和亦有最小值，故路径存在。候选准入条件直接保证修复与基线保持；若存在严格更小支集，则其基数更小，违背第一层极小性；若同规模权重更小，则违背第二层极小性。所有相同极小值候选可共同保留为选择集。证毕。
+\end{proof}
+
+\section{认知与探索平等参与式分配的总定理}
+\begin{theorem}[同一共同见证上的认知--探索联合实现]
+\label{thm:main}
+设 $z_*$ 为声明主体域、有限时期和规则版本上的一个共同实际状态及其完整计划，并满足以下九项前提：
+\begin{enumerate}[label=\textnormal{J\arabic*:},leftmargin=3.5em]
+\item 原生存--市场接入底线有真实资金、逐人补足及按期履行；适用定理~\ref{thm:relief}。
+\item 认知与探索的合同模式、真实过程、证据、允许工具及有效参与名单按已声明规则正确确认；定理~\ref{thm:quotient} 所需表示与事实解释有效。
+\item 有效合同采用资金覆盖的正基本份额，非成功过程按其真实合同验收；全部到期支付真实完成，适用定理~\ref{thm:pay}、\ref{thm:negativepay}。
+\item 比较域、贡献尺度与差异池符合局部规则；严格可比贡献使用正差异池，实际到账次序或余量通过定理~\ref{thm:pay}、命题~\ref{prop:margin}；不存在无证据的跨域总榜作为一般权利门槛。
+\item 公共基本资格及其全部实际入口与劳动、财富条件分离；在所声明的比较对上另有 N1--N5 的双合法执行见证。
+\item 公共探索真实需求、预算、价格、质量、可执行容量与必要辅助资源通过。采用定理~\ref{thm:allocation}、\ref{thm:bundle} 或\ref{thm:lottery} 的适用分支，并按定理~\ref{thm:delivery} 完成所承诺的服务或本人合法撤回；有正需求时具有正可行公共供给或正名额。
+\item 已成立债权、选择、真实退出、独立复核及规则迁移保持；不存在以拒绝私人探索或改变偏好为由撤销无关权利的动作。
+\item 提供者具有合法真实服务、完整成本回收及前置工作现金；公共基金和其他账户在整个声明期内的储备及资金守卫通过。
+\item 上述全部任务、账户、主体、实际支付和服务处于同一现金前缀、资源及时间计划，全部授权动作按定理~\ref{thm:schedule} 完成；安全用途、治理成本及风险边界分别核验。
+\end{enumerate}
+则在该共同状态及声明时间窗内，能够同时确认：
+\[
+\boxed{\begin{aligned}
+ &\Ext(z_*)=(1,1,1,1),\\
+ &i\in\mathcal E_k\Longrightarrow y_{ik}=b_{ik}\ge\beta_k>0,\\
+ &c_i>c_j\ \text{（同一严格可比域，正差异池）}\Longrightarrow y_i>y_j,\\
+ &n_i=n_j\Longrightarrow a_i=a_j\quad\text{（同类可分资源）},\\
+ &\Pr(X_i=1)=\Pr(X_j=1)\quad\text{（同一等需求整数名额类）},\\
+ &a_i=d_i+Z_i\quad\text{（已终结的服务承诺）},\\
+ &\Pi_j\ge0\quad\text{（已核验的持续供给者及声明期间）}.
+\end{aligned}}
+\]
+在配对比较域内还得到基本资格、配额及相同选择下交付的非干扰结论。若不存在实际有效的非成功合同事件，不声称已经观察到该类事件；若不存在不可分服务，不使用整数分支结论；公共探索的真实自愿使用和知识增量始终分别核验。
+\end{theorem}
+\begin{Certificate}[联合实施证书及依赖图]
+记
+\[
+\Crt_{\rm CX}=
+\Tuple{\Crt_{\rm floor},\Crt_{\rm contract},\Crt_{\rm type},\Crt_{\rm pay},
+\Crt_{\rm plural},\Crt_{\rm access},\Crt_{\rm nonint},
+\Crt_{\rm review},\Crt_{\rm service},\Crt_{\rm joint}}.
+\]
+所有核验记录保存同一 $z_*$ 的真实事实、版本、期限、现金与资源索引。非干扰的另一执行必须有自己的合法共同见证，而不能使用 $z_*$ 的到账或材料替代另一执行。该总定理是有限域内的共同实现判据；新增内容不能替代 tex7 全部用途治理、任务充分表示或其他高保障任务的专门证明义务。
+\end{Certificate}
+\begin{proof}[证明（共同见证、分层调用及合取）]
+固定共同状态 $z_*$ 与其完整计划。J1 代入定理~\ref{thm:relief} 给出全体底线覆盖，因此 $g_{\rm relief}=1$。J2 正确确认每一真实有效参与，J3 由正基本份额及实际回执给出 $y_i=b_i\ge\beta>0$，故 $g_{\rm part}=1$；J4 使用同一可比域的严格权重、正差异池及结算条件，给出同域贡献严格同序，故 $g_{\rm diff}=1$。
+
+J5 给出独立公共资格与真实入口，J6 的可分或整数分支分别产生同需同量或同需同概率，合法交付更新给出 $d_i=a_i-Z_i$。J7 使退出及复核不会通过未经授权的改写删除旧权利；J8 保证采购、提供者成本及声明储备覆盖。由 J5--J8 的真实资格、接入、按需、交付及复核合取，$g_{\rm explore}=1$。对任意已通过 J5 所列配对比较的两状态，定理~\ref{thm:noninterference} 给出资格及配额非干扰；相同实际履约和接受选择再给出交付保持。
+
+上述推演的资源均从同一共同状态读出；J9 排除以分立见证合并成虚假的共同计划。定理~\ref{thm:schedule} 的有限归纳保证整个执行中的前缀和权利保持，且全部到期义务已履行或合法处置。因此所有结论在同一状态中成立，取合取即得所列联合实现结论。定理~\ref{thm:example} 给出其中可分服务分支的具体非空模型实例；不可分及多资源分支由各自条件单独验收。证毕。
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm and 8mm]
+\node[box,text width=12.5cm] (a) {共同初态：主体、任务、真实合同、资格与公共预算};
+\node[greenbox,text width=5.6cm,below left=8mm and 3mm of a.south,anchor=north east] (b) {合同分支\\真实参与 $\to$ 应付 $\to$ 到账};
+\node[orangebox,text width=5.6cm,below right=8mm and 3mm of a.south,anchor=north west] (c) {公共分支\\独立资格 $\to$ 配额 $\to$ 交付};
+\node[graybox,text width=5.6cm,below=of b] (d) {底线、既得权利、复核及退出保持};
+\node[graybox,text width=5.6cm,below=of c] (e) {供给、购买资金、成本及容量核验};
+\node[box,text width=12.5cm,below=47mm of a] (f) {共同现金前缀及非现金资源计划\\全部动作守卫与终端回执};
+\node[greenbox,text width=12.5cm,below=of f] (g) {四功能联合实现；声明域内非干扰与差异贡献并存};
+\draw[arr] (a.south west)--(b.north);\draw[arr] (a.south east)--(c.north);\draw[arr] (b)--(d);\draw[arr] (c)--(e);\draw[arr] (d.south)--(f.north west);\draw[arr] (e.south)--(f.north east);\draw[arr] (f)--(g);
+\end{tikzpicture}
+\caption{总定理的有向依赖关系：分层结论必须在同一实际执行中合取}
+\label{fig:main}
+\end{figure}
+
+\section{经验核验、停止条件与结论的可撤销范围}
+\begin{definition}[分层验收状态]
+对每项命题保存逻辑证明 $L_k$、事实前提核验 $F_k$、实际执行核验 $A_k$、必要的反事实识别 $I_k$ 及规模和动态核验 $S_k$。不适用项需要理由，不以空缺自动记为真。逻辑证明成立但事实前提不成立的情形是当前应用未通过，不是对该数学条件命题的反例；在前件确实成立且后件不成立时，才形成有效反证或程序错误。
+\end{definition}
+\begin{longtable}{@{}p{0.29\textwidth}p{0.33\textwidth}p{0.30\textwidth}@{}}
+\caption{可核验预测、经验字段与停止条件}\label{tab:audit}\\
+\toprule 声明结论 & 必须核验的事实或比较 & 失败时停止确认的结论\\\midrule
+\endfirsthead
+\toprule 声明结论 & 必须核验的事实或比较 & 失败时停止确认的结论\\\midrule
+\endhead
+合格过程的正基本报酬 & 全部真实应得名单、净应付、回执及期限 & 出现合格者基本份额未到账，不报告实际正覆盖\\
+同域严格贡献次序 & 共同单位、正差异池、真实得分及误差 & 发生超过容限的次序反转，不报告该域实际同序\\
+有效负面探索贡献 & 初始候选、约束健全、被排除对象及目标保持 & 未证排除或重复计入时，不报告新增信息增益\\
+独立探索资格 & 实际申请、材料、必要费用、财富和劳动代理字段 & 隐含门槛或不可达入口时，撤销非干扰确认\\
+可分按需服务 & 真实需求、质量、资金、容量、配额和接受回执 & 仅有配额无交付时，不报告实际取得\\
+不可分同需同概率 & 冻结名单、随机源、无选择性重抽、逐次容量 & 随机源或名单不正确时，不确认机会平等\\
+公共与商业供给共存 & 公共专款、实际时段、商业增量占用、前置现金 & 挤占既有承诺时停止新增商业任务或另增容量\\
+价格下降的覆盖扩张 & 质量不变、价格实际下降、预算及容量共同可比 & 瓶颈转移或价格不降时，不确认严格扩张\\
+净需求回流 & 同口径基线、实收、实际消费、筹资及替代项 & 净增量不正时不报告新增需求；缺口未覆盖时不报告复苏\\
+知识沉积与成本复用 & 真实新增证书、独立来源、去重、版本及同任务成本 & 缺少保持或成本优势时撤销相关沉积或节约结论\\
+跨期可持续性 & 资金前缀、完整成本、储备、压力和可行动态邻域 & 资金或资源失效时停止新承诺，既得债权另行处理\\
+\bottomrule
+\end{longtable}
+
+\begin{remark}[可证伪性与比较设计]
+经验检验宜固定任务类别、地区、时期、规则版本及计量单位，分别观察覆盖率、申请失败原因、付款最终性、等需组分配差异、使用意愿、提供者成本与独立复核结果。若研究某一改造的净影响，应预注册相对无改造基线的结果变量、样本进入规则及因果识别策略。实验可以采用合法且不剥夺已有权利的分批实施或既有政策差异比较，但不能仅凭同一项目在改造后人数增加就认定因果关系。对没有通过的前提，应公布具体缺口与修复路径，而非把其余结果的成功补写为失败坐标的证据。
+\end{remark}
+
+\chapter*{结语：从物质生产力解放到人类认知生产力解放}
+\addcontentsline{toc}{chapter}{结语：从物质生产力解放到人类认知生产力解放}
+原《市场参与的形式系统》回答的一个核心问题，是在自动化改变生产和劳动的关系以后，如何使真实人类参与依旧能够取得收入、保持差异激励，并使所有成员的生存与市场接入获得独立底线保障。本文的扩展进一步提出：这种经济主体地位还应延伸到人作为认知主体、探索主体和文明创造主体的地位。
+
+数学上的关键不是消除差异，而是限制差异的制度作用域。已验证的贡献差异可以决定相应合同收入，不能不经授权地决定一个人是否还有权学习、理解、提出问题和使用基础认知工具；技术结果可以由更强的自动化实现，却不能替代合同明确购买的真实人的参与。成果不确定的探索可以因真实完成过程而取得报酬，独立的公共探索则不以先证明自己的劳动贡献为必要前件。
+
+因此，按劳分配与按需探索并不是同一资源分配函数的两个相互冲突的取值，而是两种权利对象与其资金、证据、资源约束的制度分工：
+\[
+\boxed{\begin{aligned}
+&\text{有效参与取得正基本份额，}\quad\text{可比贡献取得差异回报；}\\
+&\text{生存和真实接入有独立底线，}\quad\text{认知与探索有独立发展机会。}
+\end{aligned}}
+\]
+有差异的收入并不排斥平等的认知与探索地位。这既不是把所有认知活动变为劳动，也不是把所有资源变为公共配给，而是在保持生产--消费内核、市场分散选择、专业差异激励与真实成本的条件下，为广泛的人的发展建立可执行入口。
+
+当高质量智能工具的完整供给成本下降、价格传导真实成立、独立探索资金和辅助资源能够持续覆盖，并且人的探索贡献可以依约取得实际经济回报时，人类有可能把更多自主时间用于认识世界、探索未知、验证和创造知识。形式定理证明这些目标在声明条件内相容；经验研究仍需验证制度能否扩大规模、长期持续以及在何种社会条件下净效果为正。这里所说的文明演化，是从物质生产力的释放进一步走向人作为认知与探索主体的实际发展机会扩张，而不是由任何技术工具代替人的自主目的。
+
+\clearpage
+\appendix
+\chapter{实施核验记录的最小字段与状态处理}
+\label{app:fields}
+为使定理能够用于后续工程实施或 Lean 等形式验证的进一步分解，本附录给出有限状态与证据字段清单。它不声称当前 TeX 已转换为机器核验证明。外部事实、法律解释和现实支付仍由对应证据提供。
+\begin{longtable}{@{}p{0.23\textwidth}p{0.70\textwidth}@{}}
+\caption{共同实施核验记录的建议字段}\\
+\toprule 记录类别 & 最小建议字段及验收义务\\\midrule
+\endfirsthead
+\toprule 记录类别 & 最小建议字段及验收义务\\\midrule
+\endhead
+主体及合同 & 规范主体标识、事件标识、合同标识、版本、真实接纳、任务、完成标准、允许 AI 辅助方式、期限、合法权利。避免收集与任务无关的私人思想。\\
+过程及结果 & 允许取得的过程证据、结果标识、来源、真实类型、检查器版本、独立复核、正面／负面／未定状态。\\
+贡献及应付 & 比较域、共同单位、真实贡献、权重、零分支、基本份额、差异池、承诺人数上限、逐人应付、未付余额。\\
+公共探索 & 服务类别、质量、真实需求、身份及用途条件、实际申请、必要辅助费用、容量、预算、单价、配额、随机源（如适用）。\\
+实际交付 & 作业编号、资源及时间占用、签发量、接收量、本人撤回量、未交付量、结算凭证、退款、复核及更正。\\
+共同资金 & 来源账户、金额、时间、用途限制、预留、付款、收款、内部转移标识、储备下界及每步余额。\\
+知识来源 & 问题域、对象、作者或贡献来源、验证、版本、适用边界、复用许可、去重依据、负面证书及实际新增信息。\\
+动态和经验 & 比较基线、处理变量、结果指标、完整样本分母、前提证据、扰动及财政压力、实际成本、停止理由、恢复条件。\\
+\bottomrule
+\end{longtable}
+
+\begin{definition}[实际状态与判定分支]
+对每份声明的合同、公共请求或知识证书，程序终态分为已核验、待核验、已拒绝、申诉中、已结算或已交付、本人撤回及未履约等适用状态。不同对象使用不同状态域：知识证书通过不能被编码成合同已经支付，个人撤回公共请求也不能被编码为旧债权放弃。只有在实际对象类型匹配时才允许状态迁移。
+\end{definition}
+\begin{proposition}[失败定位与独立坐标保持]
+若共同计划中一项公共服务未履约，且合同债权、资金和来源与其失败路径可独立追踪，则该未履约不自动撤销已经成立的合同权利。若账户、来源或资源混合使失败影响无法隔离，则共同完成结论停止确认，待独立复核后重新核验实际影响；不得仅因总核验失败而推定所有既有权利均为零。
+\end{proposition}
+\begin{Certificate}[依赖关系与权利来源]
+保存失败步骤、受影响作业、对应资金、资源及权利路径，证明未受影响坐标的输入和动作守卫保持。若无该证明，则记录受影响范围待复核，不任意扩大或缩小。
+\end{Certificate}
+\begin{proof}[证明（独立投影与来源保持）]
+对独立合同投影，公共服务失败不属于其合法的债权写入动作，故由定理~\ref{thm:chain} 旧债权仍保持。混合失败时共同证书的合取前件不再全部成立，故不能继续确认总定理的实际实施；但总前件失败并不逻辑推出每项后件为假。只有查明真实合同事实及法定纠错条件才能调整具体债权。证毕。
+\end{proof}
+
+\chapter{项目内引用路径及证明责任边界}
+\label{app:source}
+以下引用均以实际提供的 \code{ai_economics-3.0.0.zip} 内七篇 TeX 为准，路径相对于仓库根目录。另行上传的 \code{market_participation_formal_system.tex} 用作排版及基本术语参照；本稿不修改七篇原文，也不把本稿新增结果写成原文现成定理。本稿所有图示由内嵌 TikZ 矢量元素构成，三人实例及其他数值均为声明模型参数而非观测数据。
+
+\begin{longtable}{@{}p{0.24\textwidth}p{0.69\textwidth}@{}}
+\toprule 证明层次 & 责任边界\\\midrule
+\endfirsthead
+\toprule 证明层次 & 责任边界\\\midrule
+\endhead
+来源继承 & tex1 的三功能、基本份额和最小救济；tex4 局部比较图；tex6 任务商细化；tex7 劳动和探索分离、按需配额及实际交付均已明确引用。\\
+本文新增 & 第四功能独立反模型；过程合同非成功见证；有限候选空间的排除计数；共同覆盖最大性及多资源组合；认知入口吸收态模型；三人联合现金计划；新增知识递推与联合总定理。\\
+独立现实核验 & 真实身份和证据、过程是否完成、需求是否正确、成本和资金是否到位、资源是否真实、合法性、实际付款及实际交付。\\
+独立外部结论 & 现实全社会规模、制度的长期财政与一般均衡、实际因果影响、与其他理论的全面比较、白盒 AI 的实际技术和成本优势；本文未证明这些无条件命题。\\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\addcontentsline{toc}{chapter}{参考文献}
+\begin{thebibliography}{99}
+\bibitem{SourceMP} Gao Zheng（高政）. 市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制. 2026-09-29. 本地项目 tex1，\code{docs/tex1/market_participation_formal_system.tex}.
+\bibitem{SourceSupp} Gao Zheng（高政）. 后 AI 转型中的分配传导失灵与可核验治理：参与式分配、贡献激励、真实退出与最小救济的条件性扩展. 2026-10-13. 本地项目 tex2，\code{docs/tex2/market_participation_governance_supplement.tex}.
+\bibitem{SourcePref} Gao Zheng（高政）. 偏好多样性、权利边界与可兑现分配：不依赖控制者个人善意的市场参与制度及其条件性证明. 2026-10-14. 本地项目 tex3，\code{docs/tex3/preference_rights_institution_formal_system.tex}.
+\bibitem{SourcePlural} Gao Zheng（高政）. 规范竞技、多元评价与共同权利底线：后 AI 参与经济的条件性制度构造与证明. 2026-10-17. 本地项目 tex4，\code{docs/tex4/normative_competition_plural_standards_formal_system.tex}.
+\bibitem{SourceRepair} 生产条件重构与有限工程修复的形式系统：分配复形、共同安全核心与理想吸收的相对同调. 本地项目 tex5（源文件作者、日期字段为空），\code{docs/tex5/production_conditions_finite_repair_formal_system.tex}.
+\bibitem{SourceHuman} Gao Zheng（高政）. 可循环参与服务的资格保护：真实履约、收益兑现与最小制度修复的条件性形式系统. 2026-11-09. 本地项目 tex6，\code{docs/tex6/human_participation_anticheat_minimal_repair_formal_system.tex}.
+\bibitem{SourceAuto} Gao Zheng（高政）. 可验证自动化的用途治理与劳动收入及服务市场：任务充分表示、公共探索与可执行制度修复；条件性经济模型与形式证明. 2026-11-09. 本地项目 tex7，\code{docs/tex7/verifiable_automation_governance_formal_system.tex}.
+\end{thebibliography}
+\end{CJK*}
+\end{document}
