@@ -1,6 +1,8 @@
 # 市场参与的形式系统
 
-当自动化提高生产能力，而劳动收入未同步增长时，如何让有效参与带来收入、让贡献得到回报，并保障基本生活与市场接入？[七篇研究文稿](docs/)围绕**参与式分配、能者多得与坐标最小救济**，分析这三项目标共同成立的条件。
+当自动化提高生产能力，而劳动收入未同步增长时，如何让有效参与带来收入、让贡献得到回报，并保障基本生活与市场接入？即使这些目标都已实现，财富和既有成绩仍可能限制一个人学习和探索的机会。
+
+[八篇研究文稿](docs/)以**参与式分配、能者多得与坐标最小救济**为基础，进一步将**平等的认知与探索机会**纳入分配目标，分析四项目标在有限预算和服务容量下共同成立的条件。
 
 ## 重点文献
 
@@ -45,3 +47,9 @@
    在预算和服务容量约束下，考察自动化部署权限、劳动报酬、按需分配的公共探索机会与服务交付如何相互协调。
 
    [TeX 源文稿](docs/tex7/verifiable_automation_governance_formal_system.tex) · [PDF](docs/tex7/verifiable_automation_governance_formal_system.pdf)
+
+8. **[《认知与探索的平等参与式分配：后 AI 时代从生产能力解放到人类认知能力解放的制度构造》](docs/tex8/cognition_exploration_participation_formal_system.tex)**
+
+   研究探索未获预期成果时，如何为完成约定过程的参与者支付基本报酬。通过三人实例说明，未签订劳动合同的人也能在需求相同时获得与签约者同等的公共探索服务。
+
+   [TeX 源文稿](docs/tex8/cognition_exploration_participation_formal_system.tex) · [PDF](docs/tex8/cognition_exploration_participation_formal_system.pdf)
