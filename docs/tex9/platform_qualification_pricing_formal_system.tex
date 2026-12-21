@@ -1,0 +1,1319 @@
+% !TEX program = pdflatex
+% !TEX encoding = UTF-8
+% 单文件。用 pdfLaTeX 连续编译三遍。需要 CJKutf8、arphic、bera、cm-super 与常用 LaTeX 宏包。
+% 附录 A 内嵌完整的 Python 3.9+ 复算代码。编译文稿无需运行代码、联网或启用 shell-escape。
+\documentclass[12pt,a4paper,openany]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage{CJKutf8}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{geometry}
+\geometry{top=25mm,bottom=25mm,left=20mm,right=20mm}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{iftex}
+\RequirePDFTeX
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.84]{beramono}
+\usepackage{fancyvrb,needspace}
+\usepackage{upquote}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tocloft}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{array}
+\usepackage{float}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{xurl}
+
+% 仅中文使用 CJK 字符映射，避免重复 ToUnicode，保留西文书目与路径的可复制文本。
+\ifdefined\pdfnobuiltintounicode
+  \makeatletter
+  \let\Bib@CJKaddcmap\CJK@addcmap
+  \def\CJK@addcmap#1{%
+    \begingroup
+    \edef\Bib@encoding{\f@encoding}\def\Bib@CJK{C70}%
+    \ifx\Bib@encoding\Bib@CJK
+      \pdfnobuiltintounicode\font@name
+      \Bib@CJKaddcmap{#1}%
+    \fi
+    \endgroup}
+  \makeatother
+\fi
+\Urlmuskip=0mu plus 1mu
+\def\UrlFont{\ttfamily\small}
+\DeclareRobustCommand{\urlunderscore}{\raisebox{-0.35ex}{\rule{0.55em}{0.35pt}}}
+\makeatletter
+\g@addto@macro\UrlSpecials{\do\_{\urlunderscore}}
+\makeatother
+\DeclareUrlCommand{\codeurl}{\urlstyle{tt}}
+\DeclareRobustCommand{\code}[1]{\ifmmode\text{\codeurl{#1}}\else\codeurl{#1}\fi}
+\sloppy
+
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\bibname}{参考文献}
+\newtheorem{definition}{定义}[chapter]
+\newtheorem{assumption}{假设}[chapter]
+\newtheorem{axiom}{公理}[chapter]
+\newtheorem{theorem}{定理}[chapter]
+\newtheorem{lemma}{引理}[chapter]
+\newtheorem{proposition}{命题}[chapter]
+\newtheorem{corollary}{推论}[chapter]
+\newtheorem{remark}{备注}[chapter]
+\newtheorem{Certificate}{核验记录}[chapter]
+
+\newcommand{\NN}{\mathbb N}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\EE}{\mathbb E}
+\setlength{\emergencystretch}{8em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+
+% 本稿的增量记号与图示；所有图示均为内嵌矢量图，不依赖外部图片。
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\Ind}{\mathbf 1}
+\newcommand{\Crt}{\mathfrak C}
+\newcommand{\Core}{\mathbf g^{\mathrm{core}}}
+\newcommand{\Ext}{\mathbf g^{\mathrm{extended}}}
+\newcommand{\Xset}{\mathcal I_X}
+\newcommand{\Lset}{\mathcal E_L}
+\newcommand{\Kstock}{\mathcal K}
+\definecolor{inkblue}{RGB}{33,66,93}
+\definecolor{softblue}{RGB}{235,243,249}
+\definecolor{softgreen}{RGB}{235,246,239}
+\definecolor{softorange}{RGB}{252,241,225}
+\definecolor{softgray}{RGB}{244,245,246}
+\tikzset{box/.style={draw=inkblue,rounded corners=2pt,fill=softblue,align=center,inner sep=5pt,minimum height=9mm,font=\small},
+  greenbox/.style={box,fill=softgreen}, orangebox/.style={box,fill=softorange}, graybox/.style={box,fill=softgray},
+  arr/.style={-{Stealth[length=2.3mm]},semithick,draw=inkblue},
+  optarr/.style={arr,dashed}, lab/.style={font=\footnotesize,align=center,fill=white,inner sep=1pt}}
+\newcommand{\sourcelabel}[1]{{\small\code{#1}}}
+% 某些 TeX Live / Debian 的 gkai 字形 TFM 含异常高度（例如“非”）。
+% 只在高度超过 1.3em 或深度超过 0.35em 时修正排版盒尺寸；保留原字形和宽度。
+% 正常楷体字体的度量不受影响。此局部修复避免错误的段间留白、图框高度和越页。
+\newsavebox{\CXglyphbox}
+\let\CXoriginalCJKsymbol\CJKsymbol
+\DeclareRobustCommand{\CXfixedCJKsymbol}[1]{%
+  \leavevmode%
+  \setbox\CXglyphbox=\hbox{\CXoriginalCJKsymbol{#1}}%
+  \ifdim\ht\CXglyphbox>1.3em\ht\CXglyphbox=.92em\fi
+  \ifdim\dp\CXglyphbox>.35em\dp\CXglyphbox=.18em\fi
+  \box\CXglyphbox}
+\let\CJKsymbol\CXfixedCJKsymbol
+\let\CJKpunctsymbol\CXfixedCJKsymbol
+\raggedbottom
+\renewcommand{\textfraction}{.12}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\floatpagefraction}{.75}
+\AtBeginDocument{\renewcommand{\proofname}{证明}}
+\definecolor{teal}{RGB}{21,117,90}
+\definecolor{ochre}{RGB}{177,89,31}
+\newcommand{\Hit}{\mathsf{Hit}}
+\newcommand{\Pre}{\mathsf{Pre}}
+\newcommand{\Safe}{\mathcal S}
+\newcommand{\Hist}{\mathcal H}
+\newcommand{\lo}{\underline a}
+\newcommand{\hi}{\overline a}
+\newcommand{\II}{\mathcal I}
+\newcommand{\Bcal}{\mathcal B}
+\newcommand{\Pos}[1]{[#1]_+}
+\newcommand{\para}[1]{\par\noindent\textbf{#1}\quad}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\cftchapnumwidth}{2.0em}
+\setlength{\cftsecnumwidth}{3.0em}
+\renewcommand{\arraystretch}{1.20}
+\setlength{\intextsep}{9pt}
+\hypersetup{pdftitle={参与式分配的平台承接资格定价与制度性宏观调控——后AI时代收入循环、逆周期稳定与人类知识再生产的统一形式系统},pdfauthor={Gao Zheng（高政）},bookmarksnumbered=true}
+\begin{document}
+\begin{CJK*}{UTF8}{gkai}
+\raggedbottom
+\renewcommand{\contentsname}{目录}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\title{参与式分配的平台承接资格定价与制度性宏观调控\par\vspace{0.5em}
+\large ——后AI时代收入循环、逆周期稳定与人类知识再生产的统一形式系统\\[0.4em]
+\normalsize 《市场参与的形式系统》与《认知与探索的平等参与式分配》的独立扩展稿}
+\author{Gao Zheng（高政）}
+\date{2026-12-21}
+\pagenumbering{roman}
+\hypersetup{pageanchor=false}
+\maketitle
+\DeclareFontShape{C70}{gkai}{m}{it}{<->ssub*gkai/m/n}{}
+\setcounter{page}{2}
+\hypersetup{pageanchor=true}
+
+\chapter*{摘要}
+\addcontentsline{toc}{chapter}{摘要}
+自动化提高生产能力时，居民取得收入的机会可能同时收缩。若平台自愿承接真实参与任务，能否通过调节承接所附的分配义务，恢复有效需求，并保证下一期仍有资金、产能和独立探索机会？困难在于，平台负担上升会同时改变承接范围，且一笔已分出去的收入不能再充作下一期的支付准备。
+
+本文建立以实际净转移为中介的制度定价模型。给出承接参与约束、平台与基金合并恒等式、需求补偿阈值及最低负担反解。对承接阈值均匀分布的特例，净转移为 $T=aYp(1-p)$。在系数不确定且必须先定价再观察的条件下，本文用同一动作对全部相容系数成立的区间判据，求解连续收入域的最优扰动半径。基准算例中，固定比例的扰动半径为 $4$。已知系数下，灵活分配和总额保底分别达到 $5.62$ 与 $4.32$。系数未知时，两者分别降至 $4.72$ 与 $3.52$。取得可靠的分段信息可提高保证值，本文给出达到指定保证值的最少标签数。
+
+跨期部分在同一账上构造预购、逐人支付、共同储蓄、设备更新和公共探索。总量收入沿同一条实际支付路径进入居民预算和下一期订单。价格与周转金分别受反馈方程和现金守恒约束。知识沉积允许单期为零，在两期合计贡献下界下，带记忆的知识状态仍能支持产能。由此证明，对于每期变化的承接系数 $a\in[0.4,0.5]$，存在一项共同定价策略，使任意允许的无限扰动序列均保持收入、价格、储备、产能、支付和探索条件。该构造给出非空相容域，并以达到边界的反例说明其限制。
+
+全文的数量均为模型参数。附录~\ref{app:code} 的有限复算采用有理数运算和端点证书，连续域及无限期结论另由解析不等式和归纳法证明。承接响应、家庭行为、组织授权与知识增量仍需独立观测。
+
+\noindent\textbf{关键词}\quad 参与式分配，承接资格，逆周期定价，稳健不变集，跨期相容，认知探索，知识再生产。
+
+\chapter*{前言}
+\addcontentsline{toc}{chapter}{前言}
+\section*{谁承担新增购买力的分配义务}
+一项赛事可以盈利，所有合格参赛者也可以足额领款。如果报酬主要来自同一群体支付的报名费，参与者合计可能仍有净支出。再考虑另一项计划，资金确实来自自动化生产的收益，但平台收到承接款前必须垫付全部报酬。此时全期收支相等仍可能在期中违约。宏观调控需要同时回答谁承担成本、谁得到净收入以及下一期能否重复执行。
+
+《市场参与的形式系统》给出收入补偿所需的净转移规模\cite{MP}。关于真实人类参与和可循环服务的研究给出外部净来源约束\cite{Human}。《认知与探索的平等参与式分配》区分合同报酬与公共探索资格，要求支付和交付沿同一执行记录核验\cite{Cog}。本文把三个问题接在一起，求解能产生目标转移的承接价格，并把当期履约的期末状态变成下一期的合法初态。各项结论均在正文重建，不要求读者持有前稿。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[box,text width=4.1cm] (a) at (0,0) {生产与服务交付\\当期收入 $P_tY_t$};
+\node[orangebox,text width=4.1cm] (b) at (5.45,0) {平台选择与资格定价\\实际履约 $T_t$};
+\node[greenbox,text width=4.1cm] (c) at (10.9,0) {逐人结算\\消费预购与储蓄};
+\node[box,text width=4.1cm] (d) at (10.9,-2.05) {共同基金\\设备与探索订单};
+\node[greenbox,text width=4.1cm] (e) at (5.45,-2.05) {设备更新与知识沉积\\下一期生产条件};
+\node[graybox,text width=4.1cm] (f) at (0,-2.05) {下期订单与产能\\逐项相容检验};
+\draw[arr](a)--(b);\draw[arr](b)--(c);\draw[arr](c)--(d);
+\draw[arr](d)--(e);\draw[arr](e)--(f);\draw[arr](f)--(a);
+\draw[optarr](f.south) -- ++(0,-.52) -| ([xshift=-.44cm]b.west) --(b.west);
+\end{tikzpicture}
+\caption{一次循环的核验关系。虚线表示下一次定价使用已取得的状态。订单交付有一期时滞。}
+\end{figure}
+
+\section*{证明层次}
+先研究收入区间能否保持，再增加现金、实物和逐人约束。相同的收入轨迹可以对应不同的违约风险。第~\ref{ch:joint} 章给出共同见证，第~\ref{ch:cert} 章列出结算路径和核验记录，附录~\ref{app:code} 给出完整的复算代码与预期输出。文中的承接合同、价格规则和储蓄制度均为构造条件。是否采纳这些条件，属于另一个制度选择问题。
+
+\clearpage
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\chapter{平台承接资格与逐人履约}
+\label{ch:contract}
+\section{主体、计量单位与定价对象}
+\begin{definition}[经济域与基本单位]
+时期为 $t\in\NN_0$。合并核算域包括生产组织、承接平台、基金、劳动及参与群体 $L$ 与剩余索取群体 $K$。用同质最终品等价单位度量实际流量，以 $P_t>0$ 表示每单位当期货币价格。$Y_t$ 为扣除中间投入重复计算后的当期实际总产出及对应的实际总收入。总投资按毛额计量，设备耗损另入实物账。无下标的量指同一期。
+\end{definition}
+
+\begin{definition}[平台承接资格]
+平台 $j$ 的资格记录为
+\[
+\mathcal Q_j=(\mathcal U_j,n_j^{\max},V_j,B_j,J_j,E_j,\nu_j).
+\]
+七个坐标依次登记任务域、接纳上限、身份与履约核验、可支配专款、独立复核、退出与权益迁移、规则版本。资格守卫 $G_j=1$ 表示七项均通过。授权失效后不再签订新合同，旧债权继续按原约定履行。个人参加活动的资格另由该活动的公开规则决定。
+\end{definition}
+
+\begin{definition}[承接价格与直接分配]
+记 $F_j$ 为平台取得指定业务承接权而向基金实付的价格，允许通过有预算的采购使净价为负。记 $D_j^{\rm pay}$ 为平台直接支付的参与份额。两者合计构成平台的净制度负担。在后文直接履约制度中，资格合同允许平台以足额逐人支付完全履行义务，$F_j=0$，按可核验基数确定直接支付比例 $p$。无实际支付的名义牌照价格不进入居民收入。可退保证金作为受限资产登记。
+\end{definition}
+
+\begin{proposition}[承接意愿与资格上界]
+令 $V_j^+$ 为取得资格相对外部选择的增量经营收益，尚未减去新增组织、验证与风险成本 $c_j$。在收益可比较且平台可以拒绝时，承接的弱参与约束和价格上界分别为
+\[
+V_j^+-c_j-D_j^{\rm pay}-F_j\geq0,\qquad
+F_j\leq V_j^+-c_j-D_j^{\rm pay}.
+\]
+\end{proposition}
+\begin{Certificate}
+记录同一期间和同一风险口径的两个选择、经营收益、专款和不可兼得的其他合同。平台宣称的流水不能充当增量经营收益。
+\end{Certificate}
+\begin{proof}
+将不承接的净收益从承接的净收益中减去，再将 $F_j$ 移至右侧。若持平时拒绝，必须改用严格不等式。
+\end{proof}
+
+\section{有效参与、差异激励与旧债权}
+\begin{definition}[同一合同域的分配规则]
+接纳前登记任务、完成标准、真实主体、允许的自动化辅助、期限和复核入口。设 $\mathcal E$ 为通过身份、资格和实际完成检验的主体，$n=|\mathcal E|\leq n^{\max}$。基本份额 $\beta>0$，差异池 $D>0$，事前可用资金满足
+\[
+n^{\max}\beta+D\leq B^{\rm pay}.
+\]
+当 $n>0$ 时，对非负可比贡献得分 $c_i$ 和严格递增且满足 $g(0)=0$ 的 $g$，定义
+\[
+\lambda_i=\begin{cases}
+g(c_i)/\sum_{h\in\mathcal E}g(c_h),&\sum_hg(c_h)>0,\\
+1/n,&\text{其余情形},
+\end{cases}
+\quad b_i=\beta+D\lambda_i.
+\]
+$n=0$ 时按合同留存或返还专款。探索合同可以购买合格的核验过程，负面结果和结论未定均按事前标准判定完成。
+\end{definition}
+
+\begin{lemma}[正份额、同序与总额覆盖]
+若 $n>0$，合格者均有 $b_i\geq\beta$，同一比较域中 $c_i>c_j$ 蕴含 $b_i>b_j$，且 $\sum_i b_i=n\beta+D\leq B^{\rm pay}$。
+\end{lemma}
+\begin{Certificate}
+保存唯一事件号、逐人得分、该期资金冻结记录和逐笔到账回执。多种活动标签可以指向同一事件，同一债权只核销一次。
+\end{Certificate}
+\begin{proof}
+两个分支中 $\lambda_i\geq0$ 且权重和为一。出现严格得分差时分母必为正，严格单调性保持次序。逐人相加并代入接纳上限即可。
+\end{proof}
+
+\begin{theorem}[跨版本债权保持]\label{thm:rights}
+对每一债权标识 $e$ 记录期初未付 $l_{e,t}$、本期真实新增应付 $b_{e,t}$、已最终到账 $y_{e,t}$。无事实更正时仅允许
+\[
+0\le y_{e,t}\le l_{e,t}+b_{e,t},\quad
+l_{e,t+1}=l_{e,t}+b_{e,t}-y_{e,t}.
+\]
+若迁移对旧标识为单射并保留余额、受益人和期限，则任意次调价、退出和迁移后都有
+\[
+l_{e,n}+\sum_{t<n}y_{e,t}=l_{e,0}+\sum_{t<n}b_{e,t}.
+\]
+\end{theorem}
+\begin{Certificate}
+核对每个旧标识的唯一后继、到期日、回执和待复核冻结额。涉及真实错误的更正另保留原记录、复核依据及冲正账。
+\end{Certificate}
+\begin{proof}
+$n=0$ 时两边相等。把本期更新式加到第 $n$ 期恒等式，得到第 $n+1$ 期结论。迁移保持同一债权的全部记账项，故归纳跨版本成立。余额守恒不保证及时到账，后者另要求每个期限届至时相应未付额为零。
+\end{proof}
+
+\begin{remark}[两个不同的下限]
+已成立债权是逐人约束。后文 $T_t\ge m$ 是对第 $t$ 期跨群体净转移总额的附加约束。即使所有历史债权都已清偿，仍可设定 $m>0$。即使总额达标，若付错人，逐人约束仍失败。
+\end{remark}
+\chapter{合并核算与宏观需求补偿}
+\section{收入来源与资金去向}
+\begin{definition}[三层收付口径]
+平台外部营业流入为 $R$，参与者费用为 $f_i$，平台向居民的实际支付为 $y_i$，运营成本为 $C^o$，向所有者的分配为 $\Pi$。平台向制度基金净缴 $F$，平台自由储备和基金储备的变化分别为 $\Delta B^o,\Delta B^g$。基金另有外部净来源 $S$、直接居民支付 $G$ 和管理成本 $C^g$。在此采用当期货币口径，$F<0$ 表示基金净购买平台服务。与直接居民支付对应的收款人必须去重。
+\end{definition}
+
+\begin{theorem}[平台与基金的合并抵销]\label{thm:consol}
+若身份合并正确、源项与用途无遗漏，且应收款未计作现金，则
+\[
+\boxed{\sum_i(y_i-f_i)+G=R+S-C^o-C^g-\Pi-\Delta B^o-\Delta B^g.}
+\]
+\end{theorem}
+\begin{Certificate}
+平台和基金的成对凭据必须具有同一事件号、币种、金额与相反方向。期末未释放的保证金保留相应负债。跨域付款须标明出资群体。
+\end{Certificate}
+\begin{proof}
+两个现金账户分别满足
+\[
+R+\sum_i f_i=\sum_i y_i+C^o+\Pi+F+\Delta B^o,\qquad
+F+S=G+C^g+\Delta B^g.
+\]
+相加后 $F$ 抵销。移项得式。若 $R=S=0$，总储备不降且成本与所有者分配合计为正，参与者合计为净支出。
+\end{proof}
+
+\begin{definition}[相对于可比基线的净转移]
+固定真实产出、价格口径、成员集合和其他用途基线。令 $I_L^1,I_L^0$ 为制度与基线下 $L$ 在消费决策前的可支配货币收入。先扣除强制费用、失去的其他收入和已归给该群体的筹资负担。仅在 $I_L^1-I_L^0=-(I_K^1-I_K^0)$ 时，把
+\[
+T=(I_L^1-I_L^0)/P,\qquad \tau=T/Y
+\]
+称为两群体间实际净转移。其他部门的余额变化、产量变化、价格转嫁须按实际归宿另列，并防止重复扣除。
+\end{definition}
+
+\section{两群体需求与可实现性}
+\begin{assumption}[收入与订单]
+以 $w$ 为初始劳动收入占比，$r$ 为独立底线转移率，$w+r+\tau\in[0,1]$。两个群体的实际可支配收入与消费订单为
+\[
+L=(w+r)Y+T,\quad K^y=(1-w-r)Y-T,\quad
+C=c_LL+c_KK^y,\qquad 0<c_K<c_L<1 .
+\]
+设 $d=c_L-c_K$，自主最终需求为 $J$，其他净挤出为 $\lambda Y$，订单冲击为 $\xi$。在订单可交付域，下一期实际收入等于本期订购的最终产出
+\begin{equation}\label{eq:demand}
+Y'=J+[c_K+d(w+r)-\lambda]Y+dT+\xi.
+\end{equation}
+若产能不足，未满足的订单另入缺口账，式\eqref{eq:demand}不能自行确认交付。后文给出 $\lambda=0$ 的融资与交付构造。
+\end{assumption}
+
+\begin{theorem}[补偿阈值、固定点与净增量]\label{thm:demand}
+自动化前 $w=w_0,T=0,\lambda=0$，之后 $w=w_1$。在同一收入 $Y>0$ 上，保持 $r,c_L,c_K$，记 $\Delta J$ 为自主需求变化。使无冲击订单至少恢复至原水平的充要条件为
+\[
+\boxed{d\tau-\lambda+\Delta J/Y\ \geq\ d(w_0-w_1).}
+\]
+当 $J>0$ 固定、$\tau$ 恒定且 $k=c_K+d(w_1+r+\tau)-\lambda\in[0,1)$，若 $J/(1-k)$ 位于可交付的内域，则它是线性更新的唯一固定点，在该点的可行邻域内无扰动收敛。
+\end{theorem}
+\begin{Certificate}
+基线须同时登记原有投资、分红、既有报酬及消费。若一项赞助挤掉其他投资，计入 $\Delta J$。同一损失不再放入 $\lambda$。
+\end{Certificate}
+\begin{proof}
+将 $L,K^y$ 代入 $C$ 并作差，新增需求为 $\Delta J+[d(w_1-w_0+\tau)-\lambda]Y$。令其非负得到阈值。解 $Y^*=J+kY^*$，逐次代入得 $Y_n-Y^*=k^n(Y_0-Y^*)$。邻域取得足够小即可保持可行。
+\end{proof}
+
+\begin{corollary}[制度能力的否决条件]
+设 $\mathcal U(Y)$ 是已通过资金和执行检查的非空紧动作集，$T,\lambda,\Delta J$ 对动作连续。若
+\[
+\max_{u\in\mathcal U(Y)}
+\{dT(u)-\lambda(u)Y+\Delta J(u)\}<d(w_0-w_1)Y,
+\]
+则单用该动作集不能在该收入上补偿原有需求。
+\end{corollary}
+\begin{proof}
+左侧是所有合法动作的最大贡献，连续性与紧性保证取到。代入定理~\ref{thm:demand}，没有动作能满足所需不等式。
+\end{proof}
+
+\clearpage
+\section{基准经济与协调问题}
+\begin{Certificate}[固定口径的两期比较]\label{cert:baseline}
+以 $c_L=4/5,c_K=2/5,w_0=12/25,w_1=2/5,r=1/50,J=40$、$\lambda=0$ 为基准。初始消费系数为 $0.6$，自动化后降为 $0.568$，相应固定点从 $100$ 降至 $2500/27$。当 $Y=100$ 时，$T=8$ 使 $L=K^y=50$，消费为 $40+20$，其余 $40$ 可用于投资或其他自主采购。若名义到账为 $8$，该群体另承担 $6$，取 $P=1$，净额仅为 $2$。若此净比例持续为 $2\%$，固定点为 $40/(1-0.576)=5000/53$。
+\end{Certificate}
+
+\begin{proposition}[分散出资的局部激励缺口]
+设 $n$ 家企业的真实出资为 $x_j$，$X=\sum_j x_j$。共同新增经营收益为可微函数 $V(X)$，按固定权重 $\alpha_j\geq0,\ \sum_j\alpha_j=1$ 分享。若
+\[
+1<V'(X)<1/\max_j\alpha_j,
+\]
+则总净收益对总出资的导数为正，各企业单独追加出资的边际净收益均为负。
+\end{proposition}
+\begin{Certificate}
+十家等份企业且 $V'(X)=1.5$，合计边际净收益 $0.5$，单家为 $-0.85$。
+\end{Certificate}
+\begin{proof}
+分别对 $V(X)-X$ 和 $\alpha_j V(X)-x_j$ 求导，得到 $V'-1$ 与 $\alpha_jV'-1$，代入假设即可。此结论说明协调需求可能存在，不能据此确定承接机制优于其他筹资方式。
+\end{proof}
+
+\begin{Certificate}[同一价格的不同宏观结果]
+保持 $Y=100,T=8$ 和相同的承接行为，单独改变原有自主采购被挤出的数量。相对于自动化后无转移的订单 $96.8$，消费增加 $3.2$。表中最后一列相对于自动化前的订单 $100$。
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+融资情形 & $\Delta J$ & 消费订单 & 总订单 & 对原基线的差额\\\midrule
+不影响既有采购 & $0$ & $60$ & $100$ & $0$\\
+部分替代设备更新 & $-2$ & $60$ & $98$ & $-2$\\
+完全抵销消费增加 & $-3.2$ & $60$ & $96.8$ & $-3.2$\\
+超过新增消费 & $-4$ & $60$ & $96$ & $-4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+这是在既定当期收入上的订单比较。若设备更新减少，后续产能还要重新计算。以同一笔款同时承诺足额分配和原定设备采购，需要给出两项义务相容的资金时序。
+\end{Certificate}
+
+\begin{remark}[持续的真实用途]
+若 $J=0$ 且无扰动、$0\leq k<1$，则 $Y_t=k^tY_0\to0$。因而还须说明设备更新和其他自主订单具有实际用途及反复融资的条件。第\ref{ch:finance}章将这部分支出逐项列明。
+\end{remark}
+\chapter{承接响应与最低负担反解}
+\section{从平台选择到实际净转移}
+\begin{definition}[按经济基础加权的承接阈值]
+潜在合格业务的可支配收益基数为 $sY$。对每单位基数，令 $h\in[0,1]$ 为扣除组织、核验及外部机会成本后能够承担的最高比例。$H$ 为按基数加权的阈值分布函数。平台在 $h\ge p$ 时承接。若负担中形成跨群体净转移的比例为 $\eta(p)$，则
+\[
+\tau(p)=s\eta(p)p[1-H(p^-)],\qquad 0\le p\le1.
+\]
+这里的 $s$ 按可支配收益计量，平台全额交易流水不具备此含义。$\eta\in[0,1]$ 只描述非负且无额外放大的情形。净影响为负时须返回合并账。
+\end{definition}
+
+\begin{lemma}[提价的局部方向]
+若 $b(p)=s\eta(p)[1-H(p^-)]$ 在 $p>0$ 附近为正可微，令 $\epsilon_b=-pb'(p)/b(p)$，则
+\[
+\tau'(p)=b(p)(1-\epsilon_b).
+\]
+\end{lemma}
+\begin{proof}
+对 $pb(p)$ 作乘积求导。承接范围和净传导效率的合计弹性超过一时，进一步提价会减少净转移。阈值分布有原子时，应直接比较跳变前后的可行金额。
+\end{proof}
+
+\begin{assumption}[均匀响应特例]\label{ass:quad}
+$H(h)=h$，$\eta$ 与 $p$ 无关，$a=s\eta>0$。令
+\[
+q=p(1-p),\quad z=Yq,\quad T=az,\qquad 0\le z\le Y/4.
+\]
+$z$ 是依据当期收入可选的中间控制量。$a$ 可以在选择 $z$ 以后才被识别。
+\end{assumption}
+
+\begin{theorem}[规模上界与最低承接负担]\label{thm:price}
+在假设~\ref{ass:quad} 下，对给定 $Y>0$ 和 $\tau_*\geq0$，存在 $T/Y\ge\tau_*$ 的价格，当且仅当 $a\geq4\tau_*$。全部解为 $[p_-,p_+]$，其中
+\[
+\boxed{p_\pm=\tfrac12(1\pm\sqrt{1-4\tau_*/a}) .}
+\]
+对于指定的 $z\in[0,Y/4]$，较低价格为 $p(Y,z)=(1-\sqrt{1-4z/Y})/2$。
+\end{theorem}
+\begin{Certificate}
+取 $a=1/2,\tau_*=2/25$，得 $p_-=1/5,p_+=4/5$。两个定价保留的潜在基数比例分别为 $4/5$ 与 $1/5$。取 $a=1/5$ 时，最高只能转移 $1/20$。
+\end{Certificate}
+\begin{proof}
+$p(1-p)=1/4-(p-1/2)^2$。平方项非负，最大值在 $1/2$ 处取得。解二次不等式得区间。对 $p\in[0,1/2]$，$p(1-p)$ 严格递增，故每个允许的 $z$ 都有唯一的低侧反解。
+\end{proof}
+
+\section{同一静态收入下的不同调节方向}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=12.6cm,y=.29cm]
+\fill[softgreen] (.2,0) rectangle (.8,13.35);
+\draw[arr] (0,0)--(1.06,0) node[right] {$p$};
+\draw[arr] (0,0)--(0,14.5) node[above] {$100\tau$};
+\foreach \x in {0.2,0.4,0.5,0.6,0.8,1} {\draw (\x,0)--(\x,-.24) node[below,font=\small] {$\x$};}
+\foreach \y in {5,8,12.5} {\draw (0,\y)--(-.007,\y) node[left,font=\small] {$\y$};}
+\draw[dashed,ochre,thick] (0,8)--(1,8);
+\draw[inkblue,very thick,domain=0:1,samples=81] plot (\x,{50*\x*(1-\x)});
+\draw[teal,thick,domain=0:1,samples=81] plot (\x,{20*\x*(1-\x)});
+\foreach \x in {.2,.8} {\draw[inkblue,densely dotted] (\x,0)--(\x,8);\fill[inkblue] (\x,8) circle(2pt);}
+\node[inkblue] at (.5,14.1) {$a=0.5$};
+\node[teal,lab] at (.5,3.4) {$a=0.2$};
+\node[ochre,above,font=\small] at (.93,8) {目标};
+\end{tikzpicture}
+\caption{均匀响应下的净转移率，纵轴单位为百分数。着色带为上方曲线达到目标的价格区间。}
+\end{figure}
+
+\begin{proposition}[相同固定点与不同反馈方向]
+设 $Y'=40+[0.568+0.2p(Y)(1-p(Y))]Y$，在 $Y=100$ 邻域采用 $p(Y)=p_0+1-Y/100$。若 $p_0=0.2$ 或 $0.8$，则 $100$ 都是固定点，相应的一阶偏差系数分别为 $0.48$ 与 $0.72$。
+\end{proposition}
+\begin{proof}
+代入两种价格均有 $Y'=40+0.6Y$ 于该点成立。按乘积法则求导，在 $100$ 处得到 $0.6-0.2(1-2p_0)$。因此只观察当期分配率不足以判断反馈效果。
+\end{proof}
+
+\begin{Certificate}[固定价格逐项复算]
+保持第\ref{ch:contract}章的资格守卫，暂不加分配下限。令 $a=1/2$，取固定价格、$J=40$、$\xi=0$，表中最后一列为 $40/(0.432-0.4\tau)$。等价的两侧价格并列显示。
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+低侧价格 & 高侧价格 & $\tau$ & 消费系数 & 稳态收入\\\midrule
+0 & 1 & 0 & 0.568 & 92.593\\
+0.1 & 0.9 & 0.045 & 0.586 & 96.618\\
+0.2 & 0.8 & 0.080 & 0.600 & 100.000\\
+0.3 & 0.7 & 0.105 & 0.610 & 102.564\\
+0.4 & 0.6 & 0.120 & 0.616 & 104.167\\
+0.5 & 0.5 & 0.125 & 0.618 & 104.712\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{Certificate}
+\chapter{逆周期定价与连续区间的精确命中}
+\label{ch:robust}
+\section{控制顺序与必要充分判据}
+\begin{definition}[共同动作与稳健半径]
+给定收入区间 $[L_0,U_0]$，$0<L_0<U_0$。每期观察 $Y$ 后选择 $z\in[0,Y/4]$，随后实现 $a\in[\lo,\hi]$、$|\xi|\leq\delta$，其中 $0<\lo\le\hi$。假设任意逐期组合均允许，且
+\[
+T=az\ge m,\qquad Y'=b+kY+daz+\xi,\quad d>0,\quad m\ge0 .
+\]
+策略只依赖此前观察和当期可知信息。若同一策略对全部初态、全部允许序列均满足下限和区间保持，称 $\delta$ 可保证。最大可保证值称为稳健半径。若连零扰动都不可行，单列为不可行。
+\end{definition}
+
+\begin{theorem}[两个端点的共同动作证书]\label{thm:interval}
+对非负的候选半径 $\delta$，定义
+\[
+\begin{aligned}
+l_\delta(Y)&=\max\left\{0,\frac m{\lo},
+\frac{L_0+\delta-b-kY}{d\lo}\right\},\\
+h_\delta(Y)&=\min\left\{\frac Y4,\frac{U_0-\delta-b-kY}{d\hi}\right\}.
+\end{aligned}
+\]
+存在保证策略当且仅当
+\[
+\boxed{l_\delta(Y)\le h_\delta(Y)\quad(Y=L_0,U_0).}
+\]
+可在两个端点各选一项合法 $z$，对内点按收入作线性插值，再用定理~\ref{thm:price} 反解为价格。
+\end{theorem}
+\begin{Certificate}
+对每个端点记录 $z$，同时检查 $0\le z\le Y/4$、$\lo z\ge m$、$b+kY+d\lo z\ge L_0+\delta$ 及 $b+kY+d\hi z\le U_0-\delta$。同一端点不得为不同的未知系数预选不同动作。
+\end{Certificate}
+\begin{proof}
+令 $a=\lo$、$\xi=-\delta$ 检验下边界，令 $a=\hi$、$\xi=\delta$ 检验上边界，得到必要条件。因为 $z\ge0$，其他情形均介于二者之间。所有限制在 $(Y,z)$ 上都是仿射不等式，两个可行端点的凸组合继续满足全部限制。归纳起点是任意允许收入。若第 $t$ 期收入在区间内，插值策略使下一期仍在区间且完成当期分配。逐期归纳即证无限期结论。
+\end{proof}
+
+\clearpage
+\section{五项精确边界}
+取
+\[
+(L_0,U_0,b,k,d)=(90,110,40,0.568,0.4).
+\]
+下文 $Y^\circ$ 表示尚未加上 $\xi$ 的下一期收入。令 $x=Y-100$。
+
+\begin{theorem}[已知承接效率]\label{thm:known}
+若 $a=1/2$，固定比例 $T=0.08Y$ 的精确半径为 $4$。允许自由调节且 $m=0$ 时，最优半径为 $5.62$。若另要求 $m=8$，则最优半径为 $4.32$。
+\end{theorem}
+\begin{Certificate}
+三项可行规则依次为 $T=0.08Y$、$T=8-0.325x$、$T=8$，均取 $z=2T$。相应偏差更新为
+\[
+Y^\circ-100=0.6x,\qquad 0.438x,\qquad 0.568x.
+\]
+\end{Certificate}
+\begin{proof}
+固定比例两端的无冲击收入为 $94,106$。灵活规则的两个转移额为 $11.25,4.75$，满足 $0\le T\le Y/8$，内点由仿射性可行。收入端点为 $95.62,104.38$。当 $Y=90$，任意规则都有 $T\le11.25$，故负向扰动不能超过 $5.62$。加入下限后，当 $Y=110$，$Y^\circ\ge40+0.568(110)+0.4(8)=105.68$，正向扰动不能超过 $4.32$。常额规则给出区间 $[94.32,105.68]$，达到该界。定理~\ref{thm:interval} 完成跨期保持。
+\end{proof}
+
+\begin{theorem}[未知且可逐期变化的承接效率]\label{thm:unknown}
+当 $[\lo,\hi]=[0.4,0.5]$，$m=0$ 与 $m=8$ 的最优半径分别为 $4.72$ 和 $3.52$。
+\end{theorem}
+\begin{Certificate}
+无下限取 $z=16-0.65x$。有下限取 $z=20$，即
+\[
+\boxed{p(Y)=\tfrac12(1-\sqrt{1-80/Y}),\qquad T=20a\in[8,10].}
+\]
+\end{Certificate}
+\begin{proof}
+无下限时 $Y=90$、$a=0.4$ 强制 $T\le9$，所以 $Y^\circ\le94.72$。所给 $z$ 在低端为 $22.5$，在高端为 $9.5$。两种效率下斜率均正，故无冲击的全范围是 $[94.72,104.38]$。有下限时，低效率要求 $z\ge20$。这一动作在高端与高效率同时出现时必有 $Y^\circ\ge102.48+4=106.48$。常量 $20$ 在两个端点均不超过 $Y/4$，给出 $[94.32,106.48]$，达到上界。
+\end{proof}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=.54cm,y=.76cm]
+\fill[softgray](0,-.5) rectangle (20,4.55);
+\draw[thin,dashed,inkblue] (10,-.5)--(10,4.55);
+\foreach \a/\b/\y/\txt/\r in {4/16/4/固定比例/4.00,5.62/14.38/3/已知且灵活/5.62,4.32/15.68/2/已知且保底/4.32,4.72/14.38/1/未知且灵活/4.72,4.32/16.48/0/未知且保底/3.52}{
+\node[anchor=east,font=\small] at (-.2,\y) {\txt};
+\draw[teal,line width=2.3pt] (\a,\y)--(\b,\y);
+\draw[ochre,line width=.8pt] (0,\y)--(\a,\y) (\b,\y)--(20,\y);
+\fill[teal] (\a,\y) circle(2pt) (\b,\y) circle(2pt);
+\node[right,font=\small] at (20.1,\y) {$\r$};}
+\foreach \i in {0,5,10,15,20}{\pgfmathtruncatemacro{\val}{90+\i}
+\node[below,font=\small] at (\i,-.55){$\val$};}
+\node[font=\footnotesize] at (21,4.98) {半径};
+\end{tikzpicture}
+\caption{粗线为冲击前收入的可达区间。两侧细线中较短的一段给出对称扰动余量。}
+\end{figure}
+
+\begin{remark}[比较边界]
+从 $4$ 到 $5.62$ 的相对增幅为 $40.5\%$，条件是允许繁荣期的新分配降至 $4.75$。固定比例在 $Y=90$ 时也只转移 $7.2$。两者都不能用作每期至少支付 $8$ 的履约证书。上述半径是收入区间的结论，跨账户相容性另证。
+\end{remark}
+\chapter{最小辨识信息与履约时序}
+\section{可靠分型的精确价值}
+若平台退出和成本转嫁无法在定价前全部识别，可以先取得一个可靠区间标签。此时只须对同一标签下的候选使用共同动作。以下始终取 $m=8$，定价后全部实际负担立即传给参与者，无法临时截留或冲回。
+
+\begin{lemma}[给定标签的最优半径]\label{lem:label}
+设标签将当期 $a$ 限定在 $[l,h]\subseteq[0.4,0.5]$，标签内任意效率与收入均可组合。则
+\[
+\delta(l,h)=7.52-3.2\,h/l .
+\]
+\end{lemma}
+\begin{Certificate}
+在标签内取 $z=8/l\le20$，得到 $T\in[8,8h/l]$。若某端点仅为确界，以下不等式按极限解释。
+\end{Certificate}
+\begin{proof}
+在 $Y=110$，保底要求 $z\ge8/l$。高效率时 $Y^\circ\ge102.48+3.2h/l$，给出上界。上述常量控制在低端保证 $Y^\circ\ge94.32$，在高端达到该上界。因 $h/l\ge1$，上侧余量不超过 $4.32$，故恰为所求。
+\end{proof}
+
+\begin{theorem}[最优标签划分与最小辨识信息]\label{thm:info}
+若每期在定价前免费获得至多 $n$ 个可靠类别之一，类别由效率决定，且所有类别共同覆盖 $[0.4,0.5]$，则最佳保证半径为
+\[
+\boxed{\delta_n^*=7.52-3.2(5/4)^{1/n}.}
+\]
+对 $3.52\le \delta<4.32$，达到目标的最少类别数为
+\[
+n_{\min}=\left\lceil
+\frac{\log(5/4)}{\log((7.52-\delta)/3.2)}
+\right\rceil.
+\]
+\end{theorem}
+\begin{Certificate}
+理想阈值为 $a_j=0.4(5/4)^{j/n}$，$j=0,\ldots,n$。若只需 $\delta=4$，有理端点 $0.40,0.44,0.48,0.50$ 即足够，边界可约定归入相邻任一类。
+\end{Certificate}
+\begin{proof}
+将每类的最小闭区间记为 $[l_j,h_j]$。约束对效率为仿射，故取闭区间不改变可行性。作对数变换，这些区间覆盖长为 $\log(5/4)$ 的区间，因而 $\sum_j\log(h_j/l_j)\ge\log(5/4)$。最大比值至少为 $(5/4)^{1/n}$。所给几何划分使所有比值相等，由引理~\ref{lem:label} 达到上界。解不等式 $\delta_n^*\ge\delta$ 得最少类别数。
+\end{proof}
+
+\begin{corollary}[三类足以恢复四单位扰动保证]
+在完整下限保护下，两个可靠类别不足以保证 $4$，三个足够。使用等长二进制编码需要两位。
+\end{corollary}
+\begin{proof}
+要求每个比值至多 $1.1$。因 $1.1^2=1.21<1.25<1.331=1.1^3$，故最小类别数为三。三种标签需要 $\lceil\log_2 3\rceil=2$ 位。该结论只涉及无误码标签的最坏长度。
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+可靠类别数 & 1 & 2 & 3 & 4 & 完全观测\\\midrule
+最佳半径 & 3.5200 & 3.9423 & 4.0729 & 4.1364 & 4.3200\\
+最大组内比值 & 1.2500 & 1.1180 & 1.0772 & 1.0574 & 1.0000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{先定价与后结算的制度差异}
+\begin{proposition}[预授权上限与按实结算]\label{prop:cap}
+若允许事前按 $z=20$ 锁定最高可调资金，在获知 $a$ 后、个人新债权成立前，按合同只划转 $\min\{8,20a\}$，余额原路解除冻结，且锁定不改变平台承接行为，则无事前标签也可保证 $4.32$。
+\end{proposition}
+\begin{Certificate}
+两种极端可用额是 $8$ 和 $10$。分别释放 $0$ 和 $2$，始终实际分配 $8$。超过划转上限的部分从未登记为个人应付。对每次释放核对原账户和授权。
+\end{Certificate}
+\begin{proof}
+$20a\ge8$，实际转移恒为 $8$，代入定理~\ref{thm:known} 中的常额规则。高端保底依旧强制 $Y^\circ\ge105.68$，故也无法超过 $4.32$。
+\end{proof}
+
+\begin{remark}[信息价值取决于动作权限]
+若超额资金已经归属于参与人，释放操作不在合法动作集中。若平台预期到退款而改变参与阈值，须重新估计承接响应。误报标签也可能造成不足额支付。例如实际 $a=0.4$ 却使用 $l=0.5$，则 $T=6.4$。在硬下限任务中，应按标签可能对应的全部效率重新求解，或另行落实补足资金。
+\end{remark}
+\chapter{跨期预购、价格与资金守恒}
+\label{ch:finance}
+\section{有限现金前缀与无限期偿付}
+\begin{definition}[支付事件时钟]
+将收款、冻结、解冻和支付分成严格有序的事件。对一个依法可共用的账户，$d_j$ 为事件 $j$ 的净现金流出，受限专款对其他用途视为不可用。$B_0$ 是期初自由余额，$B_{k+1}=B_k-d_k$。禁止透支的独立账户逐户检验。
+\end{definition}
+\begin{theorem}[最小初始周转金]\label{thm:prefix}
+完成前 $n$ 个事件的最小初始余额为
+\[
+B_0^{\min}(n)=\max_{0\le k\le n}\Pos{\sum_{j<k}d_j}.
+\]
+无限期有有限初始余额足以偿付，当且仅当全部累计净流出有共同有限上界。若同一初始余额要覆盖一族路径，再对路径取上确界。
+\end{theorem}
+\begin{Certificate}
+先付 $8$ 再收 $8$ 时，最低初始余额为 $8$。对调顺序则为零。每期净支出 $0.8$，期初余额 $8$，前十期可结清，第十一期不能全付。
+\end{Certificate}
+\begin{proof}
+空前缀余额为 $B_0$。若第 $k$ 步余额为 $B_0-\sum_{j<k}d_j$，再减 $d_k$ 得第 $k+1$ 步公式。要求每一个余额非负即得有限结论。对全部前缀取上确界得到无限期结论，任一小于上确界的初值均有反例前缀。
+\end{proof}
+
+\begin{proposition}[零平均缺口的局限]
+长期平均净支出为零仍可能没有有限安全储备。
+\end{proposition}
+\begin{proof}
+第 $n$ 段先连续支出 $n$ 次单位金额，再连续收入 $n$ 次单位金额。完整段末累计净支出为零，段内最大为 $n$。第 $n$ 段前已过 $n(n-1)$ 步，故长期平均净支出趋零，前缀上确界却为无穷。
+\end{proof}
+
+\section{一种有闭合资产负债关系的预购制度}
+为处理 $Y'\ne Y$ 时的差额，构造单一计价、无外部借款的合作经济。令 $M$ 是固定数量的内部结算凭证，以货币单位计量。它们在系统中循环使用。购买者对已预付订单有实物交付请求权，交付后该请求权消灭。结算凭证本身没有另行兑现为外币或固定实物的承诺。
+
+\begin{assumption}[共同资本与支付时序]\label{ass:finance}
+期初订单托管款 $A=PY$，共同资本账户的自由余额 $F=M-A$。这里 $F$ 专指周转余额，前文的平台资格费已在直接履约制度中置零。成员收到个人收入后，按自愿订立的章程将消费预购后的余额转为共同资本，取得相应的剩余权益，分享生产条件和未来实际剩余。该出资规则在基线与干预情形中相同，留存不再次计为参与收入。留存没有按面值随时赎回或固定利息请求权。个人可以退出下一期参与合同，已付个人收入及旧债权照常处理。若有额外赎回义务，须另行核算。生产者利用既有设备与预留时段交付，约定从交付后释放的托管款中结算，无另须预付的中间现金成本。若需要垫付，须按定理~\ref{thm:prefix} 为生产账户另备周转金。
+\end{assumption}
+
+\begin{enumerate}[leftmargin=2.3em,label=\arabic*.]
+\item 交付期初已预购的 $Y$。凭交付证据释放 $A$，按第\ref{ch:joint}章的收益分配方案，先冻结新参与义务再接纳任务。合格履约后分给两个群体的货币合计恰为 $PY$。
+\item 公布下一期订单价格 $P'$。两个群体以本期收入预购 $C=c_LL+c_KK^y$，支付 $P'C$，剩余 $PY-P'C$ 转入共同资本。消费倾向在本例中指按当前实际收入确定的订购数量系数。
+\item 共同资本从已有周转金和当期留存中预付 $P'I$，其中 $I=40+\xi$ 为设备及公共探索的合计实际订单。托管余额变为 $A'=P'(C+I)$。在下一交付日以前不得将该款重复用于其他付款。
+\end{enumerate}
+
+\begin{theorem}[订单存量、逐笔支付与资本账户的共同守恒]\label{thm:money}
+在假设~\ref{ass:finance} 下，若 $P,P'\in[P_-,P_+]$，$P_->0$，$c_LP_+\le P_-$，$Y,Y'\in[L_0,U_0]$，$I\ge0$ 且 $M\ge P_+U_0$，则上述三个阶段全部无透支，并有
+\[
+\boxed{Y'=C+I,\quad F'=F+PY-P'C-P'I=M-P'Y',\quad F'+A'=M.}
+\]
+对所有初态和订单组合都要保留最低自由余额 $F_*$，且右上角可达时，最小结算规模恰为 $P_+U_0+F_*$。
+\end{theorem}
+\begin{Certificate}
+划拨时核对五项金额 $A$、$P'C$、$PY-P'C$、$P'I$ 和 $F'$。如使用虚拟记账单元，仍需指明实际赎回安排。本文内部凭证不可同时冒充对外可用储备。
+\end{Certificate}
+\begin{proof}
+交付释放 $A$ 后，划拨总额以 $A$ 为界。对每一收入为 $y$ 且数量消费系数为 $c$ 的成员，$P'cy\le P_+c_Ly\le Py$，预购后余额非负。共同资本在预付前为 $F+PY-P'C=M-P'C$。预付后余额为 $M-P'Y'\ge M-P_+U_0\ge0$。前缀无透支，末态恢复初始记账关系。若要求 $F'\ge F_*$，充分性直接成立。取 $P=P_+,Y=U_0$ 可得必要性。
+\end{proof}
+
+\clearpage
+\section{价格更新及名义储蓄的核对}
+\begin{assumption}[有界价格反馈]\label{ass:price}
+生产部门在已给定的成本及报价协议下按下式公布下一期统一订单价格
+\[
+P'=1+\tfrac12(P-1)+0.001(Y-100)+\zeta,\qquad |\zeta|\le0.01.
+\]
+这是一个检验资金与实际数量能否相容的报价特例。相对价格、外币负债与外部投入价格尚未纳入。
+\end{assumption}
+
+\begin{lemma}[价格区间保持]
+若 $|P-1|\le0.04$ 且 $|Y-100|\le10$，则 $|P'-1|\le0.04$。取 $M=130$，则 $15.6\le F\le43.6$，且个人预购可支付。
+\end{lemma}
+\begin{proof}
+价格偏差至多为 $0.5(0.04)+0.001(10)+0.01=0.04$。$PY$ 介于 $0.96(90)=86.4$ 与 $1.04(110)=114.4$ 之间。又 $0.8(1.04)=0.832<0.96$，可应用定理~\ref{thm:money}。
+\end{proof}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box,text width=4.4cm] (a) at (0,0) {本期交付释放\\$A=PY$};
+\node[greenbox,text width=4.4cm] (b) at (5.5,0) {成员消费预购\\$P'C$};
+\node[box,text width=4.4cm] (c) at (11,0) {下期订单托管\\$A'=P'Y'$};
+\node[orangebox,text width=4.4cm] (d) at (0,-2.2) {期初周转金\\$F$};
+\node[orangebox,text width=4.4cm] (e) at (5.5,-2.2) {合并留存后\\$F+PY-P'C$};
+\node[greenbox,text width=4.4cm] (f) at (11,-2.2) {期末周转金\\$F'=M-A'$};
+\draw[arr](a)--(b);\draw[arr](b)--(c);\draw[arr](d)--(e);\draw[arr](e)--(f);
+\draw[arr](a.south)--node[lab,above right] {消费后留存} (e.north);
+\draw[arr](e.north)--node[lab,above left] {预付 $P'I$} (c.south);
+\end{tikzpicture}
+\caption{名义守恒。每条出账都在另一账户出现，未交付订单仅确认一次。}
+\end{figure}
+
+\begin{remark}[真实储蓄与预购现金的差异]
+名义留存满足 $PY-P'C=P(Y-C)+(P-P')C$。因此价格变化时，实际收入减预购数量不能直接当作名义现金。固定点 $Y=100,P=1,T=8,\xi=\zeta=0$ 时留存为 $40$，设备订单 $37$，探索订单 $3$，两项合计与留存相等。动态中差额由 $F$ 吸收。探索服务是集体最终支出，本例未将其重复计入设备投资。
+\end{remark}
+
+\begin{proposition}[强制赎回的独立障碍]
+若留存全部产生无条件按面值即期偿付的外部债务，同时资产无法即时变现，前述守恒关系不能保证偿付安全。
+\end{proposition}
+\begin{proof}
+在上述固定点，每期留存 $40$，支付设备与探索订单后只剩 $30$ 的自由余额。若新增可赎回债务 $40$ 全部要求在该时点清偿，缺口为 $10$。挪用托管余额会损害订单债权。故赎回和资产变现须另行建模。
+\end{proof}
+\addtocontents{toc}{\protect\newpage}
+\chapter{实物交付与人类知识再生产}
+\label{ch:physical}
+\section{订单的实际内容及设备更新}
+\begin{definition}[一期交付时滞]
+当期到货量写成 $Y=C^-+i+3$。其中 $C^-$ 为上期已购的消费品，$i$ 为上期订购、本期交付的设备，$3$ 为本期交付的公共探索服务。新订单为
+\[
+i'=37+\xi,\qquad Y'=C+i'+3.
+\]
+本期交付后安装的设备从下一期开始使用。令 $K$ 为交付前可用设备存量，$Z$ 为此前已核验且可复用的知识存量，设
+\[
+K'=0.8K+i,\qquad \mathcal C(K,Z)=0.65K+Z.
+\]
+可交付要求 $Y\le\mathcal C(K,Z)$。三个品类按统一资源单位可转换，经营中间成本已经净除。另给公共探索保留三个可用时段。若品类不可替换，须相应逐项增加容量限制。
+\end{definition}
+
+\begin{lemma}[设备安全区间]\label{lem:capital}
+取 $K\in[160,210]$、$i\in[32.68,41.32]$，若 $|\xi|\le4.32$，则 $i'$ 落在原区间，且 $K'\in[160.68,209.32]$。
+\end{lemma}
+\begin{proof}
+由 $37\pm4.32$ 得订单端点。更新式对两个坐标均递增，故设备下界为 $128+32.68$，上界为 $168+41.32$。当期设备到货和新下订单不能交换使用。
+\end{proof}
+
+\clearpage
+\section{独立探索、真实交付与非干扰}
+\begin{definition}[各人的公共探索账户]
+对每一主体 $j$，$n_j$ 是合格需求，$s_j$ 是签发量，$d_j$ 是实际交付，$w_j^X$ 是其本人确认的自愿撤回，$e_j^X$ 是尚未履行的余额。要求
+\[
+0\le s_j\le n_j,\qquad s_j=d_j+w_j^X+e_j^X,\qquad
+\sum_j s_j\le3.
+\]
+服务者拒绝、资源冲突或错误封禁不得计为本人撤回。未用额度的退回、重新安排和跨期欠付需要相应记账。本文联合见证取三人各申请、接受并取得一单位，无欠付。
+\end{definition}
+
+\begin{theorem}[等需公共入口与合同变化的非干扰]\label{thm:access}
+设公共服务有独立预算、设备和时段。对一对执行，固定主体、合格需求、使用条件、个人选择、公共容量、申诉证据和全部外生响应。若申请、复核、配额、排期和交付只读取这些变量及此前公共记录，且不读取合同得分、财富及其代理变量，则两条执行的公共记录相同。特别地，若三人需求均为一，按同比例最大覆盖分配，容量为三，均接受且按约交付，则三人均取得一单位。
+\end{theorem}
+\begin{Certificate}
+一份配对将甲乙的得分从 $(1,3)$ 改为 $(3,1)$，同时让丙继续不签本期合同。固定同一份需求、服务费来源、可用时间和独立复核路径，比较从申请到回执的每一步。
+\end{Certificate}
+\begin{proof}
+初始公共输入相同。若前 $k$ 步公共记录相同，则第 $k+1$ 步读取的变量完全相同，执行同一规则给出相同结果。归纳至交付即可。需求总量为三时共同覆盖比例为 $\min\{1,3/3\}=1$，故结论成立。若实际可用时间随合同变化，应重新检查该前提。
+\end{proof}
+
+\begin{Certificate}[一次可追溯的公共交付]
+上一期按价格 $P$ 预付 $3P$，在本期取得三个不与合同冲突的时段。收款已包含在 $PY$ 的服务分项。下表以服务单位记账，最后一列给出故障试验。若丙的服务由供给方取消，丙的余额仍为一，只有恢复服务且取得本人回执以后才可核销。
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+主体 & 合同角色 & 需求 & 签发 & 正常交付 & 正常余额 & 故障后余额\\\midrule
+甲 & 过程复核 & 1 & 1 & 1 & 0 & 0\\
+乙 & 反例检查 & 1 & 1 & 1 & 0 & 0\\
+丙 & 无合同 & 1 & 1 & 1 & 0 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{Certificate}
+\clearpage
+\section{允许单期没有发现的知识保证}
+\begin{definition}[可复用知识的计量]
+$u_t\in[0,3]$ 表示对本期探索产出逐件核验来源、方法、使用许可、重复程度和复用范围后得到的新增有效单位。有效排除一个候选的反例也可入账。仅领取服务或完成合同不自动增加 $u_t$。令 $v_t=u_{t-1}$，并采用
+\[
+Z_{t+1}=0.8Z_t+u_t,\qquad v_{t+1}=u_t.
+\]
+\end{definition}
+\begin{assumption}[两期合计增量]\label{ass:learn}
+对允许纳入知识再生产保证的路径，要求 $u_t+v_t\ge3$。这是对群体有效知识流的独立下界，允许任一期 $u_t=0$，不能据此向某一探索者索取发现或取消其基本报酬。
+\end{assumption}
+
+\begin{theorem}[带记忆的知识不变域]\label{thm:learning}
+在假设~\ref{ass:learn} 下，集合
+\[
+\boxed{\mathcal Z=\{(Z,v):0\le v\le3,\quad 6+v/2\le Z\le15\}}
+\]
+正向不变。联合引理~\ref{lem:capital} 后，每期可交付量均至少为 $110$。
+\end{theorem}
+\begin{Certificate}
+$(v,u)$ 的允许域是顶点为 $(0,3),(3,0),(3,3)$ 的三角形。知识下界的余量在三个顶点分别为 $0.3,0,1.5$。
+\end{Certificate}
+\begin{proof}
+由归纳假设
+\[
+Z'-(6+u/2)\ge -1.2+0.4v+0.5u
+=0.4(v+u-3)+0.1u\ge0.
+\]
+同时 $Z'\le0.8(15)+3=15$。下一期记忆取 $u$，故状态回到同一集合。再由 $0.65(160)+6=110$ 得生产能力下界。
+\end{proof}
+
+\begin{corollary}[沉积极限与替代产能]
+若 $u_t\to\bar u$，则 $Z_t\to5\bar u$。若允许 $u_t$ 永久为零，正知识存量下界消失。在独立矩形域 $K\ge160,Z\ge0$ 上，保证所有 $Y\le110$ 可交付所需的最小额外常备产能为 $6$。
+\end{corollary}
+\begin{proof}
+误差 $e_t=Z_t-5\bar u$ 满足 $e_{t+1}=0.8e_t+u_t-\bar u$。对任意 $\varepsilon>0$，取 $n$ 使其后输入误差不超过 $0.2\varepsilon$，迭代得 $|e_{n+k}|\le0.8^k|e_n|+\varepsilon$。令 $k$ 趋于无穷后再令 $\varepsilon$ 趋于零。零输入时 $Z_t=0.8^tZ_0$。无知识时最小产能为 $104$，补足六单位充分，取 $K=160,Z=0,Y=110$ 可见必要。新增设备与经费须另行落实。
+\end{proof}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=2.1cm,y=.47cm]
+\fill[softgreen] (0,6)--(3,7.5)--(3,15)--(0,15)--cycle;
+\draw[arr] (0,4.5)--(3.45,4.5) node[right] {$v$};
+\draw[arr] (0,4.5)--(0,16.3) node[above] {$Z$};
+\draw[teal,very thick] (0,6)--(3,7.5);
+\draw[inkblue,thick] (0,15)--(3,15)--(3,7.5);
+\foreach \x in {0,1,2,3}{\node[below,font=\small] at (\x,4.5){$\x$};}
+\foreach \y in {6,7.5,15}{\node[left,font=\small] at (0,\y){$\y$};}
+\node[inkblue] at (1.5,12.8) {允许的知识状态};
+\node[teal] at (1.5,9.2) {$Z\ge6+v/2$};
+\node[orangebox,text width=5.3cm] at (5.33,12.9) {上一期增量 $v=3$\\本期允许 $u=0$};
+\node[box,text width=5.3cm] at (5.33,7.2) {上一期增量 $v=0$\\本期要求 $u=3$};
+\draw[arr](5.33,11.38)--(5.33,8.72);
+\end{tikzpicture}
+\caption{同样的设备条件下，上一期的知识增量决定当期允许的扰动。右侧展示一条极端交替路径。}
+\end{figure}
+\chapter{同一资源计划上的无限期相容性}
+\label{ch:joint}
+\section{有限主体如何实现连续的承接响应}
+\begin{lemma}[单一承接者的等价实现]\label{lem:platform}
+从救济后剩余索取群体的 $0.58Y$ 中划出可承接基数 $aY$，$a\in[0.4,0.5]$。一名合格经营者可自主选择承接强度 $r^o\in[0,1]$，不承接的增量收益为零。合同把基数中的 $\phi(r^o)=r^o-(r^o)^2/2$ 份额给经营者，其中 $pr^o$ 份额须直接划给参与者。原出资方保留基数的 $1-\phi(r^o)$ 份额。若组织与核验的增量成本已在净收益中处理，经营者的唯一最优强度为 $1-p$，且实际净转移为 $aYp(1-p)$。
+\end{lemma}
+\begin{Certificate}
+核对该基数中的三笔实际金额
+\[
+aY(1-\phi),\qquad aY(\phi-pr^o),\qquad aYpr^o.
+\]
+出资方与经营者同属剩余索取群体。合同要求出资方已授权该用途。没有计入由同一居民群体补付的费用。
+\end{Certificate}
+\begin{proof}
+经营者净增收益除以 $aY$ 后等于
+\[
+(1-p)r^o-(r^o)^2/2
+=(1-p)^2/2-(r^o-1+p)^2/2.
+\]
+最优点在闭区间内。该点三笔金额非负、和为 $aY$，其中经营者留下 $aY(1-p)^2/2$。其余 $(0.58-a)Y$ 仍归出资群体。因此该群体实际留有 $0.58Y-T$，所付 $T$ 只转移一次。
+\end{proof}
+
+\begin{remark}[有限主体与连续阈值]
+引理~\ref{lem:platform} 用一项可分业务和一个凹收益合同实现了第3章同一响应曲线，免去对无限多个平台的依赖。承接强度是服务规模，个体付款仍按合格人数结算。本例假定所选强度均能组织两项合格任务，$r^o\ge1/2$。若双边授权、可分性或任务数量不满足，应收缩动作集。
+\end{remark}
+
+\clearpage
+\section{三人实施、公共采购和共同状态}
+\begin{definition}[逐人实施计划]\label{def:people}
+甲乙丙三人分别先取得 $0.2Y,0.2Y,0$ 的市场收入，丙独立获得 $0.02Y$ 的生活及接入补足。另有两项真实合同，面向自愿选择的两人。每期至少两人愿意且按约完成是见证的供给条件。剩余索取群体另含出资方与经营者，二者也按 $c_K$ 预购消费。为便于逐笔复算，先取甲乙签约、丙不签约。合同贡献为 $1,3$，取 $g(c)=c$，两项基本份额各为 $3$，差异池为 $T-6$。对 $T\in[8,10]$，新应付为
+\[
+b_1=3+\tfrac14(T-6),\qquad b_2=3+\tfrac34(T-6).
+\]
+无新参与费用。核验与组织服务由前述净经营安排覆盖。附加生产条件为两个合同执行时段、三个独立探索时段和一项可用复核服务，均不得重复占用。若签约人变化，按同一规则将两笔付款指定给新的真实受益人。
+\end{definition}
+
+\begin{proposition}[逐人生活底线和支付来源]\label{prop:minimum}
+对任一允许收入、价格与签约安排，三人均有至少 $1.8$ 的实际当期可支配收入，并能预购至少 $1.44$ 的实际消费品。每人的独立探索服务为一单位。两项合同拥有全额专款，经营者保有正净收益。
+\end{proposition}
+\begin{Certificate}
+在任务接纳前，已交付产出的托管款已释放。按经营者的选择，从其中锁定 $PT$，再据实际 $T$ 声明本期差异池。合同履约后才确认到账。未确认的追加收入不用于签约。公共服务为上一期另行预购的三单位。
+\end{Certificate}
+\begin{proof}
+最少初始收入为 $0.02Y\ge1.8$。按 $c_L=0.8$ 的预购规则，最小数量为 $1.44$，定理~\ref{thm:money} 保证足额支付。两项应付之和为 $6+(T-6)=T$，冻结额足够。经营者净收益至少 $aY/8>0$。三个服务名额由定理~\ref{thm:access} 核验。合同调换不改变三人的最低收入或公共名额。
+\end{proof}
+
+\begin{definition}[共同状态与安全域]\label{def:state}
+在期初交付之前，状态为
+\[
+X=(Y,P,i,K,Z,v,A,F,\mathcal L,\mathcal D).
+\]
+$\mathcal L$ 记录逐人既有合同的应付、到期及已付历史。$\mathcal D$ 记录本期已预购的消费、设备及探索服务清单。历史档案允许增长，只把影响未来义务的摘要纳入状态。安全域 $\Safe$ 要求
+\begin{equation}\label{eq:domain}
+\boxed{\begin{aligned}
+&90\le Y\le110,\quad 0.96\le P\le1.04,\quad 32.68\le i\le41.32,\\
+&160\le K\le210,\quad 0\le v\le3,\quad 6+v/2\le Z\le15,\\
+&A=PY,\quad F=130-A,\quad \mathcal D=(C^-,i,3),\quad C^-=Y-i-3 .
+\end{aligned}}
+\end{equation}
+清单还须有逐人分项、来源及预付证据，三人各有一单位已订探索服务和至少 $1.44$ 的已订生活消费。初态和每次回到期初时，历期参与报酬均已结清，除清单外无其他未结债务。已预购订单是受托交付义务，不能视为无人享有的自由现金。
+\end{definition}
+
+\begin{Certificate}[非空初态]\label{cert:start}
+取 $(Y,P,i,K,Z,v)=(100,1,37,185,10,2)$，$A=100,F=30$，旧账清偿，消费预购总量 $60$。例如此前按 $T=8$，三人收入为 $23.5,24.5,2$，消费预购分别为 $18.8,19.6,1.6$，剩余群体预购 $20$，另有设备 $37$ 与探索服务 $3$。合计 $100$。各笔预付均由上述托管款支持。
+\end{Certificate}
+
+\clearpage
+\section{主定理与完整归纳证明}
+\begin{definition}[共同执行命中]
+令 $\mathcal W(X,z,\omega)$ 表示一份在当期信息约束下可执行的分步记录。它包含交付、价格、经营选择、逐人冻结与支付、预购及资本更新，$\omega=(a,\xi,\zeta,u)$。定义
+\[
+\Hit=\mathsf{Delivery}\land\mathsf{Rights}\land\mathsf{Cash}
+\land\mathsf{Access}\land\mathsf{Stock}\land\{X'\in\Safe\}.
+\]
+前五项依次检验全部订单实际交付、到期债权及总额下限、每笔前缀非负、独立探索与生活接入、资本和知识更新。所有谓词读取同一份 $\mathcal W$。
+\end{definition}
+
+\begin{theorem}[平台承接资格定价的跨期相容性]\label{thm:joint}
+采用第\ref{ch:finance}、\ref{ch:physical}章的支付、价格与实物规则和定义~\ref{def:people} 的实施条件。每期先知 $X$，未知 $a\in[0.4,0.5]$，选价后才观测承接结果并锁定资金。再按已实现的订单与价格条件完成预购。若
+\[
+|\xi|\le3.52,\quad |\zeta|\le0.01,\quad
+0\le u\le3,\quad u+v\ge3,
+\]
+则不需要知道当期 $a$ 的定价策略
+\[
+\boxed{\pi(X)=\tfrac12(1-\sqrt{1-80/Y})}
+\]
+配合规定的后续动作，对每个 $X_0\in\Safe$ 和所有允许的无限扰动序列满足
+\[
+\forall t\ge0,\quad \Hit_t=1,\quad
+8\le T_t\le10,\quad F_t\ge15.6,\quad Z_t\ge6.
+\]
+在该安全域、无事前标签、全额传递、每期总额下限 $8$ 和给定订单规则下，$3.52$ 也是最大可保证的对称订单扰动半径。
+\end{theorem}
+\begin{Certificate}[单期共同见证的生成顺序]
+读取上期订单与实物存量，完成交付，释放托管款，按 $Y$ 选价，观察承接并冻结 $PT$，核验合同与逐人支付，登记当期知识贡献，公布新订单价格，完成个人消费预购及共同资本预购，最后登记新设备和知识状态。定价只使用 $Y$。后续环节使用各自执行时已经取得的记录。
+\end{Certificate}
+\begin{proof}
+\textbf{第一步，交付与资金释放。}
+归纳假设为期初 $X\in\Safe$。知识与设备的联合下界给出 $\mathcal C(K,Z)\ge110\ge Y$。清单各项非负，和为 $Y$。按预留时段交付三个公共服务及相应消费和设备。只有到此才释放 $PY$。旧订单核销后，已到货的设备 $i$ 待安装。
+
+\textbf{第二步，平台和受益人的同一笔钱。}
+$Y\ge90$ 保证平方根有定义，$p\le1/2$ 且 $Yp(1-p)=20$。由引理~\ref{lem:platform}，$T=20a\in[8,10]$。$aY\le0.5Y<0.58Y$，可用基数足够。按命题~\ref{prop:minimum} 冻结与逐人支付。全部初始收入和重新划拨相加为
+\[
+P\{0.4Y+0.02Y+T+(0.58Y-T)\}=PY.
+\]
+每一受益人的新债权按期核销，旧账由定理~\ref{thm:rights} 保持。因公共探索已单独交付，个人报酬不会再次购买同一公共配额。
+
+\textbf{第三步，收入与下一期实物订单。}
+两个群体按实得收入预购，$C=0.568Y+0.4T$。设备新购 $37+\xi$，探索新购 $3$，故
+\[
+Y'=C+37+\xi+3\in[94.32-3.52,\ 106.48+3.52]=[90.8,110].
+\]
+这里的扰动是已纳入共同基金的设备订单变化，未另增一笔来源不明的消费。下期订单由同一组预购回执生成。
+
+\textbf{第四步，货币与真实数量相容。}
+价格反馈将 $P'$ 保持在原区间。定理~\ref{thm:money} 使逐人消费预付、当期留存与共同采购全部前缀非负，且 $A'=P'Y'$，$F'=130-A'\ge15.6$。因每个主体均取得下一期所需生活订单，公共探索也已单列预付，新清单满足定义~\ref{def:state}。
+
+\textbf{第五步，设备、知识和下一次交付。}
+引理~\ref{lem:capital} 使用本期已交付的 $i$ 更新设备。定理~\ref{thm:learning} 使用本期核验的 $u$ 更新 $(Z',v')$。于是 $\mathcal C(K',Z')\ge110\ge Y'$。没有使用未到货的 $i'$ 支持当前生产。五步共享同一订单、同一笔 $PY$ 和同一份权利记录，故 $X'\in\Safe$ 且当期 $\Hit=1$。
+
+\textbf{第六步，归纳与最优性。}
+核验记录~\ref{cert:start} 说明安全域非空。上述一步对任意允许状态和扰动均成立，数学归纳法遂覆盖任何有限前缀，故任意允许无限路径的每一期均通过。取域内 $Y=110,P=1,i=37,K=185,Z=10,v=2$，用 $70$ 的真实预购消费及其分项替换初态清单，$A=110,F=20$。低效率要求 $z\ge20$，同一价格在高效率下使无冲击收入至少 $106.48$。允许任何大于 $3.52$ 的正冲击都会留下越界分支。因目标要求覆盖全部初态，结论得证。
+\end{proof}
+
+\begin{corollary}[信息改善可以延伸至全部账户]
+每期可靠标签按定理~\ref{thm:info} 选择，使用各标签内的常量 $z=8/l$，则同一 $\Safe$ 的联合保证半径为 $\delta_n^*$。若完全观测当期 $a$，半径为 $4.32$。
+\end{corollary}
+\begin{proof}
+每类仍有 $8\le T\le10$，$\delta_n^*\le4.32$，设备与账户证明适用。用引理~\ref{lem:label} 替换第三步的收入界，其余各步不变。高端初态对最宽比值的标签给出相同上界。
+\end{proof}
+
+\begin{remark}[相容性与稳态]
+取 $a=0.4,\xi=\zeta=0,u=2$ 和核验记录~\ref{cert:start} 的初态，保持签约人、贡献得分及消费清单不变，可逐项得到 $X'=X$，此处历史档案只比较未结义务。若 $a$ 持续变化，安全域保持并不要求收入收敛到 $100$。例如 $a=0.5$ 恒定时同一保底策略给出 $Y^*=44/0.432$。一般路径可永久波动。
+\end{remark}
+
+\begingroup
+\raggedright
+\begin{corollary}[恒定输入下的联合极限]
+若采取无标签策略，且 $a_t,\xi_t,\zeta_t,u_t$ 分别收敛到 $a_*,\xi_*,\zeta_*,u_*$，则
+\[
+\begin{aligned}
+Y_*&=(40+8a_*+\xi_*)/0.432,& i_*&=37+\xi_*,\\
+P_*&=1+0.002(Y_*-100)+2\zeta_*,& K_*&=5i_*,\\
+Z_*&=5u_*,& F_*&=130-P_*Y_* .
+\end{aligned}
+\]
+\end{corollary}
+\endgroup
+\begin{proof}
+收入更新的系数为 $0.568$，输入 $40+8a_t+\xi_t$ 有极限。使用第7章几何尾和的证明，先得收入极限，再对价格方程使用同一证明，系数为 $1/2$。设备和知识方程的系数均为 $0.8$。最后利用乘法的连续性得到周转余额。该结论只涉及列明的总量坐标。
+\end{proof}
+\chapter{制度辨识、持续命中与失效修复}
+\section{社会商空间中必须保留的区别}
+\begin{definition}[共同动作的演化充分商]
+令 $x$ 为包含隐藏结构的经济状态。对每一合法动作 $u$，以 $\Gamma(x,u)$ 记所有可能的后继，非空。观察 $O(x)$ 含资格、应付、实付、交付、期初余额与安全谓词。商映射 $q$ 在同纤维上保持当前观察、合法动作集以及
+\[
+\{q(y):y\in\Gamma(x,u)\}.
+\]
+在部分可观测情形，先取与历史相容的候选状态集 $B$，动作限于全部候选的合法交集。获得新观察 $o$ 后，按
+\[
+B_{u,o}=\{y: \exists x\in B,\ y\in\Gamma(x,u),\ O(y)=o\}
+\]
+更新，对非空后继集应用同一商条件。隐藏参数是否随时间改变，必须写入 $\Gamma$。
+\end{definition}
+
+\begin{proposition}[有限期安全判定保持]
+在上述商条件下，存在一个策略可保证连续 $n$ 期安全的真假值，仅依赖当前商状态。
+\end{proposition}
+\begin{Certificate}
+候选集上的安全谓词为每一个候选均在安全域，且需要支付或复核的同名动作具有相同授权。可观测余额必须区别自由资金、托管资金与已承诺未付额。
+\end{Certificate}
+\begin{proof}
+$n=0$ 只读安全谓词。若 $n$ 期判定在商上良定义，则 $n+1$ 期要求当前安全且存在一个合法动作使全部后继通过 $n$ 期检验。同纤维的合法动作和后继商集合相同，故结论按归纳成立。
+\end{proof}
+
+\begin{Certificate}[静态统计量的三个反例]
+当期 $T=8$ 可能由 $p=0.2$ 或 $0.8$ 产生，局部调控方向相反。货币合计 $130$ 可以分成自由余额 $30$ 与托管 $100$，也可分成自由余额 $20$ 与托管 $110$，可立即动用 $25$ 的真假值不同。相同 $Z=8$ 下，$v=0$ 和 $v=3$ 对 $u=0$ 的可接受性不同。因此只保存总收入、总货币和知识存量的商会遗失合法动作或允许扰动。
+\end{Certificate}
+
+\section{从一次命中到持续安全}
+\begin{definition}[稳健前驱]
+令 $S$ 为当前已通过合法性和实物守卫的状态集，$\mathcal A(x)$ 为共同合法动作。对 $D\subseteq S$ 定义
+\[
+\Pre(D)=\{x\in S:\exists u\in\mathcal A(x),\ \varnothing\ne\Gamma(x,u)\subseteq D\}.
+\]
+若一项动作需依次观察、核验再执行，则将该动作定义为服从信息时序的整棵期内策略树，禁止提前读取后续分支。
+\end{definition}
+
+\begin{theorem}[有限制度模型的最大安全子集]
+若 $S$ 有限，令 $S_0=S,\ S_{n+1}=\Pre(S_n)$。则至多经过 $|S|$ 次严格删除得到不动点 $S_\infty$。存在保证无限期安全的策略，当且仅当初态属于 $S_\infty$。
+\end{theorem}
+\begin{Certificate}
+对每个保留状态给出一个动作及其全部后继。对被删状态记录首次删除轮数，以及每个动作的失效分支或无合法动作的原因。
+\end{Certificate}
+\begin{proof}
+前驱对集合包含单调，且 $S_1\subseteq S_0$，归纳得到递减链。有限性限制严格删除次数。在不动点逐状态选择所存动作，全部后继仍在其中，归纳即保无限期安全。反向由前一命题的递推，$S_n$ 正是能保持 $n$ 期的集合，故无限安全的初态不能在任何一轮被删。
+\end{proof}
+
+\begin{remark}[LHTS、TPH 与 G-HIT 的执行含义]
+LHTS 分别登记实际收入越界、逐人未付、资金前缀、设备与知识缺口。TPH 比较承接响应、信息标签、预留和结算时序产生的候选轨迹。G-HIT 核验共同策略的全部合法后继。有限模型中可删除已取得失效证书的状态。连续模型用定理~\ref{thm:interval} 的区间证书和定理~\ref{thm:joint} 的不变域证明，不能由有限采样直接替代。
+\end{remark}
+
+\section{何种证据会推翻循环判断}
+\begin{center}
+\begin{tabular}{@{}L{.20\linewidth}L{.34\linewidth}L{.39\linewidth}@{}}
+\toprule
+待核验环节 & 足以否决原保证的情形 & 后续修复及复验\\\midrule
+平台承接 & 净效率低于定价前使用的下界 & 重新划分相容区间，补足专款后再签新合同\\
+个人权益 & 总额无误但收款人、期限或金额错误 & 冻结争议额，核对原始债权，补付后逐人销账\\
+资金与价格 & 上游要求提前付款，或发生未入账的赎回 & 重排事件并重新计算最大现金前缀\\
+实物交付 & 总产能够用而某种设备缺货 & 用逐品类容量替换单一总产能\\
+自主探索 & 签发配额却无可用时段，或拒绝被记为本人撤回 & 独立核对申请、时段和服务回执\\
+知识流量 & 两期新增有效单位不足三 & 暂停知识下界声明，另行验证替代产能\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}[延迟调整可使下限失效]
+沿用无标签的低价策略。若只能用上期收入确定本期价格，存在主定理允许的扰动，使保底在下一期失效。
+\end{proposition}
+\begin{proof}
+上期 $Y=110$，用当时的低价实现 $T=8$。取 $\xi=-3.52$，下期收入为 $105.68-3.52=102.16$。若仍用旧价格，$p(1-p)=20/110$。当期 $a=0.4$，实际转移为 $8(102.16/110)<8$。两期收入均在安全域内，仍须把时滞加入状态。
+\end{proof}
+
+\begin{remark}[可比较的试点]
+按地区或任务群预先登记价格、承接量、费率转嫁、到账时滞、居民真实消费、设备订单和平台退出。至少比较既有制度、固定比例、同成本直接转移及逆周期承接四种规则。独立报告价格和数量变化、原有投资被替代的部分、未被接纳者和退出者。若转移提高消费却压低更多投资，定理~\ref{thm:demand} 的净补偿条件可能失败。公开研究结果时应把模型校准、因果估计和制度授权分开。
+\end{remark}
+\chapter{有限复算与极端路径}
+\label{ch:cert}
+\section{从原始收付重建下一期}
+\begin{Certificate}[第一个结算期]\label{cert:one}
+从核验记录~\ref{cert:start} 出发。取 $(a,\xi,\zeta,u)=(0.5,3.52,0.01,1)$。当期 $p(1-p)=0.2$，$T=10$，初始 $Z=10,v=2$ 允许 $u=1$。因 $P=1$，逐人分配的名义额恰等于实际额。下期报价 $P'=1.01$。
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+收款人 & 初始及救济后 & 参与净额 & 实际收入 & 消费数量 & 预付货币\\\midrule
+甲 & 20 & 4 & 24 & 19.2 & 19.392\\
+乙 & 20 & 6 & 26 & 20.8 & 21.008\\
+丙 & 2 & 0 & 2 & 1.6 & 1.616\\
+剩余索取群体 & 58 & $-10$ & 48 & 19.2 & 19.392\\\midrule
+合计 & 100 & 0 & 100 & 60.8 & 61.408\\
+\bottomrule
+\end{tabular}
+\end{center}
+预付消费后，新增共同留存为 $38.592$。共同账户从 $30$ 增至 $68.592$，预付 $1.01(40.52+3)=43.9552$ 后剩 $24.6368$。下期托管合计 $105.3632$，可核对
+\[
+105.3632+24.6368=130,\qquad
+105.3632/1.01=104.32 .
+\]
+本期安装设备为 $37$，故 $K'=185$。本期知识新增为一，故 $Z'=9$。下期设备到货 $40.52$ 与本期安装额可直接区分。
+\end{Certificate}
+
+\begin{Certificate}[反向核算]
+不使用 $0.568Y+0.4T$ 的简式，先从甲乙丙及剩余索取人的实际收入计算预购，再把全部货币回执相加并除以新价格，得到 $Y'$。与简式所得数值比较，可检出重复购买公共服务、错用本期价格或重复扣减资格费用。仅凭总数相同不能检出甲乙收款颠倒，仍须检验逐人应付。
+\end{Certificate}
+
+\clearpage
+\section{四期连续执行与端点核验}
+\label{sec:replay-results}
+\begin{Certificate}[四期路径]
+依次取 $a=(0.5,0.4,0.5,0.4)$，取 $s=(1,-1,-1,1)$，令 $\xi_t=3.52s_t$、$\zeta_t=0.01s_t$，并取 $u=(1,2,3,0)$。表内行号为完成的期数，含初始行。末期知识流为零，独立探索服务仍按原约交付。
+\begin{center}
+\small
+\begin{tabular}{@{}crrrrrr@{}}
+\toprule
+期数 & $Y$ & $P$ & $i$ & $K$ & $Z$ & $F$\\\midrule
+0 & 100.000000 & 1.000000 & 37.00 & 185.0000 & 10.000 & 30.000000\\
+1 & 104.320000 & 1.010000 & 40.52 & 185.0000 & 9.000 & 24.636800\\
+2 & 98.933760 & 0.999320 & 33.48 & 188.5200 & 9.200 & 31.133515\\
+3 & 96.674376 & 0.988594 & 33.48 & 184.2960 & 10.360 & 34.428315\\
+4 & 101.631045 & 1.000971 & 40.52 & 180.9168 & 8.288 & 28.270245\\
+\bottomrule
+\end{tabular}
+\end{center}
+所有中间运算保留有理数，表中仅显示舍入值。
+\end{Certificate}
+
+\begin{Certificate}[复算范围与计数]
+收入网格取 $90+j/1000,\ 0\le j\le20000$。对第\ref{ch:robust}章五项规则，分别比较完整网格和仅两个端点的结果。按固定比例、已知灵活、已知保底、未知灵活、未知保底的顺序，精确半径为
+\[
+\left(4,\frac{281}{50},\frac{108}{25},\frac{118}{25},\frac{88}{25}\right).
+\]
+联合核验取 $Y,P,i,K$ 的各两个端点，$(v,u)$ 的三个顶点，每个顶点对应的两个知识边界，$a,\xi,\zeta$ 的各两个端点，三人中有序选取两名合格者的六种排列。每种政策区间有
+\[
+2^4\cdot3\cdot2\cdot2^3\cdot6=4608
+\]
+条执行记录。无标签一次、三类有理划分三次、完整观测一次，共 $23040$ 条。相邻区间的公共端点按不同动作分别执行。该数统计测试记录，不能当作互斥世界数或概率样本。
+\end{Certificate}
+
+\begin{remark}[有限复算与证明的分工]
+附录~\ref{app:code} 中的 \texttt{scalar} 比较五项规则的网格值与端点值，\texttt{joint} 核对联合执行记录，\texttt{path} 重建上表的四期路径。复算用 $z=Yp(1-p)$ 排除平方根舍入误差，$4z\le Y$ 保证低价反解存在。对真实平台收益的最优化、信息的不可预见性、旧权利迁移及无限期安全，分别使用引理~\ref{lem:platform}、定理~\ref{thm:interval}、定理~\ref{thm:rights} 和定理~\ref{thm:joint}。有限复算没有验证现实主体是否履约，也不构成形式证明助理的内核证书。
+\end{remark}
+
+\chapter*{结语}
+\addcontentsline{toc}{chapter}{结语}
+一项平台资格能够承载多少分配，取决于经营者可取得的真实收益、外部选择和费用的最终归宿。相同的到账总额可以来自不同的资金来源，也可以对应相反的调价效果。本文的资格定价因而从逐人执行出发，把可转移规模同宏观收入目标直接比较。
+
+基准例的静态目标是将八个实际单位转给参与群体。加入跨期约束后，更强的要求是每次都能在信息尚不完整时定价，并由同一批产出为合同收入、消费预购、设备更新和探索机会提供可追溯的资源。共同执行构造证明这组要求具有非空解。它还表明，可靠辨识、允许按实结算以及预留周转资金具有不同作用。三者需要在各自的授权和时序下检验。
+
+\begin{center}
+\begin{tabular}{@{}L{.23\linewidth}L{.33\linewidth}L{.36\linewidth}@{}}
+\toprule
+研究目标 & 本文取得的结果 & 现实应用需要确认的条件\\\midrule
+生产与收入循环 & 需求补偿阈值、定价上下界 & 实际剩余、消费倾向、投资替代、平台退出\\
+扰动下的稳定 & 共同控制、精确半径、最少标签数 & 标签误差、信息时滞、调整成本与效力\\
+跨期资金相容 & 固定结算规模、订单托管与现金前缀 & 资产赎回、融资期限、价格规则与真实交付\\
+人的发展条件 & 独立入口、过程报酬和两期知识下界 & 实际可用时间、来源审查及新增知识可复用性\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+人的探索活动具有不确定性。即使某期完全没有发现，合格的过程合同仍可履约，公共探索也仍可交付。知识再生产的增量条件约束的是需要被检验的群体生产能力。若实际知识流低于约定下界，合理的处理是重估产能、资金和下一期订单，同时保存已经成立的个人权利。由此，制度既可接受经济效果检验，也给尚无确定结果的探索保留空间。
+\clearpage
+\appendix
+\chapter{有理数复算程序}
+\label{app:code}
+将下列代码完整复制到同一代码单元，以 Python 3.9 或更高版本启用断言运行，即可复算第~\ref{sec:replay-results} 节。代码仅用标准库，无需外部文件、网络或求解器。
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.235]
+# BEGIN_REPLAY
+"""Exact replay. Python 3.9+, no external packages. Run without -O."""
+from fractions import Fraction as Q
+from itertools import product, permutations
+if not __debug__:
+    raise RuntimeError("Please enable assertions")
+k, d, a0, a1 = Q(71,125), Q(2,5), Q(2,5), Q(1,2)
+Ylim, Plim = (90,110), (Q('.96'),Q('1.04'))
+Ilim, Klim = (Q('32.68'),Q('41.32')), (160,210)
+def inside(x, bounds):
+    return bounds[0] <= x <= bounds[1]
+
+def scalar(n):
+    # Five policies, common z before a is revealed.
+    lo, hi = [200]*5, [0]*5
+    for j in range(n+1):
+        Y = 90 + Q(20*j,n)
+        zf = 16-Q(13,20)*(Y-100)
+        for h,z in enumerate([Q(4,25)*Y,zf,16,zf,20]):
+            assert 0 <= z <= Y/4
+            u = a1 if h < 3 else a0
+            assert h not in (2,4) or z*u >= 8
+            lo[h] = min(lo[h],40+k*Y+d*u*z)
+            hi[h] = max(hi[h],40+k*Y+d*a1*z)
+    r = [min(x-90,110-y) for x,y in zip(lo,hi)]
+    assert r == list(map(Q,['4','5.62','4.32','4.72','3.52']))
+    return lo,hi,r
+
+def joint(aL,aH,radius,full=False):
+    count = 0
+    for Y,P,i,K in product(Ylim,Plim,Ilim,Klim):
+        A, F = P*Y, 130-P*Y
+        assert Y-i-3 >= 3*Q('1.44')
+        for v,u in [(0,3),(3,0),(3,3)]:
+            for Z in [6+Q(v,2),15]:
+                Z1, K1 = Q(4,5)*Z+u, Q(4,5)*K+i
+                assert Q(13,20)*K+Z >= Y
+                assert 6+Q(u,2) <= Z1 <= 15 and inside(K1,Klim)
+                for a in (aL,aH):
+                    z = 8/(a if full else aL)
+                    T = a*z
+                    assert 8 <= T <= 10 and 4*z <= Y
+                    assert a*Y <= Q('.58')*Y
+                    for xi,e in product((-radius,radius),(-1,1)):
+                        P1 = 1+(P-1)/2+Q(Y-100,1000)+Q(e,100)
+                        i1 = 37+xi
+                        assert inside(P1,Plim) and inside(i1,Ilim)
+                        for j,h in permutations(range(3),2):
+                            L = [Q(Y,5),Q(Y,5),Q(Y,50)]
+                            b,c = 3+(T-6)/4,3+3*(T-6)/4
+                            assert b+c == T and c > b >= 3
+                            L[j] += b
+                            L[h] += c
+                            R = Q(29,50)*Y-T
+                            assert sum(L)+R == Y and min(L)>=Q('1.8')
+                            C = Q(4,5)*sum(L)+Q(2,5)*R
+                            Y1 = C+i1+3
+                            assert inside(Y1,Ylim)
+                            assert Y1 == 40+k*Y+d*T+xi
+                            assert Q(13,20)*K1+Z1 >= Y1
+                            assert P1*Q(4,5) <= P
+                            saving = A-P1*C
+                            prepaid = P1*(i1+3)
+                            F1 = F+saving-prepaid
+                            assert F>=0 and saving>=0 and F1>=Q('15.6')
+                            assert F1+P1*Y1 == 130
+                            count += 1
+    return count
+
+def path():
+    Y,P,i,K,Z,v = map(Q,[100,1,37,185,10,2])
+    for a,sign,u in [(a1,1,1),(a0,-1,2),(a1,-1,3),(a0,1,0)]:
+        assert u+v >= 3
+        T = 20*a
+        P1 = 1+(P-1)/2+(Y-100)/1000+Q(sign,100)
+        i1 = 37+sign*Q('3.52')
+        C = k*Y+d*T
+        Y1 = C+i1+3
+        F1 = 130-P*Y+(P*Y-P1*C)-P1*(i1+3)
+        assert F1 == 130-P1*Y1
+        K,Z,v = Q(4,5)*K+i,Q(4,5)*Z+u,u
+        Y,P,i = Y1,P1,i1
+        assert inside(Y,Ylim) and inside(P,Plim)
+        assert inside(K,Klim) and 6+Q(v,2)<=Z<=15
+        print(' '.join('%.6f'%x for x in [Y,P,i,K,Z,F1]))
+
+if __name__ == '__main__':
+    assert scalar(1)==scalar(20000)
+    print("radii:", *scalar(1)[2])
+    assert Q('1.1')**2 < Q('1.25') < Q('1.1')**3
+    cuts = list(map(Q,['.40','.44','.48','.50']))
+    N = joint(a0,a1,Q('3.52'))
+    for l,h in zip(cuts,cuts[1:]):
+        assert h/l <= Q('1.1')
+        N += joint(l,h,Q(4))
+    N += joint(a0,a1,Q('4.32'),True)
+    assert N == 23040
+    print("joint records:", N)
+    path()
+    print("PASS")
+# END_REPLAY
+\end{Verbatim}
+\para{输出核对} 前两行分别给出五项规则的扰动半径和联合执行记录总数。
+\begin{Verbatim}[fontsize=\small]
+radii: 4 281/50 108/25 118/25 88/25
+joint records: 23040
+\end{Verbatim}
+随后四行按 $Y,P,i,K,Z,F$ 的顺序报告各期期末值，按第~\ref{sec:replay-results} 节表中各列的精度舍入后可逐项核对。全部断言通过时，末行输出 \texttt{PASS}。禁用断言时，代码将在计算前退出。
+
+\chapter{文献来源、原文定位与理论接续}
+\label{app:sources}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}
+\toprule
+来源文献 & 原文定位 & 本稿调用与扩展\\
+\midrule
+\endfirsthead
+\toprule
+来源文献 & 原文定位 & 本稿调用与扩展\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+市场参与~\cite{MP} & \mbox{\footnotesize\texttt{sec:aggregate-income-closure}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:aggregate-demand-closure}} & 按合并口径计算两群体的净转移，进而求解实现目标转移所需的承接价格。\\
+资格保护~\cite{Human} & \mbox{\footnotesize\texttt{thm:net-inflow}} & 将参与者净流入与外部资金来源相核对，区分新增资金和内部转移。\\
+认知探索~\cite{Cog} & \mbox{\footnotesize\texttt{thm:chain}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:noninterference}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:schedule}} & 分开核验逐项债权、独立探索资格和实际交付，检查同一计划的跨期接续。\\
+认知探索~\cite{Cog} & \mbox{\footnotesize\texttt{thm:knowledge}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:main}} & 采用知识递推与共同计划的条件，在承接价格和结算规则下核验知识再生产。\\
+\end{longtable}
+\endgroup
+
+以上为理论接口及版本定位。本文独立给出资格价格、响应特例、宏观反馈、结算、实物和知识的共同模型。文中数值没有使用现实平台流水、外部融资记录或宏观抽样数据。图表、附录~\ref{app:code} 的复算代码及参考文献均内嵌于同一份 TeX 源文件。
+
+\clearpage
+\begin{thebibliography}{99}
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\small\raggedright
+\interlinepenalty=10000
+\setlength{\itemsep}{4pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+\hypersetup{filecolor=blue,runcolor=blue}
+\def\UrlFont{\ttfamily\footnotesize}
+\renewcommand{\urlunderscore}{\mbox{\ttfamily\char95}}
+
+\bibitem{MP}
+Gao Zheng（高政）. 《市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制》\nobreak. 2026-09-29.\par\nobreak
+源文稿~\href{run:../tex1/market_participation_formal_system.tex}{\nolinkurl{docs/tex1/market_participation_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+\newblock 本文沿用合并净转移和两群体收入模型，相关节标识为 \code{sec:aggregate-income-closure}，定理标识为 \code{thm:aggregate-demand-closure}。
+
+\bibitem{Human}
+Gao Zheng（高政）. 《可循环参与服务的资格保护：真实履约、收益兑现与最小制度修复的条件性形式系统》\nobreak. 2026-11-09.\par\nobreak
+源文稿~\href{run:../tex6/human_participation_anticheat_minimal_repair_formal_system.tex}{\nolinkurl{docs/tex6/human_participation_anticheat_minimal_repair_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+\newblock 参见 \code{thm:net-inflow}。
+
+\bibitem{Cog}
+Gao Zheng（高政）. 《认知与探索的平等参与式分配：后 AI 时代从生产能力解放到人类认知能力解放的制度构造》\nobreak. 2026-12-14.\par\nobreak
+源文稿~\href{run:../tex8/cognition_exploration_participation_formal_system.tex}{\nolinkurl{docs/tex8/cognition_exploration_participation_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+\newblock 参见 \code{thm:chain}、\code{thm:noninterference}、\code{thm:schedule}、\code{thm:knowledge}、\code{thm:main}。
+\end{thebibliography}
+\end{CJK*}
+\end{document}

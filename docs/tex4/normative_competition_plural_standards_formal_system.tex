@@ -39,7 +39,7 @@
  \let\NC@original@addcmap\CJK@addcmap
  \def\CJK@addcmap#1{\begingroup
   \edef\NC@encoding{\f@encoding}\def\NC@CJK{C70}%
-  \ifx\NC@encoding\NC@CJK\NC@original@addcmap{#1}\fi\endgroup}
+  \ifx\NC@encoding\NC@CJK\ifdefined\pdfnobuiltintounicode\pdfnobuiltintounicode\font@name\fi\NC@original@addcmap{#1}\fi\endgroup}
  \input{glyphtounicode}\pdfgentounicode=1
 \fi
 \makeatother
@@ -1087,15 +1087,15 @@ P10 & 长期来源、规则版本、共同体采用与持续需求。 & 平台�
 
 上述结论属于条件性制度实现。它有具体非空构造、误差界、容量判据、预算约束和停止条件；是否在某个现实经济域值得部署，应以共同口径的实际资金、行为、成本和外部有效性证据继续检验。
 \appendix
-\chapter{来源定位、内容归属与版式快照}
+\chapter{文献来源、原文定位与理论接续}
 \label{app:sources}
-\section{内部来源的使用范围}
+\section{配套文献的使用范围}
 本稿直接引用《市场参与的形式系统》\cite{SourceMarket}、《后 AI 转型中的分配传导失灵与可核验治理》\cite{SourceSupplement}、《偏好多样性、权利边界与可兑现分配》\cite{SourcePreference}及中文工作笔记中的《率与商：G 框架语义微积分与传统微积分之间的同伦映射形式系统》\cite{SourceRateQuotient}。前三份文稿提供分配、实施与权利保护的具体结构；工作笔记仅提供本稿明确实例化的任务、分型和有限证书接口。未直接使用的专著、工作笔记及各来源中的被引文献不自动成为本稿证据。参考文献列出三份经济学文稿的仓库相对路径及《率与商》的公开链接。
 
 以下以源文件中的稳定标签或准确章节、定义和命题名称定位；同名标签须结合对应文献区分，不使用汇编文件的累计行号。
 \begin{longtable}{L{0.16\textwidth}L{0.29\textwidth}L{0.45\textwidth}}
-\toprule 来源 & 位置 & 本稿使用及边界\\\midrule\endfirsthead
-\toprule 来源 & 位置 & 本稿使用及边界\\\midrule\endhead
+\toprule 来源文献 & 原文定位 & 本稿调用与扩展\\\midrule\endfirsthead
+\toprule 来源文献 & 原文定位 & 本稿调用与扩展\\\midrule\endhead
 原稿\cite{SourceMarket} & \code{def:competition-led-domain} & 竞技与支持网络，支持角色依自身任务取得资格。\\
 同上 & \code{thm:base-differential-coverage} & 基本加差异合同、预算和域内贡献次序。本稿增加多域接续。\\
 同上 & \code{thm:minimal-sufficient-relief} & 生存--接入束及坐标最小救济。本稿增加完整情景上界。\\
@@ -1130,12 +1130,12 @@ P10 & 长期来源、规则版本、共同体采用与持续需求。 & 平台�
 \Needspace{5\baselineskip}
 源文件快照：
 \begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt]
-\item[原稿\cite{SourceMarket}（兼作版式参照）：8158行。]
-\code{3fb7af56c27052860b819f0716037b3a99c4794f512382005ebc02665f2f2605}
-\item[补充稿\cite{SourceSupplement}：1965行。]
-\code{962e85760c39b16cf6f09201efcb11e4de1c300a8e2437c827ac108506f1f0fd}
-\item[权利文稿\cite{SourcePreference}：1337行。]
-\code{67ccca36fdd8e671e8ac964c1737d9b1d02f386f27f9e39e9dce8ef554ac2439}
+\item[原稿\cite{SourceMarket}（兼作版式参照）：8184行。]
+\code{4ed6005b200c880cb51b7bb8a97fc1ff4f6df2e0aedd5ba2fc2f1732972412b3}
+\item[补充稿\cite{SourceSupplement}：1960行。]
+\code{4671cf5729367e53a435bfce68978929fcc4320275381aef3543025ea2123112}
+\item[权利文稿\cite{SourcePreference}：1341行。]
+\code{50d47d1f405238257db181f7a32d636d1615a361ea96462d0214075a5789a138}
 \item[率与商笔记\cite{SourceRateQuotient}：3934行。]
 \code{083411f4d3cbfc95f02e3056ffb364b48b184e6d5426e36814f6986c2bdd7784}
 \end{description}
@@ -1175,88 +1175,90 @@ python verify_normative_competition.py
 \end{verbatim}
 核验程序与报告单独交付；主TeX编译不需要程序执行。程序检查有限对象、来源快照和构建一致性，不是证明助手证书。正文中全部数值例保持“构造证书”地位。
 
-\begingroup
-\small
+\clearpage
 \begin{thebibliography}{99}
-\addcontentsline{toc}{chapter}{参考文献}
-\raggedright\small
-\setlength{\itemsep}{3pt}
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\small\raggedright
+\interlinepenalty=10000
+\setlength{\itemsep}{4pt}
 \setlength{\parsep}{0pt}
 \setlength{\parskip}{0pt}
-\item[]所有公开网页的访问日期均为2026年10月17日。
-\bibitem{SourceMarket} Gao Zheng（高政）.
-\emph{市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制}.
-2026，源文稿日期标注为2026年9月29日。
-本地源文件：\code{docs/tex1/market_participation_formal_system.tex}。
-本文实际使用的标签与快照见附录\ref{app:sources}。
+\hypersetup{filecolor=blue,runcolor=blue}
+\item[] 网页访问日期统一为 2026-10-17。
 
-\bibitem{SourceSupplement} Gao Zheng（高政）.
-\emph{后 AI 转型中的分配传导失灵与可核验治理：参与式分配、贡献激励、真实退出与最小救济的条件性扩展}.
-2026年10月13日，《市场参与的形式系统》的独立补充稿。
-本地源文件：\code{docs/tex2/market_participation_governance_supplement.tex}。
+\bibitem{SourceMarket}
+Gao Zheng（高政）. 《市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制》\nobreak. 2026-09-29.\par\nobreak
+源文稿~\href{run:../tex1/market_participation_formal_system.tex}{\nolinkurl{docs/tex1/market_participation_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
-\bibitem{SourcePreference} Gao Zheng（高政）.
-\emph{偏好多样性、权利边界与可兑现分配：不依赖控制者个人善意的市场参与制度及其条件性证明}.
-2026年10月14日。
-本地源文件：\code{docs/tex3/preference_rights_institution_formal_system.tex}。
+\bibitem{SourceSupplement}
+Gao Zheng（高政）. 《后 AI 转型中的分配传导失灵与可核验治理：参与式分配、贡献激励、真实退出与最小救济的条件性扩展》\nobreak. 2026-10-13.\par\nobreak
+源文稿~\href{run:../tex2/market_participation_governance_supplement.tex}{\nolinkurl{docs/tex2/market_participation_governance_supplement.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
-\bibitem{SourceRateQuotient} Gao Zheng（高政）.
-\emph{率与商：G 框架语义微积分与传统微积分之间的同伦映射形式系统}.
-2026年9月12日，中文工作笔记 v5.2 中的单篇。
-公开来源：\href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/notebook_tex_v5.2/20260912_gframework_rate_quotient_semantic_calculus_traditional_calculus_homotopy_mapping_formal_system.tex}{《率与商》单篇源文稿}。
-工作笔记组的发布引用：Gao, Z. (2026).
-\emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis (GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra (GaoZheng G-Algebra) 中文工作笔记}, Version v5.2, Zenodo.
-\url{https://doi.org/10.5281/zenodo.22739417}。
-具体使用范围见附录\ref{app:sources}，不以整组资料代替本稿的具体证明。
+\bibitem{SourcePreference}
+Gao Zheng（高政）. 《偏好多样性、权利边界与可兑现分配：不依赖控制者个人善意的市场参与制度及其条件性证明》\nobreak. 2026-10-14.\par\nobreak
+源文稿~\href{run:../tex3/preference_rights_institution_formal_system.tex}{\nolinkurl{docs/tex3/preference_rights_institution_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
-\bibitem{Analects37} 孔子及弟子. \emph{论语·八佾}，3.7。
-中国孔子网《论语》（一）中英对照版公开原文页面130（正文页112）。
-\url{https://www.chinakongzi.org/eBook/analects/one/files/basic-html/page130.html}.
-仅以原文章句为文化参照。
+\bibitem{SourceRateQuotient}
+Gao Zheng（高政）. 《率与商：G 框架语义微积分与传统微积分之间的同伦映射形式系统》. 2026-09-12.
+\newblock 收录于 Gao, Z. (2026). \emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis (GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra (GaoZheng G-Algebra) 中文工作笔记}. Version v5.2. Zenodo.
+\newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/notebook_tex_v5.2/20260912_gframework_rate_quotient_semantic_calculus_traditional_calculus_homotopy_mapping_formal_system.tex}{单篇源文稿（TeX）}。原文定位见附录~\ref{app:sources}。
+\newblock 文集 DOI \href{https://doi.org/10.5281/zenodo.22739417}{\nolinkurl{10.5281/zenodo.22739417}}。\href{https://zenodo.org/records/22739417}{Zenodo 记录 22739417}。
 
-\bibitem{Analects316} 孔子及弟子. \emph{论语·八佾}，3.16。
-中国孔子网《论语》（一）中英对照版公开原文页面150（正文页132）。
-\url{https://www.chinakongzi.org/eBook/analects/one/files/basic-html/page150.html}.
-本文不据此裁定全部古典训诂。
+\bibitem{Analects37}
+孔子及弟子.
+\newblock 《论语·八佾》，3.7。
+\newblock 中国孔子网《论语》（一）中英对照版公开原文页面130（正文页112）。
+\newblock \url{https://www.chinakongzi.org/eBook/analects/one/files/basic-html/page130.html}.
+\newblock 仅以原文章句为文化参照。
 
-\bibitem{SunTzu} Sun Tzu. \emph{The Art of War}.
-Lionel Giles译，1910；Project Gutenberg公开版，Chapter I: Laying Plans, \S18。
-\url{https://www.gutenberg.org/files/132/132-h/132-h.htm}.
+\bibitem{Analects316}
+孔子及弟子.
+\newblock 《论语·八佾》，3.16。
+\newblock 中国孔子网《论语》（一）中英对照版公开原文页面150（正文页132）。
+\newblock \url{https://www.chinakongzi.org/eBook/analects/one/files/basic-html/page150.html}.
+\newblock 本文不据此裁定全部古典训诂。
 
+\bibitem{SunTzu}
+Sun Tzu.
+\newblock \emph{The Art of War}.
+\newblock Lionel Giles译，1910；Project Gutenberg公开版，Chapter I: Laying Plans, \S18。
+\newblock \url{https://www.gutenberg.org/files/132/132-h/132-h.htm}.
 
-\bibitem{IOCValues} International Olympic Committee.
-\emph{Olympic Values---Excellence, Respect and Friendship}.
-\url{https://www.olympics.com/ioc/olympic-values}.
+\bibitem{IOCValues}
+International Olympic Committee.
+\newblock \emph{Olympic Values---Excellence, Respect and Friendship}.
+\newblock \url{https://www.olympics.com/ioc/olympic-values}.
 
+\bibitem{IPCClassification}
+International Paralympic Committee.
+\newblock \emph{Classification}，尤其“What is Classification?”、“Classification by Sport”及FAQs。
+\newblock \url{https://www.paralympic.org/classification}.
 
-\bibitem{IPCClassification} International Paralympic Committee.
-\emph{Classification}，尤其“What is Classification?”、“Classification by Sport”及FAQs。
-\url{https://www.paralympic.org/classification}.
+\bibitem{UNESCOCharter}
+UNESCO.
+\newblock \emph{International Charter of Physical Education, Physical Activity and Sport}.
+\newblock 2015-11-17 通过，尤其第1.3、1.6项。
+\newblock \url{https://www.unesco.org/en/legal-affairs/international-charter-physical-education-physical-activity-and-sport}.
 
+\bibitem{LazearRosen1981}
+Edward P. Lazear and Sherwin Rosen.
+\newblock Rank-Order Tournaments as Optimum Labor Contracts.
+\newblock \emph{Journal of Political Economy}, 1981, 89(5), 841--864.
+\newblock DOI \href{https://doi.org/10.1086/261010}{\nolinkurl{10.1086/261010}}.
 
-\bibitem{UNESCOCharter} UNESCO.
-\emph{International Charter of Physical Education, Physical Activity and Sport}.
-2015年11月17日通过，尤其第1.3、1.6项。
-\url{https://www.unesco.org/en/legal-affairs/international-charter-physical-education-physical-activity-and-sport}.
+\bibitem{Harbring2009}
+Christine Harbring and Bernd Irlenbusch.
+\newblock \emph{Sabotage in Tournaments: Evidence from a Laboratory Experiment}.
+\newblock IZA Discussion Paper No. 4205, 2009-06.
+\newblock \url{https://www.iza.org/publications/dp/4205/sabotage-in-tournaments-evidence-from-a-laboratory-experiment}.
 
-
-\bibitem{LazearRosen1981} Lazear, E. P., and Rosen, S.
-Rank-Order Tournaments as Optimum Labor Contracts.
-\emph{Journal of Political Economy}, 1981, 89(5):841--864.
-\url{https://doi.org/10.1086/261010}.
-
-
-\bibitem{Harbring2009} Harbring, C., and Irlenbusch, B.
-\emph{Sabotage in Tournaments: Evidence from a Laboratory Experiment}.
-IZA Discussion Paper No.4205, June 2009.
-\url{https://www.iza.org/publications/dp/4205/sabotage-in-tournaments-evidence-from-a-laboratory-experiment}.
-
-
-\bibitem{Hall1935} Hall, P. On Representatives of Subsets.
-\emph{Journal of the London Mathematical Society}, 1935, s1-10(1):26--30.
-\url{https://doi.org/10.1112/jlms/s1-10.37.26}.
-本稿容量版本通过名额展开与增广路径给出完整证明；不把经典原理登记为新增贡献。
+\bibitem{Hall1935}
+Philip Hall.
+\newblock On Representatives of Subsets.
+\newblock \emph{Journal of the London Mathematical Society}, 1935, s1-10(1), 26--30.
+\newblock DOI \href{https://doi.org/10.1112/jlms/s1-10.37.26}{\nolinkurl{10.1112/jlms/s1-10.37.26}}.
+\newblock 本稿容量版本通过名额展开与增广路径给出完整证明；不把经典原理登记为新增贡献。
 \end{thebibliography}
-\endgroup
 \end{CJK*}
 \end{document}

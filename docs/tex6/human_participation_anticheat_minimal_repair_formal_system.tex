@@ -33,6 +33,22 @@
 \usepackage{needspace}
 \usepackage{etoolbox}
 
+% 仅为中文字体附加 CJK 字符映射，保留文献编号和西文作者的可检索文本。
+\ifPDFTeX
+  \makeatletter
+  \let\Bib@CJKaddcmap\CJK@addcmap
+  \def\CJK@addcmap#1{%
+    \begingroup
+    \edef\Bib@encoding{\f@encoding}\def\Bib@CJK{C70}%
+    \ifx\Bib@encoding\Bib@CJK
+      \ifdefined\pdfnobuiltintounicode\pdfnobuiltintounicode\font@name\fi
+      \Bib@CJKaddcmap{#1}%
+    \fi
+    \endgroup}
+  \makeatother
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
 \Urlmuskip=0mu plus 1mu
 \def\UrlFont{\ttfamily\small}
 \DeclareRobustCommand{\urlunderscore}{\raisebox{-0.35ex}{\rule{0.55em}{0.35pt}}}
@@ -2365,7 +2381,7 @@ P,\kappa,t,j,r,\\
 \end{longtable}
 \endgroup
 
-\chapter{文献接口与证据适用边界}
+\chapter{文献来源、原文定位与理论接续}
 \label{app:sources}
 
 \section{文献接口与原文标签}
@@ -2377,11 +2393,11 @@ P,\kappa,t,j,r,\\
 \renewcommand{\arraystretch}{1.18}
 \begin{longtable}{P{3.0cm}P{7.6cm}P{4.0cm}}
 \toprule
-文稿 & 原文标签 & 本文接续\\
+来源文献 & 原文定位 & 本稿调用与扩展\\
 \midrule
 \endfirsthead
 \toprule
-文稿 & 原文标签 & 本文接续\\
+来源文献 & 原文定位 & 本稿调用与扩展\\
 \midrule
 \endhead
 \bottomrule
@@ -2410,9 +2426,15 @@ P,\kappa,t,j,r,\\
 同上
 & \code{thm:minimal-sufficient-relief}；\code{thm:certified-participation-fiat-cycle}
 & 最小底线与有证书的法币接续\\
+《分配治理》\cite{EGovernance}
+& \code{lem:payment-decomposition}、\code{thm:exit}
+& 区分应付与到账，并核查独立退出的资金和时序条件。\\
 《权利边界》\cite{ERights}
 & \code{thm:ledger}；\code{thm:noninterference}；\code{thm:floor}；\code{thm:exit}
 & 账本、旧权利、底线与真实退出\\
+《规范竞技》\cite{ECompetition}
+& \code{def:context}、“开放工具条件与跨域标签”节
+& 依任务与工具规则区分比较域，明确真人履约资格。\\
 《有限工程修复》\cite{ERepair}
 & \code{lem:balance}；\code{thm:dual}
 & 守恒与对偶障碍证书\\
@@ -2530,87 +2552,70 @@ print("All exact algebra and ledger checks passed.")
 
 \clearpage
 \begin{thebibliography}{99}
-\addcontentsline{toc}{chapter}{参考文献}
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\small\raggedright
+\interlinepenalty=10000
+\setlength{\itemsep}{4pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+\hypersetup{filecolor=blue,runcolor=blue}
+\def\UrlFont{\ttfamily\footnotesize}
+\renewcommand{\urlunderscore}{\mbox{\ttfamily\char95}}
 
 \bibitem{GRate}
-Gao Zheng（高政）.
-率与商：G 框架语义微积分与传统微积分之间的同伦映射形式系统.
-2026-09-12.
-公开来源：
-\href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/notebook_tex_v5.2/20260912_gframework_rate_quotient_semantic_calculus_traditional_calculus_homotopy_mapping_formal_system.tex}{《率与商》单篇源文稿}.
-收录于：
-Gao, Z. (2026).
-\emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis
-(GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra
-(GaoZheng G-Algebra) 中文工作笔记}，Version v5.2，Zenodo.
-资料集 DOI：\url{https://doi.org/10.5281/zenodo.22739417}.
+Gao Zheng（高政）. 《率与商：G 框架语义微积分与传统微积分之间的同伦映射形式系统》. 2026-09-12.
+\newblock 收录于 Gao, Z. (2026). \emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis (GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra (GaoZheng G-Algebra) 中文工作笔记}. Version v5.2. Zenodo.
+\newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/notebook_tex_v5.2/20260912_gframework_rate_quotient_semantic_calculus_traditional_calculus_homotopy_mapping_formal_system.tex}{单篇源文稿（TeX）}。原文定位见附录~\ref{app:sources}。
+\newblock 文集 DOI \href{https://doi.org/10.5281/zenodo.22739417}{\nolinkurl{10.5281/zenodo.22739417}}。\href{https://zenodo.org/records/22739417}{Zenodo 记录 22739417}。
 
 \bibitem{EMarket}
-Gao Zheng（高政）.
-市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制.
-2026-09-29.
-本地源文稿（相对仓库根目录）：
-\code{docs/tex1/market_participation_formal_system.tex}.
+Gao Zheng（高政）. 《市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制》\nobreak. 2026-09-29.\par\nobreak
+源文稿~\href{run:../tex1/market_participation_formal_system.tex}{\nolinkurl{docs/tex1/market_participation_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
 \bibitem{EGovernance}
-Gao Zheng（高政）.
-后 AI 转型中的分配传导失灵与可核验治理：参与式分配、贡献激励、
-真实退出与最小救济的条件性扩展.
-2026-10-13.
-本地源文稿（相对仓库根目录）：
-\code{docs/tex2/market_participation_governance_supplement.tex}.
+Gao Zheng（高政）. 《后 AI 转型中的分配传导失灵与可核验治理：参与式分配、贡献激励、真实退出与最小救济的条件性扩展》\nobreak. 2026-10-13.\par\nobreak
+源文稿~\href{run:../tex2/market_participation_governance_supplement.tex}{\nolinkurl{docs/tex2/market_participation_governance_supplement.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
 \bibitem{ERights}
-Gao Zheng（高政）.
-偏好多样性、权利边界与可兑现分配：不依赖控制者个人善意的市场参与制度及其条件性证明.
-2026-10-14.
-本地源文稿（相对仓库根目录）：
-\code{docs/tex3/preference_rights_institution_formal_system.tex}.
+Gao Zheng（高政）. 《偏好多样性、权利边界与可兑现分配：不依赖控制者个人善意的市场参与制度及其条件性证明》\nobreak. 2026-10-14.\par\nobreak
+源文稿~\href{run:../tex3/preference_rights_institution_formal_system.tex}{\nolinkurl{docs/tex3/preference_rights_institution_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
 \bibitem{ECompetition}
-Gao Zheng（高政）.
-规范竞技、多元评价与共同权利底线：后 AI 参与经济的条件性制度构造与证明.
-2026-10-17.
-本地源文稿（相对仓库根目录）：
-\code{docs/tex4/normative_competition_plural_standards_formal_system.tex}.
+Gao Zheng（高政）. 《规范竞技、多元评价与共同权利底线：后 AI 参与经济的条件性制度构造与证明》\nobreak. 2026-10-17.\par\nobreak
+源文稿~\href{run:../tex4/normative_competition_plural_standards_formal_system.tex}{\nolinkurl{docs/tex4/normative_competition_plural_standards_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
 \bibitem{ERepair}
-生产条件重构与有限工程修复的形式系统：分配复形、共同安全核心与理想吸收的相对同调.
-匿名稿，未署作者与日期.
-本地源文稿（相对仓库根目录）：
-\code{docs/tex5/production_conditions_finite_repair_formal_system.tex}.
+《生产条件重构与有限工程修复的形式系统：分配复形、共同安全核心与理想吸收的相对同调》\nobreak. 原稿未署作者及日期。\par\nobreak
+源文稿~\href{run:../tex5/production_conditions_finite_repair_formal_system.tex}{\nolinkurl{docs/tex5/production_conditions_finite_repair_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
 \bibitem{AcemogluRestrepo}
 Daron Acemoglu and Pascual Restrepo.
-Automation and New Tasks: How Technology Displaces and Reinstates Labor.
-\emph{Journal of Economic Perspectives}, 2019, 33(2): 3--30.
-DOI: \url{https://doi.org/10.1257/jep.33.2.3}.
-公开原文入口：
-\url{https://www.aeaweb.org/articles?id=10.1257/jep.33.2.3}.
-访问日期：2026-11-02.
+\newblock Automation and New Tasks: How Technology Displaces and Reinstates Labor.
+\newblock \emph{Journal of Economic Perspectives}, 2019, 33(2), 3--30.
+\newblock DOI \href{https://doi.org/10.1257/jep.33.2.3}{\nolinkurl{10.1257/jep.33.2.3}}.
+\newblock 公开原文入口：\url{https://www.aeaweb.org/articles?id=10.1257/jep.33.2.3}.
+\newblock 访问日期 2026-11-02。
 
 \bibitem{Douceur}
 John R. Douceur.
-The Sybil Attack.
-In Peter Druschel, M. Frans Kaashoek and Antony Rowstron, eds.,
-\emph{Peer-to-Peer Systems: IPTPS 2002}.
-Lecture Notes in Computer Science, vol. 2429.
-Springer, 2002: 251--260.
-DOI: \url{https://doi.org/10.1007/3-540-45748-8_24}.
-作者机构公开版本：
-\url{https://www.microsoft.com/en-us/research/wp-content/uploads/2002/01/IPTPS2002.pdf}.
-访问日期：2026-11-02.
+\newblock The Sybil Attack.
+\newblock In Peter Druschel, M. Frans Kaashoek and Antony Rowstron, eds.,
+\newblock \emph{Peer-to-Peer Systems: IPTPS 2002}.
+\newblock Lecture Notes in Computer Science, vol. 2429.
+\newblock Springer, 2002: 251--260.
+\newblock DOI \href{https://doi.org/10.1007/3-540-45748-8_24}{\nolinkurl{10.1007/3-540-45748-8_24}}.
+\newblock 作者机构公开版本：\url{https://www.microsoft.com/en-us/research/wp-content/uploads/2002/01/IPTPS2002.pdf}.
+\newblock 访问日期 2026-11-02。
 
 \bibitem{Hatcher}
 Allen Hatcher.
-\emph{Algebraic Topology}.
-Cambridge University Press, 2002.
-Chapter 2: Homology, pp. 97--184.
-作者公开章节：
-\url{https://pi.math.cornell.edu/~hatcher/AT/ATch2.pdf}.
-访问日期：2026-11-02.
-
+\newblock \emph{Algebraic Topology}.
+\newblock Cambridge University Press, 2002.
+\newblock 第 2 章，97--184 页。
+\newblock 作者公开电子版：\url{https://pi.math.cornell.edu/~hatcher/AT/ATpage.html}。
+\newblock 作者公开章节：\url{https://pi.math.cornell.edu/~hatcher/AT/ATch2.pdf}。
+\newblock 访问日期 2026-11-02。
 \end{thebibliography}
-
 \end{CJK*}
 \end{document}

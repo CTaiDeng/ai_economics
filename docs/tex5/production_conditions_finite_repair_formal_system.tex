@@ -19,6 +19,20 @@
 \usepackage[unicode,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \usepackage{enumitem,booktabs,longtable,array,tocloft,listings}
 \hypersetup{pdftitle={生产条件重构与有限工程修复的形式系统},pdfauthor={},pdfsubject={理想吸收、相对同调与工程验收},pdfkeywords={分配修复,链复形,相对同调,L-infinity,有限实现,工程幻觉}}
+% 仅中文使用 CJK 字符映射，避免重复 ToUnicode，保留西文书目与路径的可复制文本。
+\ifdefined\pdfnobuiltintounicode
+  \makeatletter
+  \let\Bib@CJKaddcmap\CJK@addcmap
+  \def\CJK@addcmap#1{%
+    \begingroup
+    \edef\Bib@encoding{\f@encoding}\def\Bib@CJK{C70}%
+    \ifx\Bib@encoding\Bib@CJK
+      \pdfnobuiltintounicode\font@name
+      \Bib@CJKaddcmap{#1}%
+    \fi
+    \endgroup}
+  \makeatother
+\fi
 \Urlmuskip=0mu plus 1mu
 \def\UrlFont{\ttfamily\small}
 \DeclareRobustCommand{\urlunderscore}{\raisebox{-0.35ex}{\rule{0.55em}{0.35pt}}}
@@ -2188,64 +2202,80 @@ $\LocOK,\EngOK$\newline $\ReportOK$ & 局部通过、完整通过、正常成功
 主构造的 $\Delta$ 为义务读数，固定规模矛盾中的 $K-M$ 为主体数量差；
 各量按所在章节的定义和单位使用。
 
-\section{文献与本文新增构造}
+\chapter{文献来源、原文定位与理论接续}
+\label{app:sources}
 
 经济部分直接引用四份原始 TeX 文稿
 \cite{SourceMarket,SourceSupplement,SourcePreference,SourceCompetition}；
-仓库相对路径见参考文献，引注按文稿及条目题名定位。
+源文稿路径见参考文献，主要条目的原文标签及用途见下表。
 链复形、链同伦与长正合列采用
 \cite{Hatcher2002} 的标准结构；$\Linfty$ 运算的类型和恒等式采用
 \cite{LadaMarkl1995} 的公开结构接口，并声明本文的次数约定。
 生产条件三坐标、具体修复复形、相对实现读数、截断误接受和经济桥接定理均在本文内独立构造并证明。
 
-\clearpage
-\phantomsection
-\addcontentsline{toc}{chapter}{参考文献}
-\begin{thebibliography}{99}
+\begingroup
 \small
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}
+\toprule
+来源文献 & 原文定位 & 本稿调用与扩展\\
+\midrule
+\endfirsthead
+\toprule
+来源文献 & 原文定位 & 本稿调用与扩展\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+市场参与~\cite{SourceMarket} & \mbox{\footnotesize\texttt{thm:joint-micro-macro-witness}} & 从微观合同与总量收入的共同可行性出发，区分生产条件与分配条件。\\
+分配治理~\cite{SourceSupplement} & \mbox{\footnotesize\texttt{thm:kernel-homotopy}}\hspace{0.65em}\mbox{\footnotesize\texttt{lem:payment-decomposition}} & 分别采用共同商转移下的同伦和应付、到账分解，核查不同阶段的义务。\\
+权利边界~\cite{SourcePreference} & \mbox{\footnotesize\texttt{thm:threshold}}\hspace{0.65em}\mbox{\footnotesize\texttt{prop:old-rights}} & 区分安全与及时完成的门槛，核查版本迁移是否保持既有权利。\\
+规范竞技~\cite{SourceCompetition} & \mbox{\footnotesize\texttt{def:quotient}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:execution}} & 指定须保留的观察，在本稿的修复任务上重证有限执行保持。\\
+\end{longtable}
+\endgroup
+
+\clearpage
+\begin{thebibliography}{99}
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\small\raggedright
+\interlinepenalty=10000
+\setlength{\itemsep}{4pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+\hypersetup{filecolor=blue,runcolor=blue}
+\def\UrlFont{\ttfamily\footnotesize}
+\renewcommand{\urlunderscore}{\mbox{\ttfamily\char95}}
 
 \bibitem{SourceMarket}
-Gao Zheng（高政）.
-\newblock \emph{市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制}.
-\newblock 2026，本地源文稿日期标注为2026年9月29日。
-\newblock 本地源文件：\code{docs/tex1/market_participation_formal_system.tex}。
+Gao Zheng（高政）. 《市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制》\nobreak. 2026-09-29.\par\nobreak
+源文稿~\href{run:../tex1/market_participation_formal_system.tex}{\nolinkurl{docs/tex1/market_participation_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
 \bibitem{SourceSupplement}
-Gao Zheng（高政）.
-\newblock \emph{后 AI 转型中的分配传导失灵与可核验治理：
-参与式分配、贡献激励、真实退出与最小救济的条件性扩展}.
-\newblock 2026年10月13日，《市场参与的形式系统》的独立补充稿。
-\newblock 本地源文件：\code{docs/tex2/market_participation_governance_supplement.tex}。
+Gao Zheng（高政）. 《后 AI 转型中的分配传导失灵与可核验治理：参与式分配、贡献激励、真实退出与最小救济的条件性扩展》\nobreak. 2026-10-13.\par\nobreak
+源文稿~\href{run:../tex2/market_participation_governance_supplement.tex}{\nolinkurl{docs/tex2/market_participation_governance_supplement.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
 \bibitem{SourcePreference}
-Gao Zheng（高政）.
-\newblock \emph{偏好多样性、权利边界与可兑现分配：
-不依赖控制者个人善意的市场参与制度及其条件性证明}.
-\newblock 2026年10月14日。
-\newblock 本地源文件：\code{docs/tex3/preference_rights_institution_formal_system.tex}。
+Gao Zheng（高政）. 《偏好多样性、权利边界与可兑现分配：不依赖控制者个人善意的市场参与制度及其条件性证明》\nobreak. 2026-10-14.\par\nobreak
+源文稿~\href{run:../tex3/preference_rights_institution_formal_system.tex}{\nolinkurl{docs/tex3/preference_rights_institution_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
 \bibitem{SourceCompetition}
-Gao Zheng（高政）.
-\newblock \emph{规范竞技、多元评价与共同权利底线：
-后 AI 参与经济的条件性制度构造与证明}.
-\newblock 2026年10月17日。
-\newblock 本地源文件：\code{docs/tex4/normative_competition_plural_standards_formal_system.tex}。
+Gao Zheng（高政）. 《规范竞技、多元评价与共同权利底线：后 AI 参与经济的条件性制度构造与证明》\nobreak. 2026-10-17.\par\nobreak
+源文稿~\href{run:../tex4/normative_competition_plural_standards_formal_system.tex}{\nolinkurl{docs/tex4/normative_competition_plural_standards_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
 \bibitem{Hatcher2002}
 Allen Hatcher.
 \newblock \emph{Algebraic Topology}.
-\newblock Cambridge University Press, Cambridge, 2002.
-\newblock 作者公开电子版：
-\url{https://pi.math.cornell.edu/~hatcher/AT/ATpage.html}.
+\newblock Cambridge University Press, 2002.
+\newblock 第 2 章，97--184 页。
+\newblock 作者公开电子版：\url{https://pi.math.cornell.edu/~hatcher/AT/ATpage.html}。
 
 \bibitem{LadaMarkl1995}
 Tom Lada and Martin Markl.
 \newblock Strongly homotopy Lie algebras.
-\newblock \emph{Communications in Algebra}, 23(6):2147--2161, 1995.
-\newblock \url{https://doi.org/10.1080/00927879508825335}.
-\newblock 作者公开预印本：
-\url{https://arxiv.org/abs/hep-th/9406095}.
-
+\newblock \emph{Communications in Algebra}, 1995, 23(6), 2147--2161.
+\newblock DOI \href{https://doi.org/10.1080/00927879508825335}{\nolinkurl{10.1080/00927879508825335}}.
+\newblock 作者公开预印本：\url{https://arxiv.org/abs/hep-th/9406095}.
 \end{thebibliography}
 \end{CJK*}
 \end{document}

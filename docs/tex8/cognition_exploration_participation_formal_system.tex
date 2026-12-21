@@ -30,6 +30,20 @@
 \usepackage[unicode,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \usepackage{xurl}
 
+% 仅中文使用 CJK 字符映射，避免重复 ToUnicode，保留西文书目与路径的可复制文本。
+\ifdefined\pdfnobuiltintounicode
+  \makeatletter
+  \let\Bib@CJKaddcmap\CJK@addcmap
+  \def\CJK@addcmap#1{%
+    \begingroup
+    \edef\Bib@encoding{\f@encoding}\def\Bib@CJK{C70}%
+    \ifx\Bib@encoding\Bib@CJK
+      \pdfnobuiltintounicode\font@name
+      \Bib@CJKaddcmap{#1}%
+    \fi
+    \endgroup}
+  \makeatother
+\fi
 \Urlmuskip=0mu plus 1mu
 \def\UrlFont{\ttfamily\small}
 \DeclareRobustCommand{\urlunderscore}{\raisebox{-0.35ex}{\rule{0.55em}{0.35pt}}}
@@ -217,11 +231,11 @@
 \label{chap:types}
 \section{项目继承与新增证明义务}
 七篇原文的引用采用本地文件名与原始 TeX 标签；本文交叉引用采用本稿独立标签。表~\ref{tab:source}列明主要接口，以避免将研究扩展误写成已经在来源中证明的结论。
-\begin{longtable}{@{}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}p{0.40\textwidth}@{}}
+\begin{longtable}{@{}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.41\textwidth}p{0.39\textwidth}@{}}
 \caption{项目原有证明接口及本文扩展}\label{tab:source}\\
-\toprule 文献 & 原有形式结果或定义 & 本稿调用方式及增量 \\ \midrule
+\toprule 来源文献 & 原文定位 & 本稿调用与扩展 \\ \midrule
 \endfirsthead
-\toprule 文献 & 原有形式结果或定义 & 本稿调用方式及增量 \\ \midrule
+\toprule 来源文献 & 原文定位 & 本稿调用与扩展 \\ \midrule
 \endhead
 tex1\cite{SourceMP} & \sourcelabel{def:three-core-functions}；\sourcelabel{thm:base-differential-coverage}；\sourcelabel{thm:minimal-sufficient-relief}；\sourcelabel{thm:cultural-stock-accumulation} & 三项功能、正基本份额、坐标救济及文化沉积；新增探索第四坐标与知识积累模型。\\
 tex2\cite{SourceSupp} & \sourcelabel{lem:payment-decomposition}；\sourcelabel{thm:exit} & 名义奖励、到账概率与真实退出；新增探索活动的风险分层与传导检查。\\
@@ -1443,9 +1457,9 @@ J5 给出独立公共资格与真实入口，J6 的可分或整数分支分别�
 对独立合同投影，公共服务失败不属于其合法的债权写入动作，故由定理~\ref{thm:chain} 旧债权仍保持。混合失败时共同证书的合取前件不再全部成立，故不能继续确认总定理的实际实施；但总前件失败并不逻辑推出每项后件为假。只有查明真实合同事实及法定纠错条件才能调整具体债权。证毕。
 \end{proof}
 
-\chapter{项目内引用路径及证明责任边界}
+\chapter{文献来源、原文定位与理论接续}
 \label{app:source}
-以下引用均以实际提供的 \code{ai_economics-3.0.0.zip} 内七篇 TeX 为准，路径相对于仓库根目录。另行上传的 \code{market_participation_formal_system.tex} 用作排版及基本术语参照；本稿不修改七篇原文，也不把本稿新增结果写成原文现成定理。本稿所有图示由内嵌 TikZ 矢量元素构成，三人实例及其他数值均为声明模型参数而非观测数据。
+表~\ref{tab:source} 按原文标签列出七篇文稿的形式结果与本文扩展。以下引用均以实际提供的 \code{ai_economics-3.0.0.zip} 内七篇 TeX 为准，路径相对于仓库根目录。另行上传的 \code{market_participation_formal_system.tex} 用作排版及基本术语参照；本稿不修改七篇原文，也不把本稿新增结果写成原文现成定理。本稿所有图示由内嵌 TikZ 矢量元素构成，三人实例及其他数值均为声明模型参数而非观测数据。
 
 \begin{longtable}{@{}p{0.24\textwidth}p{0.69\textwidth}@{}}
 \toprule 证明层次 & 责任边界\\\midrule
@@ -1460,15 +1474,45 @@ J5 给出独立公共资格与真实入口，J6 的可分或整数分支分别�
 \end{longtable}
 
 \clearpage
-\addcontentsline{toc}{chapter}{参考文献}
 \begin{thebibliography}{99}
-\bibitem{SourceMP} Gao Zheng（高政）. 市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制. 2026-09-29. 本地项目 tex1，\code{docs/tex1/market_participation_formal_system.tex}.
-\bibitem{SourceSupp} Gao Zheng（高政）. 后 AI 转型中的分配传导失灵与可核验治理：参与式分配、贡献激励、真实退出与最小救济的条件性扩展. 2026-10-13. 本地项目 tex2，\code{docs/tex2/market_participation_governance_supplement.tex}.
-\bibitem{SourcePref} Gao Zheng（高政）. 偏好多样性、权利边界与可兑现分配：不依赖控制者个人善意的市场参与制度及其条件性证明. 2026-10-14. 本地项目 tex3，\code{docs/tex3/preference_rights_institution_formal_system.tex}.
-\bibitem{SourcePlural} Gao Zheng（高政）. 规范竞技、多元评价与共同权利底线：后 AI 参与经济的条件性制度构造与证明. 2026-10-17. 本地项目 tex4，\code{docs/tex4/normative_competition_plural_standards_formal_system.tex}.
-\bibitem{SourceRepair} 生产条件重构与有限工程修复的形式系统：分配复形、共同安全核心与理想吸收的相对同调. 本地项目 tex5（源文件作者、日期字段为空），\code{docs/tex5/production_conditions_finite_repair_formal_system.tex}.
-\bibitem{SourceHuman} Gao Zheng（高政）. 可循环参与服务的资格保护：真实履约、收益兑现与最小制度修复的条件性形式系统. 2026-11-09. 本地项目 tex6，\code{docs/tex6/human_participation_anticheat_minimal_repair_formal_system.tex}.
-\bibitem{SourceAuto} Gao Zheng（高政）. 可验证自动化的用途治理与劳动收入及服务市场：任务充分表示、公共探索与可执行制度修复；条件性经济模型与形式证明. 2026-11-09. 本地项目 tex7，\code{docs/tex7/verifiable_automation_governance_formal_system.tex}.
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\small\raggedright
+\interlinepenalty=10000
+\setlength{\itemsep}{4pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+\hypersetup{filecolor=blue,runcolor=blue}
+\def\UrlFont{\ttfamily\footnotesize}
+\renewcommand{\urlunderscore}{\mbox{\ttfamily\char95}}
+
+\bibitem{SourceMP}
+Gao Zheng（高政）. 《市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制》\nobreak. 2026-09-29.\par\nobreak
+源文稿~\href{run:../tex1/market_participation_formal_system.tex}{\nolinkurl{docs/tex1/market_participation_formal_system.tex}}\quad\mbox{\hyperref[app:source]{原文定位}}。
+
+\bibitem{SourceSupp}
+Gao Zheng（高政）. 《后 AI 转型中的分配传导失灵与可核验治理：参与式分配、贡献激励、真实退出与最小救济的条件性扩展》\nobreak. 2026-10-13.\par\nobreak
+源文稿~\href{run:../tex2/market_participation_governance_supplement.tex}{\nolinkurl{docs/tex2/market_participation_governance_supplement.tex}}\quad\mbox{\hyperref[app:source]{原文定位}}。
+
+\bibitem{SourcePref}
+Gao Zheng（高政）. 《偏好多样性、权利边界与可兑现分配：不依赖控制者个人善意的市场参与制度及其条件性证明》\nobreak. 2026-10-14.\par\nobreak
+源文稿~\href{run:../tex3/preference_rights_institution_formal_system.tex}{\nolinkurl{docs/tex3/preference_rights_institution_formal_system.tex}}\quad\mbox{\hyperref[app:source]{原文定位}}。
+
+\bibitem{SourcePlural}
+Gao Zheng（高政）. 《规范竞技、多元评价与共同权利底线：后 AI 参与经济的条件性制度构造与证明》\nobreak. 2026-10-17.\par\nobreak
+源文稿~\href{run:../tex4/normative_competition_plural_standards_formal_system.tex}{\nolinkurl{docs/tex4/normative_competition_plural_standards_formal_system.tex}}\quad\mbox{\hyperref[app:source]{原文定位}}。
+
+\bibitem{SourceRepair}
+《生产条件重构与有限工程修复的形式系统：分配复形、共同安全核心与理想吸收的相对同调》\nobreak. 原稿未署作者及日期。\par\nobreak
+源文稿~\href{run:../tex5/production_conditions_finite_repair_formal_system.tex}{\nolinkurl{docs/tex5/production_conditions_finite_repair_formal_system.tex}}\quad\mbox{\hyperref[app:source]{原文定位}}。
+
+\bibitem{SourceHuman}
+Gao Zheng（高政）. 《可循环参与服务的资格保护：真实履约、收益兑现与最小制度修复的条件性形式系统》\nobreak. 2026-11-09.\par\nobreak
+源文稿~\href{run:../tex6/human_participation_anticheat_minimal_repair_formal_system.tex}{\nolinkurl{docs/tex6/human_participation_anticheat_minimal_repair_formal_system.tex}}\quad\mbox{\hyperref[app:source]{原文定位}}。
+
+\bibitem{SourceAuto}
+Gao Zheng（高政）. 《可验证自动化的用途治理与劳动收入及服务市场：任务充分表示、公共探索与可执行制度修复——条件性经济模型与形式证明》\nobreak. 2026-11-09.\par\nobreak
+源文稿~\href{run:../tex7/verifiable_automation_governance_formal_system.tex}{\nolinkurl{docs/tex7/verifiable_automation_governance_formal_system.tex}}\quad\mbox{\hyperref[app:source]{原文定位}}。
 \end{thebibliography}
 \end{CJK*}
 \end{document}

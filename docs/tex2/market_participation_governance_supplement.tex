@@ -65,7 +65,7 @@
     \edef\MPG@fontencoding{\f@encoding}%
     \def\MPG@CJKencoding{C70}%
     \ifx\MPG@fontencoding\MPG@CJKencoding
-      \MPG@original@addcmap{#1}%
+      \ifdefined\pdfnobuiltintounicode\pdfnobuiltintounicode\font@name\fi\MPG@original@addcmap{#1}%
     \fi
     \endgroup}
   \input{glyphtounicode}
@@ -1818,47 +1818,47 @@ J5 调用定理~\ref{thm:relief}、\ref{thm:exit}；J6 保存共同资金、行�
 \end{remark}
 
 \appendix
-\chapter{原稿接续索引与来源边界}
+\chapter{文献来源、原文定位与理论接续}
 \label{app:source}
 
 本稿独立编译，不调用\Original 的辅助文件。下表的标签是\Original 源码中的定位键，
 不是本稿内部引用。行号对应文献~\cite{SourceMarket}的公开固定版本（$8158$ 行）；其他版本以标签和内容为准。
 原稿的具体反例和参数结论在本稿中引用时，已经标明重述或新增，不以来源文稿的存在替代经验核验。
 
-\begin{longtable}{L{0.43\textwidth}L{0.49\textwidth}}
-\toprule 原稿接口与定位 & 本稿接续内容 \\\midrule
+\begin{longtable}{L{0.115\textwidth}L{0.335\textwidth}L{0.445\textwidth}}
+\toprule 来源文献 & 原文定位 & 本稿调用与扩展 \\\midrule
 \endfirsthead
-\toprule 原稿接口与定位 & 本稿接续内容 \\\midrule
+\toprule 来源文献 & 原文定位 & 本稿调用与扩展 \\\midrule
 \endhead
-第 832--950 行；\code{thm:minimal-compatible-extension}
+原稿~\cite{SourceMarket} & 第 832--950 行，\code{thm:minimal-compatible-extension}
 & 第~\ref{chap:scope}、\ref{chap:synthesis}章：后 AI 域与具体失灵分别核验，有限菜单内最小兼容修复。\\
-第 1278--1369 行；\code{prop:core-bridge-stagnation-risk}
+原稿~\cite{SourceMarket} & 第 1278--1369 行，\code{prop:core-bridge-stagnation-risk}
 & 第~\ref{chap:scope}章：生产松弛不自动修复收入与需求传导；本稿不追加宏观规模结论。\\
-第 1541--1624 行；\code{thm:base-differential-coverage}
+原稿~\cite{SourceMarket} & 第 1541--1624 行，\code{thm:base-differential-coverage}
 & 第~\ref{chap:transmission}、\ref{chap:core}章：正基本份额、应付与到账分层、贡献次序和自身边际激励分离。\\
-第 2282--2457 行；\code{thm:minimal-sufficient-relief}
+原稿~\cite{SourceMarket} & 第 2282--2457 行，\code{thm:minimal-sufficient-relief}
 & 第~\ref{chap:core}章：独立救济与退出底线，静态最小性、收入保留和跨期比较分别登记。\\
-第 2605--2676 行；\code{thm:relative-participation-fairness}
+原稿~\cite{SourceMarket} & 第 2605--2676 行，\code{thm:relative-participation-fairness}
 & 第~\ref{chap:governance}章：事实、复算、横向公正、申诉、执行与权力边界的不同职责。\\
-第 3232--3441 行；\code{thm:residual-claim-incentive-necessity}
+原稿~\cite{SourceMarket} & 第 3232--3441 行，\code{thm:residual-claim-incentive-necessity}
 & 第~\ref{chap:transmission}、\ref{chap:example}章：不把正剩余等同于逆序，不把正利润等同于连续正投入证明。\\
-第 3521--3710 行；\code{prop:participation-incentive-compatibility}
+原稿~\cite{SourceMarket} & 第 3521--3710 行，\code{prop:participation-incentive-compatibility}
 & 第~\ref{chap:correction}章：有益纠错、虚假报告和控制者偏离的可解条件。\\
-第 4322--4466 行；\code{thm:platform-payment-chain}
+原稿~\cite{SourceMarket} & 第 4322--4466 行，\code{thm:platform-payment-chain}
 & 第~\ref{chap:transmission}章：逐阶段条件概率、一般支付分解与有限逆序判据。\\
-第 4503--4642 行；\code{thm:uvd-separation}
+原稿~\cite{SourceMarket} & 第 4503--4642 行，\code{thm:uvd-separation}
 & 第~\ref{chap:governance}章：完整输入、相关事实与不相关身份不干扰，扩展至未来机会。\\
-第 5054--5104 行；\code{lem:execution-not-fairness}
+原稿~\cite{SourceMarket} & 第 5054--5104 行，\code{lem:execution-not-fairness}
 & 第~\ref{chap:governance}章：公开偏置规则反例与事实可识别性下界。\\
-第 5187--5380 行；\code{thm:finite-governance-trajectory}
+原稿~\cite{SourceMarket} & 第 5187--5380 行，\code{thm:finite-governance-trajectory}
 & 第~\ref{chap:dynamics}章：规则更新保持、不变域与有界冲击，不由递归存在推出公正稳定。\\
-第 5492--5619 行；\code{prop:falsifiable-predictions}
+原稿~\cite{SourceMarket} & 第 5492--5619 行，\code{prop:falsifiable-predictions}
 & 第~\ref{chap:empirical}章：随机处理识别、完整分母、阶段选择、零违例概率界及停止条件。\\
-第 5853--5934 行；\code{prop:noisy-effort-contract}
+原稿~\cite{SourceMarket} & 第 5853--5934 行，\code{prop:noisy-effort-contract}
 & 第~\ref{chap:transmission}章：既有随机误判与新增系统性排斥分别识别。\\
-第 6656--6737 行；\code{prop:floor-income-life-choice}
+原稿~\cite{SourceMarket} & 第 6656--6737 行，\code{prop:floor-income-life-choice}
 & 第~\ref{chap:core}章：固定评估基线、正保留率与长期净激励不混同。\\
-第 7776--7930 行；\code{thm:production-go-directed-homotopy}
+原稿~\cite{SourceMarket} & 第 7776--7930 行，\code{thm:production-go-directed-homotopy}
 & 第~\ref{chap:quotient}章：任务观察因子化、随机核相容与机制参数同伦；不替代原稿的有向收缩见证。\\
 \bottomrule
 \end{longtable}
@@ -1933,33 +1933,28 @@ V10 & 精确证书与经验数据分离 & 数值均标记为构造；不报告�
 \end{tabular}
 \end{center}
 
+\clearpage
 \begin{thebibliography}{99}
-\addcontentsline{toc}{chapter}{参考文献}
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\small\raggedright
+\interlinepenalty=10000
+\setlength{\itemsep}{4pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+\hypersetup{filecolor=blue,runcolor=blue}
 
 \bibitem{SourceMarket}
-Gao Zheng（高政）.
-\newblock \emph{市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制}.
-\newblock 2026，题名日期 2026-09-29；公开源文稿，8158 行。
-\newblock GitHub 仓库 \code{CTaiDeng/ai_economics}，固定提交
-\code{6f944c0620210ddaed13c52fea246fd88b0f263a}。
-\newblock 公开来源：\url{https://github.com/CTaiDeng/ai_economics/blob/6f944c0620210ddaed13c52fea246fd88b0f263a/docs/tex/tex1/market_participation_formal_system.tex}。
-来源定位与快照校验值见附录~\ref{app:source}。
-本文对该稿已有结论仅按相应声明域调用，不把该稿的引用书目视为本稿另行完成的外部文献核验。
+Gao Zheng（高政）. 《市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制》\nobreak. 2026-09-29.
+\newblock \href{https://github.com/CTaiDeng/ai_economics/blob/6f944c0620210ddaed13c52fea246fd88b0f263a/docs/tex/tex1/market_participation_formal_system.tex}{固定版本源文稿（TeX）}。\code{CTaiDeng/ai_economics}，提交 \nolinkurl{6f944c0620210ddaed13c52fea246fd88b0f263a}。
+\newblock 原文定位与快照见附录~\ref{app:source}。
+\newblock 本文仅按该版本的声明域调用已有结论，所列书目不构成本稿对其外部文献的独立核验。
 
 \bibitem{SourceGFramework}
-Gao Zheng（高政）.
-\newblock \emph{率与商：G 框架语义微积分与传统微积分之间的同伦映射形式系统}.
-\newblock 2026-09-12，收入 Gao, Z. (2026),
-\emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis
-(GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra
-(GaoZheng G-Algebra) 中文工作笔记}，Version v5.2，Zenodo。
-\newblock 公开来源：
-\href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/notebook_tex_v5.2/20260912_gframework_rate_quotient_semantic_calculus_traditional_calculus_homotopy_mapping_formal_system.tex}{《率与商》单篇源文稿}。
-\newblock 工作笔记集 DOI：\url{https://doi.org/10.5281/zenodo.22739417}；
-公开记录：\url{https://zenodo.org/records/22739417}。
-\newblock 上述 DOI 对应 v5.2 工作笔记集；本文实际调用限于所列单篇的任务观察因子化、有限执行保持及
-见证分层接口，具体采用位置见附录~\ref{app:source}。
-
+Gao Zheng（高政）. 《率与商：G 框架语义微积分与传统微积分之间的同伦映射形式系统》. 2026-09-12.
+\newblock 收录于 Gao, Z. (2026). \emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis (GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra (GaoZheng G-Algebra) 中文工作笔记}. Version v5.2. Zenodo.
+\newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/notebook_tex_v5.2/20260912_gframework_rate_quotient_semantic_calculus_traditional_calculus_homotopy_mapping_formal_system.tex}{单篇源文稿（TeX）}。原文定位见附录~\ref{app:source}。
+\newblock 文集 DOI \href{https://doi.org/10.5281/zenodo.22739417}{\nolinkurl{10.5281/zenodo.22739417}}。\href{https://zenodo.org/records/22739417}{Zenodo 记录 22739417}。
 \end{thebibliography}
 \end{CJK*}
 \end{document}

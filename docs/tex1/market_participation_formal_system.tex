@@ -21,9 +21,25 @@
 \usepackage{xurl}
 \usepackage{enumitem}
 \usepackage{booktabs}
-\usepackage{longtable}
+\usepackage{longtable,array}
 \usepackage{tocloft}
 
+% 仅为中文字体附加 CJK 字符映射，保留文献编号和西文作者的可检索文本。
+\ifPDFTeX
+  \makeatletter
+  \let\Bib@CJKaddcmap\CJK@addcmap
+  \def\CJK@addcmap#1{%
+    \begingroup
+    \edef\Bib@encoding{\f@encoding}\def\Bib@CJK{C70}%
+    \ifx\Bib@encoding\Bib@CJK
+      \ifdefined\pdfnobuiltintounicode\pdfnobuiltintounicode\font@name\fi
+      \Bib@CJKaddcmap{#1}%
+    \fi
+    \endgroup}
+  \makeatother
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
 \Urlmuskip=0mu plus 1mu
 \def\UrlFont{\ttfamily\small}
 \DeclareRobustCommand{\urlunderscore}{\raisebox{-0.35ex}{\rule{0.55em}{0.35pt}}}
@@ -7945,18 +7961,47 @@ ILO 以岗位转型为主要判断，使“人工智能已经造成宏观就业�
 市场形成交易与剩余也不等于市场自动保证相对公正。
 \end{remark}
 
-\clearpage
+\chapter{文献来源、原文定位与理论接续}
+\label{app:literature}
+本表列出正文主要引用的用途。数学专著和工作笔记按整卷或文集列为背景，引用版本与公开源文稿的版本分别登记。经济模型中的合同、预算和可执行条件由本文给出。
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}
+\toprule
+来源文献 & 原文定位 & 本稿调用与扩展\\
+\midrule
+\endfirsthead
+\toprule
+来源文献 & 原文定位 & 本稿调用与扩展\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+劳动与技术 & 自动化与新增任务~\cite{AcemogluRestrepo2019} & 区分劳动替代与新任务，限定产能松弛的适用范围。\\
+信息产品 & 信息产品市场~\cite{Varian1998InformationGoods} & 区分固定投入、复制成本、市场结构与实际定价。\\
+合作分配 & 合作博弈中的价值分摊~\cite{Shapley1953Value} & 用作联合贡献的归属基准，另行核验合同可行性。\\
+有向同伦 & 有向基本范畴~\cite{Grandis2003} & 用于附录中的有向路径与同伦表示，经济支付条件单独核验。\\
+数学背景 & 纯粹数学~\cite{Gao2025PureMathLocal}、应用数学第 1 至 3 卷~\cite{Gao2025AppMathVol1Local,Gao2025AppMathVol2Local,Gao2025AppMathVol3Local}、中文工作笔记~\cite{Gao2026NotebookLocal} & 按配套文献与引用约定列示版本和出处，不以文集整体代替某一经济命题的证明。\\
+\end{longtable}
+\endgroup
 
 \clearpage
 \begin{thebibliography}{99}
 \phantomsection
 \addcontentsline{toc}{chapter}{\bibname}
+\small\raggedright
+\interlinepenalty=10000
+\setlength{\itemsep}{4pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+\hypersetup{filecolor=blue,runcolor=blue}
 
 \bibitem{AcemogluRestrepo2019}
 Daron Acemoglu and Pascual Restrepo.
 \newblock Automation and New Tasks: How Technology Displaces and Reinstates Labor.
-\newblock \emph{Journal of Economic Perspectives}, 33(2):3--30, 2019.
-\newblock \url{https://doi.org/10.1257/jep.33.2.3}.
+\newblock \emph{Journal of Economic Perspectives}, 2019, 33(2), 3--30.
+\newblock DOI \href{https://doi.org/10.1257/jep.33.2.3}{\nolinkurl{10.1257/jep.33.2.3}}.
 
 \bibitem{Varian1998InformationGoods}
 Hal R. Varian.
@@ -7967,86 +8012,88 @@ Hal R. Varian.
 \bibitem{Stone1954LES}
 Richard Stone.
 \newblock Linear Expenditure Systems and Demand Analysis: An Application to the Pattern of British Demand.
-\newblock \emph{The Economic Journal}, 64(255):511--527, 1954.
-\newblock \url{https://doi.org/10.2307/2227743}.
+\newblock \emph{The Economic Journal}, 1954, 64(255), 511--527.
+\newblock DOI \href{https://doi.org/10.2307/2227743}{\nolinkurl{10.2307/2227743}}.
 
 \bibitem{Lancaster1966Characteristics}
 Kelvin J. Lancaster.
 \newblock A New Approach to Consumer Theory.
-\newblock \emph{Journal of Political Economy}, 74(2):132--157, 1966.
-\newblock \url{https://doi.org/10.1086/259131}.
+\newblock \emph{Journal of Political Economy}, 1966, 74(2), 132--157.
+\newblock DOI \href{https://doi.org/10.1086/259131}{\nolinkurl{10.1086/259131}}.
 
 \bibitem{Myerson1981OptimalAuction}
 Roger B. Myerson.
 \newblock Optimal Auction Design.
-\newblock \emph{Mathematics of Operations Research}, 6(1):58--73, 1981.
-\newblock \url{https://doi.org/10.1287/moor.6.1.58}.
+\newblock \emph{Mathematics of Operations Research}, 1981, 6(1), 58--73.
+\newblock DOI \href{https://doi.org/10.1287/moor.6.1.58}{\nolinkurl{10.1287/moor.6.1.58}}.
 
 \bibitem{RochetTirole2003TwoSided}
 Jean-Charles Rochet and Jean Tirole.
 \newblock Platform Competition in Two-Sided Markets.
-\newblock \emph{Journal of the European Economic Association}, 1(4):990--1029, 2003.
-\newblock \url{https://doi.org/10.1162/154247603322493212}.
+\newblock \emph{Journal of the European Economic Association}, 2003, 1(4), 990--1029.
+\newblock DOI \href{https://doi.org/10.1162/154247603322493212}{\nolinkurl{10.1162/154247603322493212}}.
 
 \bibitem{Ostrom1990Commons}
 Elinor Ostrom.
 \newblock \emph{Governing the Commons: The Evolution of Institutions for Collective Action}.
 \newblock Cambridge University Press, 1990.
-\newblock \url{https://doi.org/10.1017/CBO9780511807763}.
+\newblock DOI \href{https://doi.org/10.1017/CBO9780511807763}{\nolinkurl{10.1017/CBO9780511807763}}.
 
 \bibitem{Coase1937Firm}
 Ronald H. Coase.
 \newblock The Nature of the Firm.
-\newblock \emph{Economica}, 4(16):386--405, 1937.
+\newblock \emph{Economica}, 1937, 4(16), 386--405.
+\newblock DOI \href{https://doi.org/10.1111/j.1468-0335.1937.tb00002.x}{\nolinkurl{10.1111/j.1468-0335.1937.tb00002.x}}.
 
 \bibitem{North1990Institutions}
 Douglass C. North.
 \newblock \emph{Institutions, Institutional Change and Economic Performance}.
 \newblock Cambridge University Press, 1990.
+\newblock DOI \href{https://doi.org/10.1017/CBO9780511808678}{\nolinkurl{10.1017/CBO9780511808678}}.
 
 \bibitem{ArrowDebreu1954Equilibrium}
 Kenneth J. Arrow and G\'erard Debreu.
 \newblock Existence of an Equilibrium for a Competitive Economy.
-\newblock \emph{Econometrica}, 22(3):265--290, 1954.
-\newblock \url{https://doi.org/10.2307/1907353}.
+\newblock \emph{Econometrica}, 1954, 22(3), 265--290.
+\newblock DOI \href{https://doi.org/10.2307/1907353}{\nolinkurl{10.2307/1907353}}.
 
 \bibitem{Hayek1945Knowledge}
 Friedrich A. Hayek.
 \newblock The Use of Knowledge in Society.
-\newblock \emph{American Economic Review}, 35(4):519--530, 1945.
+\newblock \emph{American Economic Review}, 1945, 35(4), 519--530.
 \newblock \url{https://www.jstor.org/stable/1809376}.
 
 \bibitem{Shapley1953Value}
 Lloyd S. Shapley.
 \newblock A Value for n-Person Games.
 \newblock In H. W. Kuhn and A. W. Tucker, editors,
-\emph{Contributions to the Theory of Games II}, pages 307--317.
-Princeton University Press, 1953.
-\newblock \url{https://doi.org/10.1515/9781400881970-018}.
+\newblock \emph{Contributions to the Theory of Games II}, pages 307--317.
+\newblock Princeton University Press, 1953.
+\newblock DOI \href{https://doi.org/10.1515/9781400881970-018}{\nolinkurl{10.1515/9781400881970-018}}.
 
 \bibitem{Grandis2003}
 Marco Grandis.
 \newblock Directed Homotopy Theory, I: The Fundamental Category.
-\newblock \emph{Cahiers de Topologie et G\'eom\'etrie Diff\'erentielle Cat\'egoriques},
-44(4):281--316, 2003.
+\newblock \emph{Cahiers de Topologie et G\'eom\'etrie Diff\'erentielle Cat\'egoriques}, 2003, 44(4), 281--316.
 \newblock \url{https://eudml.org/doc/91674}.
 
 \bibitem{Silver2016AlphaGo}
 David Silver, Aja Huang, Chris J. Maddison, et al.
 \newblock Mastering the Game of Go with Deep Neural Networks and Tree Search.
-\newblock \emph{Nature}, 529:484--489, 2016.
-\newblock \url{https://doi.org/10.1038/nature16961}.
+\newblock \emph{Nature}, 2016, 529, 484--489.
+\newblock DOI \href{https://doi.org/10.1038/nature16961}{\nolinkurl{10.1038/nature16961}}.
 
 \bibitem{IGF2026}
 International Go Federation.
 \newblock Official Website and President's Message.
-\newblock Accessed 2026-08-30.
+\newblock 访问日期 2026-08-30。
 \newblock \url{https://intergofed.org/}.
 
 \bibitem{GreenLaffont1979Incentives}
 Jerry Green and Jean-Jacques Laffont.
 \newblock \emph{Incentives in Public Decision-Making}.
 \newblock North-Holland, Amsterdam, 1979.
+\newblock ISBN 9780444851444. \href{https://books.google.com/books/about/Incentives_in_Public_Decision_making.html?id=Oq62AAAAIAAJ}{图书书目记录}。
 
 \bibitem{Pew2025WorkersAI}
 Luona Lin and Kim Parker.
@@ -8076,7 +8123,7 @@ Pawe\l{} Gmyrek, Janine Berg, Karol Kami\'nski, et al.
 Ivan Yotzov, Jose Maria Barrero, Nicholas Bloom, et al.
 \newblock Firm Data on AI.
 \newblock NBER Working Paper 34836, 2026.
-\newblock \url{https://doi.org/10.3386/w34836}.
+\newblock DOI \href{https://doi.org/10.3386/w34836}{\nolinkurl{10.3386/w34836}}.
 
 \bibitem{ECB2026AIMonetaryPolicy}
 European Central Bank.
@@ -8087,72 +8134,51 @@ European Central Bank.
 \bibitem{Chen2026Attention}
 Daniel Chen.
 \newblock A Model of the Attention Economy: Data, Platforms, and Discovery.
-\newblock \emph{American Economic Review}, forthcoming, 2026.
-\newblock \url{https://doi.org/10.1257/aer.20240651}.
+\newblock \emph{American Economic Review}, 2026, 116(10), 3802--3836.
+\newblock DOI \href{https://doi.org/10.1257/aer.20240651}{\nolinkurl{10.1257/aer.20240651}}.
 
 \bibitem{RockallTavaresPizzinelli2025}
 Emma J. Rockall, Marina Mendes Tavares, and Carlo Pizzinelli.
 \newblock AI Adoption and Inequality.
 \newblock IMF Working Paper 2025/068, 2025.
-\newblock \url{https://doi.org/10.5089/9798229006828.001}.
+\newblock DOI \href{https://doi.org/10.5089/9798229006828.001}{\nolinkurl{10.5089/9798229006828.001}}.
 
 \bibitem{GladstoneBellezza2025}
 Joe J. Gladstone and Silvia Bellezza.
 \newblock More Than Money: The Relative Importance of Cultural, Social, and Economic Capital for Highbrow Cultural Experiences.
-\newblock \emph{Journal of the Association for Consumer Research}, 10(4), 2025.
-\newblock \url{https://doi.org/10.1086/737202}.
+\newblock \emph{Journal of the Association for Consumer Research}, 2025, 10(4), 336--354.
+\newblock DOI \href{https://doi.org/10.1086/737202}{\nolinkurl{10.1086/737202}}.
 
 \bibitem{ZhangNegus2026}
 Qian Zhang and Keith Negus.
 \newblock Introduction to Artificial Intelligence in the Creator Economy: Creativities, Adaptation, Agency, and Trust.
-\newblock 2026.
-\newblock \url{https://doi.org/10.1177/20594364261466625}.
+\newblock \emph{Global Media and China}, 2026, 11(3), 291--302.
+\newblock DOI \href{https://doi.org/10.1177/20594364261466625}{\nolinkurl{10.1177/20594364261466625}}.
 
 \bibitem{Gao2025PureMathLocal}
-Gao, Z.（高政）.
-\newblock \emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis
-(GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra
-(GaoZheng G-Algebra): An Integrated Construction}.
-\newblock Zenodo, v1.0, 2025.
-\newblock \url{https://doi.org/10.5281/zenodo.17651584}.
-\newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/Pub_GFramework_PureMath.tex}{公开源文件（TeX）}。
-公开源文件的版本标注为 Version 1.1, 2025；上述引用版本为 v1.0。
+Gao, Z. (2025). \emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis (GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra (GaoZheng G-Algebra): An Integrated Construction}. Version v1.0. Zenodo.
+\newblock DOI \href{https://doi.org/10.5281/zenodo.17651584}{\nolinkurl{10.5281/zenodo.17651584}}。\href{https://zenodo.org/records/17651584}{Zenodo 记录 17651584}。
+\newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/Pub_GFramework_PureMath.tex}{公开源文件（TeX）}。公开源文件的版本标注为 Version 1.1, 2025；上述引用版本为 v1.0。
 
 \bibitem{Gao2025AppMathVol1Local}
-Gao, Z.（高政）.
-\newblock \emph{GaoZheng G-Framework and GaoZheng G-Algebra: Applied Mathematics Volume I
--- Law-Space Geometry, GRL, Quantum Computing, and Superconductivity}.
-\newblock Zenodo, v1.2, 2025.
-\newblock \url{https://doi.org/10.5281/zenodo.17686133}.
-\newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/Pub_GFramework_AppMath_Vol1.tex}{公开源文件（TeX）}。
-公开源文件的版本标注为 Version 1.3, 2025；上述引用版本为 v1.2。
+Gao, Z. (2025). \emph{GaoZheng G-Framework and GaoZheng G-Algebra: Applied Mathematics Volume I -- Law-Space Geometry, GRL, Quantum Computing, and Superconductivity}. Version v1.2. Zenodo.
+\newblock DOI \href{https://doi.org/10.5281/zenodo.17686133}{\nolinkurl{10.5281/zenodo.17686133}}。\href{https://zenodo.org/records/17686133}{Zenodo 记录 17686133}。
+\newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/Pub_GFramework_AppMath_Vol1.tex}{公开源文件（TeX）}。公开源文件的版本标注为 Version 1.3, 2025；上述引用版本为 v1.2。
 
 \bibitem{Gao2025AppMathVol2Local}
-Gao, Z.（高政）.
-\newblock \emph{GaoZheng G-Framework and GaoZheng G-Algebra: Applied Mathematics Volume II
--- LBOPB, Life-Science Monoids, and Generative Precision Medicine}.
-\newblock Zenodo, v1.1, 2025.
-\newblock \url{https://doi.org/10.5281/zenodo.17744672}.
+Gao, Z. (2025). \emph{GaoZheng G-Framework and GaoZheng G-Algebra: Applied Mathematics Volume II -- LBOPB, Life-Science Monoids, and Generative Precision Medicine}. Version v1.1. Zenodo.
+\newblock DOI \href{https://doi.org/10.5281/zenodo.17744672}{\nolinkurl{10.5281/zenodo.17744672}}。\href{https://zenodo.org/records/17744672}{Zenodo 记录 17744672}。
 \newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/Pub_GFramework_AppMath_Vol2.tex}{公开源文件（TeX）}。
 
 \bibitem{Gao2025AppMathVol3Local}
-Gao, Z.（高政）.
-\newblock \emph{GaoZheng G-Framework and GaoZheng G-Algebra: Applied Mathematics Volume III
--- HACA, PACER, and Certificate-Based AI}.
-\newblock Zenodo, v1.0, 2025.
-\newblock \url{https://doi.org/10.5281/zenodo.17762295}.
+Gao, Z. (2025). \emph{GaoZheng G-Framework and GaoZheng G-Algebra: Applied Mathematics Volume III -- HACA, PACER, and Certificate-Based AI}. Version v1.0. Zenodo.
+\newblock DOI \href{https://doi.org/10.5281/zenodo.17762295}{\nolinkurl{10.5281/zenodo.17762295}}。\href{https://zenodo.org/records/17762295}{Zenodo 记录 17762295}。
 \newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/Pub_GFramework_AppMath_Vol3.tex}{公开源文件（TeX）}。
 
 \bibitem{Gao2026NotebookLocal}
-Gao, Z.（高政）.
-\newblock \emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis
-(GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra
-(GaoZheng G-Algebra) 中文工作笔记}.
-\newblock Zenodo, Version v5.2, 2026.
-\newblock \url{https://doi.org/10.5281/zenodo.22739417}.
+Gao, Z. (2026). \emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis (GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra (GaoZheng G-Algebra) 中文工作笔记}. Version v5.2. Zenodo.
+\newblock 文集 DOI \href{https://doi.org/10.5281/zenodo.22739417}{\nolinkurl{10.5281/zenodo.22739417}}。\href{https://zenodo.org/records/22739417}{Zenodo 记录 22739417}。
 \newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/tree/v4.3.0/project_docs/G_Framework/notebook_tex_v5.2}{中文工作笔记 v5.2 源文件目录}。
-
 \end{thebibliography}
-
 \end{CJK*}
 \end{document}

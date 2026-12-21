@@ -1,46 +1,67 @@
 % !TEX program = pdflatex
-\documentclass[UTF8,12pt,a4paper,openany,fontset=none,zihao=false]{ctexrep}
+\documentclass[12pt,a4paper,openany]{report}
+
 \usepackage[utf8]{inputenc}
+\usepackage{CJKutf8}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{geometry}
+\geometry{top=25mm,bottom=25mm,left=20mm,right=20mm}
+\usepackage{xcolor}
+\usepackage{url}
 \usepackage[T1,OT1]{fontenc}
 \usepackage[scaled=0.84]{beramono}
 \AddToHook{cmd/ttfamily/before}{\fontencoding{T1}}
-\renewcommand{\CJKrmdefault}{gkai}
-\renewcommand{\CJKsfdefault}{gkai}
-\renewcommand{\CJKttdefault}{gkai}
 \AddToHook{file/c70gkai.fd/after}{%
   \DeclareFontShape{C70}{gkai}{m}{it}{<->CJK*gkaiu}{\CJKnormal}%
   \DeclareFontShape{C70}{gkai}{bx}{it}{<->CJKb*gkaiu}{\CJKbold}%
 }
-\AtBeginDocument{\def\UrlFont{\fontencoding{T1}\ttfamily\small}}
-\usepackage{amsmath,amssymb,mathtools,amsthm}
-\usepackage{geometry}
-\geometry{top=25mm,bottom=25mm,left=22mm,right=22mm,headheight=15pt}
-\usepackage{xcolor,booktabs,longtable,array,enumitem}
-\usepackage{xurl}
 \usepackage[unicode,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \usepackage{bookmark}
+\usepackage{xurl}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable,array}
 \usepackage{tocloft}
-\usepackage{fancyhdr}
-\usepackage{microtype}
 \usepackage{needspace}
-\hypersetup{
-  pdftitle={可验证自动化的用途治理、劳动收入与服务市场},
-  pdfauthor={Gao Zheng（高政）},
-  pdfsubject={精确签发、劳动权利、公共探索、标准化服务与成本回收的条件性经济模型},
-  pdfkeywords={可验证自动化;用途治理;劳动收入;探索机会;语义微分原子;任务商;标准化服务;完整成本}
-}
-\theoremstyle{definition}
+
+% 仅为中文字体附加 CJK 字符映射，保留文献编号和西文作者的可检索文本。
+\makeatletter
+\let\Bib@CJKaddcmap\CJK@addcmap
+\def\CJK@addcmap#1{%
+  \begingroup
+  \edef\Bib@encoding{\f@encoding}\def\Bib@CJK{C70}%
+  \ifx\Bib@encoding\Bib@CJK
+    \ifdefined\pdfnobuiltintounicode\pdfnobuiltintounicode\font@name\fi
+    \Bib@CJKaddcmap{#1}%
+  \fi
+  \endgroup}
+\makeatother
+\input{glyphtounicode}
+\pdfgentounicode=1
+\Urlmuskip=0mu plus 1mu
+\def\UrlFont{\ttfamily\small}
+\sloppy
+
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\bibname}{参考文献}
+\renewcommand{\proofname}{证明}
 \newtheorem{definition}{定义}[chapter]
 \newtheorem{theorem}{定理}[chapter]
 \newtheorem{lemma}{引理}[chapter]
 \newtheorem{proposition}{命题}[chapter]
 \newtheorem{corollary}{推论}[chapter]
 \newtheorem{remark}{备注}[chapter]
-\newenvironment{certificate}{\par\noindent\textbf{证书。}\ignorespaces}{\par}
-\renewcommand{\proofname}{证明}
-\renewcommand{\bibname}{参考文献}
-\renewcommand{\contentsname}{目录}
-\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\newtheorem{certificate}{证书}[chapter]
+
+\newenvironment{semanticsteps}{%
+  \begin{enumerate}[label=\textnormal{(\arabic*)},leftmargin=2.4em]%
+  \rightskip=0pt plus 1.5em\relax
+}{%
+  % 文字收尾时让证毕符号跟随末步，陈列公式收尾时沿用 amsthm 的处理。
+  \ifhmode\unskip\qedhere\fi
+  \end{enumerate}%
+}
+
 \DeclareMathOperator{\im}{im}
 \DeclareMathOperator{\rank}{rank}
 \DeclareMathOperator{\supp}{supp}
@@ -52,29 +73,23 @@
 \newcommand{\RR}{\mathbb R}
 \newcommand{\EE}{\mathbb E}
 \newcommand{\1}{\mathbf 1}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{0.45em}
-\setlength{\emergencystretch}{3em}
-\setcounter{tocdepth}{1}
-\setcounter{secnumdepth}{2}
-\setlist{topsep=0.35em,itemsep=0.15em,parsep=0pt,leftmargin=2em}
-\ctexset{chapter={format=\Huge\bfseries,beforeskip=10pt,afterskip=24pt},
-  section={format=\Large\bfseries},subsection={format=\large\bfseries}}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\nouppercase{\leftmark}}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
-\renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
-\Urlmuskip=0mu plus 1mu
 
-\newlist{semanticsteps}{enumerate}{1}
-\setlist[semanticsteps]{label=\textnormal{(\arabic*)},leftmargin=2.4em,
-  topsep=0.25em,itemsep=0.15em,parsep=0pt}
+\setlength{\emergencystretch}{8em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
 \allowdisplaybreaks[2]
 
 \begin{document}
+\begin{CJK*}{UTF8}{gkai}
+\hypersetup{
+  pdftitle={可验证自动化的用途治理、劳动收入与服务市场},
+  pdfauthor={Gao Zheng（高政）},
+  pdfsubject={精确签发、劳动权利、公共探索、标准化服务与成本回收的条件性经济模型},
+  pdfkeywords={可验证自动化;用途治理;劳动收入;探索机会;语义微分原子;任务商;标准化服务;完整成本}
+}
+
 \title{可验证自动化的用途治理\\与劳动收入及服务市场\\
 \large 任务充分表示、公共探索与可执行制度修复\\
 \large 条件性经济模型与形式证明}
@@ -135,8 +150,8 @@
 \item 市场与制度：复用成本、真实需求、成本回收、有效竞争、条件净优势及共同资源总定理。
 \end{enumerate}
 
-限定内部资料提供市场参与、真实资格、资金覆盖、兼容扩展、资源修复及任务保持的理论接口
-\cite{InternalEconomics,InternalTheory}。
+经济学系列文稿与《率与商》提供市场参与、真实资格、资金覆盖、兼容扩展、资源修复及任务保持的理论接口
+\cite{SourceMarket,SourceSupplement,SourcePreference,SourceCompetition,SourceRepair,SourceHuman,SourceRateQuotient}。
 公开研究提供劳动替代与新增任务、行为激励、独立证明检查、监管责任及标准同调结构的文献参照
 \cite{AcemogluRestrepo2019,Autor2015,Becker1968,Necula1997,IAEACNS,Hatcher2002}。
 标准化服务的接口参照采用明确版本的公开企业平台规范，竞争模型采用公开经济学文献中的可比方法
@@ -592,7 +607,7 @@ I(x_j)=1\land a_j\in A(x_j)
 一个候选生成系统可以参与程序、模型和证明的构造；完成验证的成果可以由另一执行系统运行。
 研发活动需要资金，也不决定资金必须来自某一种市场扩张方式。
 本章分别登记这三类依赖，并给出阶段转换的充分条件。
-相应的程序与证书分工、精确任务商及局部兼容要求见理论与经济学基础材料\cite{Necula1997,InternalTheory,InternalEconomics}。
+相应的程序与证书分工、精确任务商及局部兼容要求见理论与经济学基础材料\cite{SourceSupplement,SourceCompetition,SourceRateQuotient,Necula1997}。
 
 \begin{definition}[生成器、执行器与验证器]
 \label{tra:pwv}
@@ -850,7 +865,7 @@ O&=\bar Oq&& (O\in\mathcal O_H).
 \end{aligned}
 \]
 它是对所列义务的精确任务商。
-若动作或响应需要改名，必须另外给出双向覆盖的实现对应\cite{InternalTheory}。
+若动作或响应需要改名，必须另外给出双向覆盖的实现对应\cite{SourceRateQuotient}。
 \end{definition}
 
 \begin{proposition}[更新中的任务策略复用]
@@ -1219,7 +1234,7 @@ e=(i,j,t,u,\mu,\chi,v,\ell,\pi),
 并在共同资源条件下保持 \(\mathcal B_0\) 的合法执行。
 \end{definition}
 
-该支集约束把用途治理接入最小兼容制度选择\cite{InternalEconomics}。
+该支集约束把用途治理接入最小兼容制度选择\cite{SourceMarket,SourceSupplement,SourceHuman}。
 候选族、权重、非空性及相对极小性的统一处理见第~\ref{opt:chapter}~章。
 实际需要联动的传统工具应登记为必要依赖，并与明确保留的基线分别核验。
 
@@ -2236,7 +2251,7 @@ c_{\rm finish}\le N\bar c.
 因此某一替代渠道的收缩不能直接代替净就业的比较
 \cite{AcemogluRestrepo2019,Autor2015}。
 以下制度构造沿用参与经济文献中关于任务对象、真实支付与最小兼容修复的区分
-\cite{InternalEconomics}。
+\cite{SourceMarket,SourceSupplement,SourceHuman}。
 
 \section{比较范围与劳动投入的同口径计量}
 
@@ -2630,7 +2645,7 @@ Q_{jt}h_{jt}\ell_{jt}
 资格核验维护请求权归属，资金覆盖维护支付能力，
 执行时序把支付能力转化为到期履行。
 这些环节依据参与经济文献中的基本份额、差异分配与开放支付结构展开
-\cite{InternalEconomics}。
+\cite{SourceMarket,SourceHuman}。
 
 \section{真实参与事件与最终确认集合}
 
@@ -2890,7 +2905,7 @@ Q_{jt}h_{jt}\ell_{jt}
 \item 拒绝无资格请求和未来版本更新不改变真实义务。
 \item 初态满足两项不变量，每个允许操作保持它们，
 故按操作次数进行数学归纳，任意有限前缀都满足结论
-\cite{InternalTheory,InternalEconomics}。
+\cite{SourcePreference,SourceHuman,SourceRateQuotient}。
 \end{semanticsteps}
 \end{proof}
 
@@ -3025,7 +3040,7 @@ Q_{jt}h_{jt}\ell_{jt}
 前者由真实履约、合同规则和实际付款连接；
 后者由明确的服务对象、真实需求、用途条件及有限资源连接。
 两种权利可以属于同一个人，但不因此采用同一分配分母或同一资格条件。
-本章沿用参与支付与资源相容的分析接口\cite{InternalEconomics}，
+本章沿用参与支付与资源相容的分析接口\cite{SourceMarket,SourcePreference,SourceHuman}，
 并把自愿选择、既得债权、复核可达和探索资格独立性落实为动作及证书。
 这些性质是声明制度中的可检验要求；正收入本身不替代全部要求。
 
@@ -3986,7 +4001,7 @@ p=2,\quad K=3,\quad B=6.
 本章不以工具名称判断资格，而以事前规则、实际控制和事件证据判断。
 机会主义分析采用风险中性的条件模型，
 将发现概率、实际执行能力与私人偏离收益分别列出
-\cite{InternalEconomics,Becker1968}。
+\cite{SourceSupplement,SourceCompetition,SourceHuman,Becker1968}。
 
 \section{同结果与不同来源的经济含义}
 
@@ -4269,7 +4284,7 @@ p=2,\quad K=3,\quad B=6.
 本章先确定必须保留的经济观察，再构造相对于这些观察的最粗表示。
 所用的观察因子化、分型细化和有限执行保持接口，
 分别接续任务表示与参与分配的形式化研究
-\cite{InternalTheory,InternalEconomics}。
+\cite{SourceCompetition,SourceHuman,SourceRateQuotient}。
 \section{经济任务、真实类型与证据状态}
 \begin{definition}[有限经济任务域]
 \label{q:task}
@@ -4901,7 +4916,7 @@ Y_1=\cdots=Y_s=Y,
 链复形及其商采用通常的代数拓扑定义
 \cite{Hatcher2002}；
 观察保持与执行保持分别使用任务接口
-\cite{InternalTheory,InternalEconomics}。
+\cite{SourceRepair,SourceHuman,SourceRateQuotient}。
 \section{链复形、经济读出与观察核}
 \begin{definition}[有限经济链实现]
 \label{ch:complex}
@@ -5319,7 +5334,7 @@ L(h_1,\ldots,h_m,o,x)
 本章依次核对治理决定的可表达性、证据恢复与有限计算、
 合同级动作实现、最粗动态商及其自由图链。
 所用任务充分性与最粗商次序承接第~\ref{q:chapter}~章，
-链商的普遍性质承接第~\ref{ch:chapter}~章\cite{InternalTheory}。
+链商的普遍性质承接第~\ref{ch:chapter}~章\cite{SourceRateQuotient}。
 
 \section{共同合同与版本语义}
 
@@ -6450,7 +6465,7 @@ Connectors &
 将合法支付与有权追回写为守恒操作。
 以此证明原制度的具体修复障碍、所需新增方向及其执行次序。
 这种构造接续参与分配与有限修复的形式接口
-\cite{InternalEconomics}，
+\cite{SourceRepair,SourceHuman}，
 同调及相对同调采用标准定义\cite{Hatcher2002}。
 \section{逐人账本与资源相容的操作}
 \begin{definition}[逐人收益修复账本]
@@ -6932,7 +6947,7 @@ N_2=\ker(F_1d_2)
 阶段环表达一轮过程的结构，
 逐人账本保存收益和修复，
 完整状态任务则保留身份、历史、期限及实际进入条件
-\cite{InternalTheory,InternalEconomics}。
+\cite{SourceMarket,SourceHuman,SourceRateQuotient}。
 \section{阶段循环与实际路径的接续}
 \begin{definition}[四阶段过程复形]
 \label{cyc:phase}
@@ -7343,7 +7358,7 @@ x_\star\in\mathcal R_-(x_0)
 \begin{remark}[全局覆盖的证明责任]
 覆盖条件只要求旧路径的效果落在 \(\im A\)，不要求 \(\im A\) 中每个有符号组合均可执行。
 若 \(A\) 仅来自某个状态附近的线性化，覆盖范围就是该局部域；不能据此排除域外或未登记的非线性路径。
-有限线性系统的解与分离函数构成可核验双证书\cite{InternalEconomics}。
+有限线性系统的解与分离函数构成可核验双证书\cite{SourceRepair}。
 \end{remark}
 
 \section{新增操作与严格可达扩张}
@@ -7491,9 +7506,9 @@ k\ge\dim\bigl((U+Z)/U\bigr).
 需要同时考虑这些收益与供应商的竞争选择\cite{KatzShapiro1994}。
 以下结论不把兼容性直接等同于成本下降、正价格或正利润。
 任务正确性与证明组合采用已经登记的任务观察、
-程序语义和可核验接口\cite{InternalTheory}；
+程序语义和可核验接口\cite{SourceRateQuotient}；
 完整成本、真实履约和制度兼容性采用共同经济核算边界
-\cite{InternalEconomics}。
+\cite{SourceMarket,SourceHuman}。
 
 \begin{definition}[同等任务覆盖下的复用比较]
 \label{market:reuse-data}
@@ -9000,7 +9015,7 @@ d_w(\Sigma,\Sigma_0)=\sum_{u\in\Delta(\Sigma;\Sigma_0)}w_u,
 
 市场价格、工资、产权、合同、结算、税收与社会保障中有效的坐标可以被列为保留基线。
 新增用途规则、真实参与资格及履约修复只在已确认的失灵与必要依赖处改变制度。
-这一接口采用参与经济形式系统中的最小兼容扩展结构\cite{InternalEconomics}。
+这一接口采用参与经济形式系统中的最小兼容扩展结构\cite{SourceMarket,SourceSupplement,SourceHuman}。
 
 \begin{theorem}[有限候选族的最小兼容解]
 \label{opt:minimal}
@@ -9831,122 +9846,177 @@ Z\ge\underline z_1+\underline z_2-\overline z_3.
 \]
 这里每个箭头都指向文中明确列出的证明义务。对未覆盖任务、未来期限或新增候选，重新登记相应证书后再作判断。
 
-\cleardoublepage
-\addcontentsline{toc}{chapter}{参考文献}
+\chapter{文献来源、原文定位与理论接续}
+\label{app:sources}
+
+下表按原稿列出采用的定义和定理。动作、支付、交付和共同资源的条件在本文的经济任务中分别核验。
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}
+\toprule
+来源文献 & 原文定位 & 本稿调用与扩展\\
+\midrule
+\endfirsthead
+\toprule
+来源文献 & 原文定位 & 本稿调用与扩展\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+市场参与~\cite{SourceMarket} & \mbox{\footnotesize\texttt{thm:base-differential-coverage}}\hspace{0.65em}\mbox{\scriptsize\texttt{thm:certified-participation-fiat-cycle}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:minimal-compatible-extension}} & 采用基本份额、差异分配和法币接续条件，限定用途治理可改变的制度坐标。\\
+分配治理~\cite{SourceSupplement} & \mbox{\footnotesize\texttt{lem:payment-decomposition}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:deterrence}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:markov-preservation}}\hspace{0.65em}\mbox{\footnotesize\texttt{prop:minimal-compatible}} & 分开应付与到账、发现与执行，核对任务转移及兼容扩展的条件。\\
+权利边界~\cite{SourcePreference} & \mbox{\footnotesize\texttt{thm:ledger}}\hspace{0.65em}\mbox{\footnotesize\texttt{prop:old-rights}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:exit}} & 按权利人登记义务，检验规则更新、退出选择与既得请求权的相容性。\\
+规范竞技~\cite{SourceCompetition} & \mbox{\footnotesize\texttt{def:context}}\hspace{0.65em}\mbox{\footnotesize\texttt{def:quotient}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:execution}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:deterrence}} & 以工具规则和合同版本界定比较域，区分有限执行保持与偏离激励。\\
+有限修复~\cite{SourceRepair} & \mbox{\footnotesize\texttt{thm:dual}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:relative-general}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:truncation}} & 以解或分离函数检验有限修复，另行审查允许的操作、观察和执行顺序。\\
+资格保护~\cite{SourceHuman} & \mbox{\footnotesize\texttt{thm:minimal-refinement}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:dynamic}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:distribution}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:ledger}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:net-inflow}} & 保留真实履约类型和动态后继，核算逐人支付、偿付覆盖和外部资金。\\
+资格保护~\cite{SourceHuman} & \mbox{\footnotesize\texttt{thm:cycle}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:chain-map}}\hspace{0.65em}\mbox{\footnotesize\texttt{prop:finite-min}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:cost}} & 区分阶段环与可执行路径，在相同成本边界内比较兼容候选。\\
+《率与商》\cite{SourceRateQuotient} & \mbox{\footnotesize\texttt{eq:exact}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:reach}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:saturated-quotient}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:joint-typing-refinement}} & 按指定观察、动作与响应检验精确任务商、有限可达性、动态充分性与联合分型。\\
+《率与商》\cite{SourceRateQuotient} & \mbox{\footnotesize\texttt{thm:dag}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:generated}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:amortized-quotient-cost}} & 采用有限证书与生成归纳，分开核算首次构建和后续复用的成本。\\
+\end{longtable}
+\endgroup
+
+\clearpage
 \begin{thebibliography}{99}
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\small\raggedright
+\interlinepenalty=10000
+\setlength{\itemsep}{4pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+\hypersetup{filecolor=blue,runcolor=blue}
 
-\bibitem{InternalEconomics}
-经济学形式系统汇编（限定内部资料）.
-本文采用其中市场参与、参与治理、偏好与权利、规范竞争、生产条件修复及真人参与防作弊的数学接口。
-相关定位为基本份额与差异份额覆盖、逐人义务账本、真实退出、最小兼容扩展及有限线性修复的解与分离证书。
-各项实际使用的定义和证明在正文中完整重述。
+\bibitem{SourceMarket}
+Gao Zheng（高政）. 《市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制》\nobreak. 2026-09-29.\par\nobreak
+源文稿~\href{run:../tex1/market_participation_formal_system.tex}{\nolinkurl{docs/tex1/market_participation_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
 
-\bibitem{InternalTheory}
-任务保持与演化治理理论汇编（限定内部资料）.
-本文采用其中《率与商》的精确任务商、有限可达性、最粗动态充分商、联合分型细化及任务保持复用接口。
-相关定位包括 \texttt{eq:exact}、\texttt{thm:reach}、
-\texttt{thm:saturated-quotient} 和 \texttt{thm:joint-typing-refinement}。
-正文按经济任务语义给出相应实例及独立证明。
+\bibitem{SourceSupplement}
+Gao Zheng（高政）. 《后 AI 转型中的分配传导失灵与可核验治理：参与式分配、贡献激励、真实退出与最小救济的条件性扩展》\nobreak. 2026-10-13.\par\nobreak
+源文稿~\href{run:../tex2/market_participation_governance_supplement.tex}{\nolinkurl{docs/tex2/market_participation_governance_supplement.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+
+\bibitem{SourcePreference}
+Gao Zheng（高政）. 《偏好多样性、权利边界与可兑现分配：不依赖控制者个人善意的市场参与制度及其条件性证明》\nobreak. 2026-10-14.\par\nobreak
+源文稿~\href{run:../tex3/preference_rights_institution_formal_system.tex}{\nolinkurl{docs/tex3/preference_rights_institution_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+
+\bibitem{SourceCompetition}
+Gao Zheng（高政）. 《规范竞技、多元评价与共同权利底线：后 AI 参与经济的条件性制度构造与证明》\nobreak. 2026-10-17.\par\nobreak
+源文稿~\href{run:../tex4/normative_competition_plural_standards_formal_system.tex}{\nolinkurl{docs/tex4/normative_competition_plural_standards_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+
+\bibitem{SourceRepair}
+《生产条件重构与有限工程修复的形式系统：分配复形、共同安全核心与理想吸收的相对同调》\nobreak. 原稿未署作者及日期。\par\nobreak
+源文稿~\href{run:../tex5/production_conditions_finite_repair_formal_system.tex}{\nolinkurl{docs/tex5/production_conditions_finite_repair_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+
+\bibitem{SourceHuman}
+Gao Zheng（高政）. 《可循环参与服务的资格保护：真实履约、收益兑现与最小制度修复的条件性形式系统》\nobreak. 2026-11-09.\par\nobreak
+源文稿~\href{run:../tex6/human_participation_anticheat_minimal_repair_formal_system.tex}{\nolinkurl{docs/tex6/human_participation_anticheat_minimal_repair_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+
+\bibitem{SourceRateQuotient}
+Gao Zheng（高政）. 《率与商：G 框架语义微积分与传统微积分之间的同伦映射形式系统》. 2026-09-12.
+\newblock 收录于 Gao, Z. (2026). \emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis (GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra (GaoZheng G-Algebra) 中文工作笔记}. Version v5.2. Zenodo.
+\newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/notebook_tex_v5.2/20260912_gframework_rate_quotient_semantic_calculus_traditional_calculus_homotopy_mapping_formal_system.tex}{单篇源文稿（TeX）}。原文定位见附录~\ref{app:sources}。
+\newblock 文集 DOI \href{https://doi.org/10.5281/zenodo.22739417}{\nolinkurl{10.5281/zenodo.22739417}}。\href{https://zenodo.org/records/22739417}{Zenodo 记录 22739417}。
 
 \bibitem{AcemogluRestrepo2019}
-Acemoglu, D., and P. Restrepo.
-Automation and New Tasks: How Technology Displaces and Reinstates Labor.
-\emph{Journal of Economic Perspectives}, 2019, 33(2): 3--30.
-\url{https://doi.org/10.1257/jep.33.2.3}.
+Daron Acemoglu and Pascual Restrepo.
+\newblock Automation and New Tasks: How Technology Displaces and Reinstates Labor.
+\newblock \emph{Journal of Economic Perspectives}, 2019, 33(2), 3--30.
+\newblock DOI \href{https://doi.org/10.1257/jep.33.2.3}{\nolinkurl{10.1257/jep.33.2.3}}.
 
 \bibitem{Autor2015}
-Autor, D. H.
-Why Are There Still So Many Jobs? The History and Future of Workplace Automation.
-\emph{Journal of Economic Perspectives}, 2015, 29(3): 3--30.
-\url{https://doi.org/10.1257/jep.29.3.3}.
+David H. Autor.
+\newblock Why Are There Still So Many Jobs? The History and Future of Workplace Automation.
+\newblock \emph{Journal of Economic Perspectives}, 2015, 29(3), 3--30.
+\newblock DOI \href{https://doi.org/10.1257/jep.29.3.3}{\nolinkurl{10.1257/jep.29.3.3}}.
 
 \bibitem{Becker1968}
-Becker, G. S.
-Crime and Punishment: An Economic Approach.
-\emph{Journal of Political Economy}, 1968, 76(2): 169--217.
-\url{https://doi.org/10.1086/259394}.
+Gary S. Becker.
+\newblock Crime and Punishment: An Economic Approach.
+\newblock \emph{Journal of Political Economy}, 1968, 76(2), 169--217.
+\newblock DOI \href{https://doi.org/10.1086/259394}{\nolinkurl{10.1086/259394}}.
 
 \bibitem{Necula1997}
-Necula, G. C.
-Proof-Carrying Code.
-In \emph{Proceedings of the 24th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages},
-1997: 106--119. ACM.
-\url{https://doi.org/10.1145/263699.263712}.
-作者公开论文目录：\url{https://people.eecs.berkeley.edu/~necula/papers.html}.
+George C. Necula.
+\newblock Proof-Carrying Code.
+\newblock In \emph{Proceedings of the 24th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages},
+\newblock ACM, 1997, 106--119.
+\newblock DOI \href{https://doi.org/10.1145/263699.263712}{\nolinkurl{10.1145/263699.263712}}.
+\newblock 作者公开论文目录：\url{https://people.eecs.berkeley.edu/~necula/papers.html}.
 
 \bibitem{IAEACNS}
 International Atomic Energy Agency.
-\emph{Convention on Nuclear Safety}.
-INFCIRC/449. Vienna: IAEA, 1994.
-本文采用第 2--3、5、7--10、14、20 条的对象范围与责任结构。
-\url{https://www.iaea.org/sites/default/files/infcirc449.pdf}.
+\newblock \emph{Convention on Nuclear Safety}.
+\newblock INFCIRC/449. Vienna: IAEA, 1994.
+\newblock 本文采用第 2--3、5、7--10、14、20 条的对象范围与责任结构。
+\newblock \url{https://www.iaea.org/sites/default/files/infcirc449.pdf}.
 
 \bibitem{Hatcher2002}
-Hatcher, A.
-\emph{Algebraic Topology}.
-Cambridge University Press, 2002.
-第 2 章：链复形、同调、链同伦及正合序列。
-\url{https://pi.math.cornell.edu/~hatcher/AT/ATpage.html}.
+Allen Hatcher.
+\newblock \emph{Algebraic Topology}.
+\newblock Cambridge University Press, 2002.
+\newblock 第 2 章，97--184 页。
+\newblock 作者公开电子版：\url{https://pi.math.cornell.edu/~hatcher/AT/ATpage.html}。
+\newblock 本文采用链复形、同调、链同伦及正合序列。
 
 \bibitem{JakartaPlatform11}
 Jakarta EE Platform Team.
-\emph{Jakarta EE Platform, Version 11.0}.
-规范正文署期：2025-03-10。
-采用平台合同、部署授权、事务边界与服务质量规定。
-\url{https://jakarta.ee/specifications/platform/11/jakarta-platform-spec-11.0.html}.
+\newblock \emph{Jakarta EE Platform, Version 11.0}.
+\newblock 规范署期 2025-03-10。
+\newblock 采用平台合同、部署授权、事务边界与服务质量规定。
+\newblock \href{https://jakarta.ee/specifications/platform/11/jakarta-platform-spec-11.0.html}{官方规范全文}。
 
 \bibitem{JakartaSecurity4}
 Jakarta Security Team.
-\emph{Jakarta Security, Version 4.0}.
-规范正文署期：2024-05-09。
-\url{https://jakarta.ee/specifications/security/4.0/jakarta-security-spec-4.0.html}.
+\newblock \emph{Jakarta Security, Version 4.0}.
+\newblock 规范署期 2024-05-09。
+\newblock \href{https://jakarta.ee/specifications/security/4.0/jakarta-security-spec-4.0.html}{官方规范全文}。
 
 \bibitem{JakartaAuthorization3}
 Jakarta Authorization Team.
-\emph{Jakarta Authorization, Version 3.0}.
-规范正文署期：2024-04-07。
-采用政策配置、权限判定与执行合同。
-\url{https://jakarta.ee/specifications/authorization/3.0/jakarta-authorization-spec-3.0.html}.
+\newblock \emph{Jakarta Authorization, Version 3.0}.
+\newblock 规范署期 2024-04-07。
+\newblock 采用政策配置、权限判定与执行合同。
+\newblock \href{https://jakarta.ee/specifications/authorization/3.0/jakarta-authorization-spec-3.0.html}{官方规范全文}。
 
 \bibitem{JakartaREST4}
 Jakarta RESTful Web Services Team.
-\emph{Jakarta RESTful Web Services, Version 4.0.0}.
-规范正文署期：2024-04-03。
-\url{https://jakarta.ee/specifications/restful-ws/4.0/jakarta-restful-ws-spec-4.0.html}.
+\newblock \emph{Jakarta RESTful Web Services, Version 4.0.0}.
+\newblock 规范署期 2024-04-03。
+\newblock \href{https://jakarta.ee/specifications/restful-ws/4.0/jakarta-restful-ws-spec-4.0.html}{官方规范全文}。
 
 \bibitem{JakartaTransactions2}
 Jakarta Transactions Team.
-\emph{Jakarta Transactions, Version 2.0}.
-规范正文署期：2020-10-08。
-采用资源登记、事务完成及最终状态通知。
-\url{https://jakarta.ee/specifications/transactions/2.0/jakarta-transactions-spec-2.0.html}.
+\newblock \emph{Jakarta Transactions, Version 2.0}.
+\newblock 规范署期 2020-10-08。
+\newblock 采用资源登记、事务完成及最终状态通知。
+\newblock \href{https://jakarta.ee/specifications/transactions/2.0/jakarta-transactions-spec-2.0.html}{官方规范全文}。
 
 \bibitem{JakartaConcurrency31}
 Jakarta Concurrency Team.
-\emph{Jakarta Concurrency, Version 3.1}.
-规范正文署期：2024-06-21。
-采用上下文、至多一次任务及事务范围规定。
-\url{https://jakarta.ee/specifications/concurrency/3.1/jakarta-concurrency-spec-3.1.html}.
+\newblock \emph{Jakarta Concurrency, Version 3.1}.
+\newblock 规范署期 2024-06-21。
+\newblock 采用上下文、至多一次任务及事务范围规定。
+\newblock \href{https://jakarta.ee/specifications/concurrency/3.1/jakarta-concurrency-spec-3.1.html}{官方规范全文}。
 
 \bibitem{JakartaConnectors21}
 Jakarta Connectors Team.
-\emph{Jakarta Connectors, Version 2.1}.
-规范正文署期：2022-04-17。
-采用外部连接、安全与声明事务支持级别。
-\url{https://jakarta.ee/specifications/connectors/2.1/jakarta-connectors-spec-2.1.html}.
+\newblock \emph{Jakarta Connectors, Version 2.1}.
+\newblock 规范署期 2022-04-17。
+\newblock 采用外部连接、安全与声明事务支持级别。
+\newblock \href{https://jakarta.ee/specifications/connectors/2.1/jakarta-connectors-spec-2.1.html}{官方规范全文}。
 
 \bibitem{KatzShapiro1994}
-Katz, M. L., and C. Shapiro.
-Systems Competition and Network Effects.
-\emph{Journal of Economic Perspectives}, 1994, 8(2): 93--115.
-\url{https://doi.org/10.1257/jep.8.2.93}.
+Michael L. Katz and Carl Shapiro.
+\newblock Systems Competition and Network Effects.
+\newblock \emph{Journal of Economic Perspectives}, 1994, 8(2), 93--115.
+\newblock DOI \href{https://doi.org/10.1257/jep.8.2.93}{\nolinkurl{10.1257/jep.8.2.93}}.
 
 \bibitem{Hotelling1929}
-Hotelling, H.
-Stability in Competition.
-\emph{The Economic Journal}, 1929, 39(153): 41--57.
-\url{https://doi.org/10.2307/2224214}.
-本文固定服务商位置，独立证明所列价格子博弈的最佳反应。
-
+Harold Hotelling.
+\newblock Stability in Competition.
+\newblock \emph{The Economic Journal}, 1929, 39(153), 41--57.
+\newblock DOI \href{https://doi.org/10.2307/2224214}{\nolinkurl{10.2307/2224214}}.
+\newblock 本文固定服务商位置，独立证明所列价格子博弈的最佳反应。
 \end{thebibliography}
+\end{CJK*}
 \end{document}
