@@ -1,8 +1,8 @@
 # 市场参与的形式系统
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25182852.svg)](https://doi.org/10.5281/zenodo.25182852)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25493277.svg)](https://doi.org/10.5281/zenodo.25493277)
 
-> GaoZheng. (2026). CTaiDeng/ai_economics: v3.0.0 (Version v3.0.0) [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.25182852>
+> GaoZheng. (2026). CTaiDeng/ai_economics: v4.0.0 (Version v4.0.0) [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.25493277>
 
 当自动化提高生产能力，而劳动收入未同步增长时，如何让有效参与带来收入、让贡献得到回报，并保障基本生活与市场接入？即使这些目标都已实现，财富和既有成绩仍可能限制一个人学习和探索的机会。
 
