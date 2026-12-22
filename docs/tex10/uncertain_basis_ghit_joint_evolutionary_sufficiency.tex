@@ -1,0 +1,2076 @@
+% !TEX program = pdflatex
+\documentclass[12pt,a4paper,openany]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage{CJKutf8}
+% 定理中的中文沿用楷体正体及其粗体，西文保留原有斜体。
+\makeatletter
+\input{c70gkai.fd}
+\DeclareFontShape{C70}{gkai}{m}{it}{<-> CJK * gkaiu}{\CJKnormal}
+\DeclareFontShape{C70}{gkai}{bx}{it}{<-> CJKb * gkaiu}{\CJKbold}
+\makeatother
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{geometry}
+\geometry{top=25mm,bottom=25mm,left=20mm,right=20mm}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[scaled=0.84]{beramono}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Consolas}
+  \setsansfont{Consolas}
+  \setmonofont{Consolas}
+\fi
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tocloft}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{array}
+\usepackage{float}
+\usepackage{fancyvrb}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{xurl}
+
+% 仅中文使用 CJK 字符映射，避免重复 ToUnicode，保留西文书目与路径的可复制文本。
+\ifdefined\pdfnobuiltintounicode
+  \makeatletter
+  \let\Bib@CJKaddcmap\CJK@addcmap
+  \def\CJK@addcmap#1{%
+    \begingroup
+    \edef\Bib@encoding{\f@encoding}\def\Bib@CJK{C70}%
+    \ifx\Bib@encoding\Bib@CJK
+      \pdfnobuiltintounicode\font@name
+      \Bib@CJKaddcmap{#1}%
+    \fi
+    \endgroup}
+  \makeatother
+\fi
+\Urlmuskip=0mu plus 1mu
+\def\UrlFont{\ttfamily\small}
+\DeclareRobustCommand{\urlunderscore}{\raisebox{-0.35ex}{\rule{0.55em}{0.35pt}}}
+\makeatletter
+\g@addto@macro\UrlSpecials{\do\_{\urlunderscore}}
+\makeatother
+\DeclareUrlCommand{\codeurl}{\urlstyle{tt}}
+\DeclareRobustCommand{\code}[1]{\ifmmode\text{\codeurl{#1}}\else\codeurl{#1}\fi}
+\sloppy
+
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\bibname}{参考文献}
+\newtheorem{definition}{定义}[chapter]
+\newtheorem{assumption}{假设}[chapter]
+\newtheorem{axiom}{公理}[chapter]
+\newtheorem{theorem}{定理}[chapter]
+\newtheorem{lemma}{引理}[chapter]
+\newtheorem{proposition}{命题}[chapter]
+\newtheorem{corollary}{推论}[chapter]
+\newtheorem{remark}{备注}[chapter]
+\newtheorem{Certificate}{核验记录}[chapter]
+
+\setlength{\emergencystretch}{8em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Ind}{\mathbf 1}
+\newcommand{\X}{\mathcal X}
+\newcommand{\A}{\mathcal A}
+\newcommand{\F}{\mathcal F}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\Q}{Q_{RSX}^{*}}
+\newcommand{\Hit}{\mathsf{Hit}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ran}{\operatorname{im}}
+\newcommand{\prb}{\mathbb P}
+\newcommand{\rot}{\mathsf R}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\sourcelabel}[1]{\mbox{\code{#1}}}
+\newcommand{\cert}[1]{\par\noindent\textbf{证书}\quad #1\par}
+\definecolor{jade}{RGB}{16,116,98}
+\definecolor{rust}{RGB}{175,83,29}
+\definecolor{inkblue}{RGB}{33,66,93}
+\definecolor{softblue}{RGB}{235,243,249}
+\definecolor{softgreen}{RGB}{235,246,239}
+\definecolor{softorange}{RGB}{252,241,225}
+\definecolor{softgray}{RGB}{244,245,246}
+\tikzset{box/.style={draw=inkblue,rounded corners=2pt,fill=softblue,align=center,inner sep=5pt,minimum height=9mm,font=\small},
+  greenbox/.style={box,fill=softgreen}, orangebox/.style={box,fill=softorange}, graybox/.style={box,fill=softgray},
+  arr/.style={-{Stealth[length=2.3mm]},semithick,draw=inkblue},
+  optarr/.style={arr,dashed}, lab/.style={font=\footnotesize,align=center,fill=white,inner sep=1pt}}
+% 某些 TeX Live / Debian 的 gkai 字形 TFM 含异常高度（例如“非”）。
+% 只在高度超过 1.3em 或深度超过 0.35em 时修正排版盒尺寸；保留原字形和宽度。
+% 正常楷体字体的度量不受影响。此局部修复避免错误的段间留白、图框高度和越页。
+\newsavebox{\CXglyphbox}
+\let\CXoriginalCJKsymbol\CJKsymbol
+\DeclareRobustCommand{\CXfixedCJKsymbol}[1]{%
+  \leavevmode%
+  \setbox\CXglyphbox=\hbox{\CXoriginalCJKsymbol{#1}}%
+  \ifdim\ht\CXglyphbox>1.3em\ht\CXglyphbox=.92em\fi
+  \ifdim\dp\CXglyphbox>.35em\dp\CXglyphbox=.18em\fi
+  \box\CXglyphbox}
+\let\CJKsymbol\CXfixedCJKsymbol
+\let\CJKpunctsymbol\CXfixedCJKsymbol
+\raggedbottom
+\renewcommand{\textfraction}{.12}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\floatpagefraction}{.75}
+\AtBeginDocument{\renewcommand{\proofname}{证明}}
+\hypersetup{pdftitle={从科研商空间到社会商空间的联合演化充分性},pdfauthor={Gao Zheng},
+  pdfsubject={生产解放、参与式分配、认知探索平等与人类知识再生产的统一数学理论}}
+\begin{document}
+\begin{CJK*}{UTF8}{gkai}
+\raggedbottom
+\renewcommand{\contentsname}{目录}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\title{从科研商空间到社会商空间的联合演化充分性\par\vspace{0.5em}
+\large 生产解放、参与式分配、认知探索平等\\[0.4em]
+与人类知识再生产的统一数学理论}
+\author{Gao Zheng（高政）}
+\date{2026-12-22}
+\pagenumbering{roman}
+\hypersetup{pageanchor=false}
+\maketitle
+\setcounter{page}{2}
+\hypersetup{pageanchor=true}
+
+\chapter*{摘要}
+\addcontentsline{toc}{chapter}{摘要}
+一项研究可以被准确复验，完成复验的人却可能没有收到报酬。一个人也可以获得充分的生活保障，却没有时间、设备或资格去研究自己提出的问题。本文以这两类失配为起点，研究科研能力、社会参与和自主探索在规则变化后能否继续共同实现。
+
+本文在有限受控系统中保留任务、版本、主体和义务的对应关系，构造保持指定观察、可行动作、成本和后继分布的最粗稳定商。对确定性系统给出有限区别词，对随机系统证明商适应策略的执行保持，并以配对系统检验财富与劳动评分变化下的非干扰。合同基本份额、差异激励和生活底线三项功能无法推出独立探索保障。本文以同一组账户、同一时间表和同一组参与者构造四项功能的共同实现证书。
+
+第一轮试验用四位数依次记录科研复验、贡献识别、支付履约和救济续接的容量。每项从 $0$ 到 $8$，共有 $6\,561$ 个状态。在三个只改变科研容量的初态上，逐一比较同样的 $56$ 项计划，最优单位收益依次来自科研投入、联合投入和制度投入。从初态 $8453$ 达到四项满额的最短工期为六轮。
+
+当命令的实际作用方向未知时，能否在辨明真实正交基之前保证命中？本文区分坐标换基、可用子空间变化和执行接口不明，给出二维连续旋转下的精确最坏误差，并在有限系统中按观察历史构造共同策略。在四个命令通道的排列未知时，取初态 $4688$，$24$ 个排列按任务响应归并为 $12$ 类。仅凭总量反馈保证满额最少需五轮，预先固定动作需八轮。有逐轮反馈时，四轮和三轮所需的最少事前标签数分别为二和六，标签须准确。在均匀先验和对称误报模型下，若报告准确率 $q$ 满足 $1/6\le q\le1$，三、四、五轮的最优成功概率依次为 $q,(3+2q)/5,1$。
+
+第二轮试验在已知动作方向下加入独立入口、实际可用时段与设备、供方周转资金，共有 $52\,488$ 个状态。从 $8453$ 出发且三项新条件同时缺失时，旧动作无法达到联合目标，分别修复需要九轮，允许指定联动后只需八轮。工期相同时，探索准备可以提前到第三轮，代价是过渡期内复验容量的累计缺口增加。
+
+在固定产品域、权利底线、资源预算及评价期限内，本文分别给出边际比较与有限路径比较，说明主要约束如何在科研、制度及联合投入之间转移。最后用知识存量递推、有限安全集与反馈收缩条件，区分获得机会、产生新知识、获准复用以及长期维持四个结论。所有数量均为可复算的构造值。模型不预设生产约束已经普遍解除，也不以获得服务推定个人必须产出或公开成果。
+
+\noindent\textbf{关键词：} 演化充分商，后 AI 经济学，参与式分配，探索平等，非干扰，有限修复，不确定正交基，G-HIT，最小辨识信息，知识再生产。
+
+\chapter*{前言}
+\addcontentsline{toc}{chapter}{前言}
+\section*{从能够求解的问题到能够提出问题的人}
+科研工作的一个目标，是从繁复材料中找出完成任务必须保留的区别。若两种解释吻合所有既有观测，却对下一项实验作出不同预测，研究者就有理由保留两种解释，并设计能区分它们的实验。经济制度中也有同样的问题。两个组织今天支付相同总额，到规则换版时，一个继续履行旧约，另一个删除旧约。只读当期报表就会把两者合并。
+
+这一类比给出了研究方法，社会问题还增加了三个条件。参与者可以选择拒绝，控制者会根据规则改变行动，已经成立的义务不能随模型压缩而消失。本文把这些条件分别写入动作域、后继关系和观察映射。所谓充分性，总是相对于一份列明动作、证据和期限的任务说明而言。
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\node[box,text width=5.5cm] (r) at (0,0) {科研能力\\问题、方法、复验与反例};
+\node[greenbox,text width=5.5cm] (s) at (8,0) {社会参与\\真实贡献、到账与救济};
+\node[graybox,text width=5.5cm] (k) at (0,-2.65) {知识再生产\\来源、去重、许可与复用};
+\node[orangebox,text width=5.5cm] (x) at (8,-2.65) {自主探索\\资格、时间、设备与选择};
+\draw[arr] (r)--node[lab]{交付}(s);
+\draw[arr] (s)--node[lab]{独立的资源入口}(x);
+\draw[arr] (x)--node[lab]{经核验}(k);
+\draw[arr] (k)--node[lab]{后续任务}(r);
+\end{tikzpicture}
+\caption{四项任务的联系。箭头标示需要另行验证的转化条件。}
+\end{figure}
+
+\section*{来源与本文的工作}
+G 框架提供演化饱和、分量残差和有限命中方法及因子化判据\cite{G,GHit,GFactor}。后 AI 经济学提供互补稀缺、随机经济商与分配修复的论证\cite{E,E2,E3,E4,E5,E6}。《认知与探索的平等参与式分配》已建立独立探索保障及共同账本\cite{X}。本文重建所用定义和证明，把三组结果接到同一组具体任务上。两轮数值实例\cite{R1,R2}各自的目标与输入均在文中列出。
+
+第~\ref{ch:base} 至~\ref{ch:ledger} 章从联合商的构造推至四项功能的共同实现。第~\ref{ch:probe} 至~\ref{ch:new} 章依次考察可辨识的缺口、已知方向下的修复、方向不明时的共同策略，以及独立探索条件下的联合排程。第~\ref{ch:knowledge} 至~\ref{ch:exp} 章讨论知识再生产、跨期保持与经验检验。
+
+附录~\ref{app:results}、\ref{app:code} 给出两轮试验的数值证书与复算步骤，附录~\ref{app:channels} 核验隐藏通道模型。全文仅以明确的模型条件推出结论，制度目标的选择与事实前提的取得各有独立责任。
+
+\clearpage
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{科研、参与与探索的共同任务域}\label{ch:base}
+\section{主体、对象与观察}
+\begin{definition}[带版本的事件]
+固定非空有限主体集 $I$、任务集 $D$、版本集 $\mathcal V$ 和期限 $H$。一次事件登记为
+\[
+ e=(\mathrm{id},i,d,\nu,m,s,t,\mathrm{par},\eta).
+\]
+其中 $\mathrm{id}$ 是唯一标识，$i\in I$ 是可核验主体，$d\in D$ 是任务，$\nu\in\mathcal V$ 为规则或对象版本，$m$ 为活动模式，$s$ 为状态，$t$ 为时间，$\mathrm{par}$ 为前序事件集合，$\eta$ 是来源及证据索引。前序关系无环。一个任务可有多名贡献者，每名贡献者的作用与对应义务分别登记。
+\end{definition}
+
+经济活动域取普通并集
+\[
+ \Pp=\Pp_M\cup\Pp_S\cup\Pp_A\cup\Pp_C\cup\Pp_X,
+\]
+依次涵盖市场、公共服务、竞技与艺术、认知、探索。一次反例复核可以同时属于后三类中的多类。相同义务以同一标识记账，新增义务须有独立来源。多标签可以保留，重复上传不增加已确认的支付或知识增量。
+
+\begin{definition}[联合状态与观察清单]
+联合状态 $x\in\X$ 保存当时可用的技术对象、主体偏好、控制关系、参与历史、合同及服务义务、时间与资源、账户、救济和版本信息。对声明的任务取观察
+\[
+ O(x)=\big(O_R(x),O_S(x),O_L(x),O_X(x),O_U(x)\big).
+\]
+\end{definition}
+\begin{center}\small
+\begin{tabular}{@{}cL{3.1cm}L{10.8cm}@{}}
+\toprule
+项 & 需要回答的问题 & 必须保留的对应关系\\\midrule
+$R$ & 能解决什么 & 原任务、输入版本、允许误差、输出、独立复验及失败原因\\
+$S$ & 谁能实际参与 & 资格、偏好、可支配资源、应付、到账、申诉、退出及再进入\\
+$L$ & 两端是否相符 & 主体与任务、贡献、验收、具体义务及回执的逐项关联\\
+$X$ & 谁能自主研究 & 公共需求、入口、辅助条件、配额、交付、撤回及未交付量\\
+$U$ & 什么能被复用 & 证据来源、许可、重复关系、适用版本及知识增量\\\bottomrule
+\end{tabular}
+\end{center}
+任务未要求披露的私人观点和未授权材料不进入公共观察。内部审计可通过受控索引核对必要事实。未知、拒绝、失败和真实零值采用不同的状态码。
+
+\clearpage
+\section{能力集合与可实现的变化}
+\begin{definition}[科研任务的充分完成]
+给定任务 $d=(U_d,Y_d,V_d,B_d,\epsilon_d)$，分别指定输入域、输出域、独立验证器、资源上界及容差。写 $\mathsf{Solve}(x,d)=1$，若存在同一允许的程序，在每个声明输入 $u\in U_d$ 上均能于预算内交付 $y\in Y_d$ 及证书 $\pi$，使 $V_d(u,y,\pi;\epsilon_d)=1$。验证器的语义正确性另由任务说明保证。有限测试集上的通过只覆盖该集合。
+\end{definition}
+\begin{definition}[主体的实际可选集合]
+令 $\mathcal U_R(x)=\{d:\mathsf{Solve}(x,d)=1\}$。给定制度与时间窗，$\mathcal U_i(x)$ 包含一切主体 $i$ 能自主选择，且具备合法入口、必要资源、相容时段和真实退出路径的活动。若受外部不确定性影响，应预先选择存在性、保证性或达到指定成功概率的口径。下述确定性例子采用存在性。
+\end{definition}
+\begin{proposition}[技术扩张与个人机会可以分离]
+即使科研任务集严格扩张且总可用服务量增加，也可能有 $\mathcal U_i(x')\subsetneq\mathcal U_i(x)$。
+\end{proposition}
+\cert{有两人、两种任务 $a,b$ 和一类设备。初态只能处理 $a$，两名主体各获一个时段。新状态可处理 $a,b$，共有三个时段，均须出示既往的有薪项目记录，只有第二人符合。无其他设备。}
+\begin{proof}
+初态第一人可研究 $a$。新状态服务上限从二增到三，技术集合从 $\{a\}$ 扩为 $\{a,b\}$，第一人的可选集合却从 $\{a\}$ 变成空集。逐项代入定义即得结论。
+\end{proof}
+
+\begin{definition}[联合改善与共同计划]
+在同一任务域和可比资源条件下，若科研能力集合及各主体已保障的机会集合均不收缩，且至少一个集合严格扩大，称为一次保有原机会的扩张。另设 $\F(x)\subseteq\prod_i(\mathcal U_i(x)\cup\{\varnothing\})$ 表示能够在同一计划中同时兑现的选择组合。$\varnothing$ 表示自愿不参加。
+\end{definition}
+\begin{remark}[个人可选与全体可同时选择]
+一个时段只有一台机器，两人分别可以预约，却不能同时独占。于是 $\mathcal U_i$ 的投影都非空，$\F$ 仍严格小于其坐标投影的直积。下文的承诺须在 $\F$ 中找到共同见证。个人是否决定实际使用，仍由本人选择。
+\end{remark}
+
+\begin{center}\small
+\begin{tabular}{@{}L{2.6cm}L{4.7cm}L{7.3cm}@{}}
+\toprule
+后文符号 & 计量对象 & 判断所需的证据\\\midrule
+$Y$ & 完整复核任务容量 & 复验、识别、支付、救济四者的共同承载量\\
+$Q_m$ & 分批采购可执行量 & 需求、设备、预算及供方每批的现金前缀\\
+$T_X$ & 独立探索就绪轮次 & 入口、可用时间与设备、供方资金均已落实\\
+$d_i$ & 个人实际接收量 & 逐项交付记录，与撤回及未履约额分列\\
+$u_t$ & 共同知识新增量 & 核验、去重和许可，已计量对象不再重复计入\\
+\bottomrule
+\end{tabular}
+\end{center}
+\chapter{联合演化充分商的构造与最粗性}\label{ch:q}
+\section{任务读数的因子化与关联缺失}
+\begin{lemma}[因子化判据]\label{lem:factor}
+设 $q:\X\to Q$ 满射。观察 $f:\X\to Y$ 可唯一写成 $f=\bar f\circ q$，当且仅当
+\[
+ q(x)=q(x')\ \Longrightarrow\ f(x)=f(x').
+\]
+\end{lemma}
+\cert{逐纤维列出 $f$ 的取值。任一纤维出现两个不同值即可否定。}
+\begin{proof}
+分解成立时，等输入必有等输出。反向对每个 $v\in Q$ 取原像 $x$，置 $\bar f(v)=f(x)$。纤维恒定保证与选取无关，满射保证处处有定义且唯一。
+\end{proof}
+\begin{proposition}[边际统计的不足]
+令 $R$ 表示完成约定复验，$B$ 表示某一标识收到相应款项。分别保存两项的发生率，不能确定两项对应成功的比例。
+\end{proposition}
+\begin{Certificate}[同边际、不同配对]
+下表两行是同一抽样单位上的联合分布。$B$ 只记录实际收款事实，不预先判定其是否应得。
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+状态 & $(1,1)$ & $(1,0)$ & $(0,1)$ & $(0,0)$ & $\Pr(R=1)$ & $\Pr(B=1)$\\\midrule
+甲 & $1/2$ & $0$ & $0$ & $1/2$ & $1/2$ & $1/2$\\
+乙 & $0$ & $1/2$ & $1/2$ & $0$ & $1/2$ & $1/2$\\\bottomrule
+\end{tabular}
+\end{center}
+\end{Certificate}
+\begin{proof}
+两行各边际相同，目标读数 $\Pr(R=1,B=1)$ 分别为 $1/2$ 与 $0$，故由引理~\ref{lem:factor} 得证。一般地，若边际为 $r,b$，将四格写成 $z,r-z,b-z,1-r-b+z$，可行域恰为
+\[
+ \max(0,r+b-1)\le z\le \min(r,b).
+\]
+非负性给出必要条件，每个区间内的 $z$ 又产生合法分布。上表恰取两端点。
+\end{proof}
+
+若 $q_{RS}$ 已保留任务、主体与到账关系，但不保存无合同者的探索入口，则可取两个仅在此入口上相异的状态。由同一判据，静态最粗补充为 $(q_{RS},O_X,O_U)$ 的像。要判定换版后是否仍能进入，还须对未来动作闭合。
+
+\clearpage
+\section{有限动作下的稳定细化}
+\begin{definition}[带守卫的受控系统]
+固定有限状态集 $\X$，有限动作集 $\A$，合法子集 $\A(x)$，单步成本 $c(x,a)$ 和转移核 $K_a(x,z)$。状态应包含影响未来的历史，如到期日、撤回标记、已用预算和决策轮次。非法尝试进入带有原义务记录的拒绝态。纯测试可共用一个拒绝态。每行概率和为一。令
+\[
+ O_0(x)=(O(x),\A(x),(c(x,a))_{a\in\A},\text{目标与拒绝标记}).
+\]
+非法动作的成本使用固定的无值标记。核与成本在扩充状态集上定义。
+\end{definition}
+\begin{definition}[稳定商]
+令 $P_0$ 按 $O_0$ 等值分块。对块 $C$ 记 $K_a(x,C)=\sum_{z\in C}K_a(x,z)$。规定
+\begin{equation}\label{eq:ref}
+ x\equiv_{m+1}y\iff x\equiv_m y\ \land\
+ \bigwedge_{a\in\A,\ C\in P_m} K_a(x,C)=K_a(y,C).
+\end{equation}
+$P_m$ 是 $\equiv_m$ 的分区。保持初始观察且在自身块上满足该核等式的商称为稳定商。
+\end{definition}
+
+\begin{theorem}[科研、参与和探索的最粗稳定商]\label{thm:joint}
+设 $n$ 为扩充后的状态数，$b_0=|P_0|$。式~\eqref{eq:ref} 经至多 $n-b_0$ 次严格细化达到稳定分区 $P_*$。其投影 $q_*:\X\to\Q$ 是最粗稳定商，至多相差商类名称。
+\end{theorem}
+\cert{逐轮保存分块编号、每个动作向各块的概率质量及最后一轮无分裂记录。有限有理核可逐项精确比较。}
+\begin{proof}
+每次严格细化至少多一个非空块，故有限终止。若一步无分裂，则下一轮比较同一批块，递推永久稳定。此时商观察、合法动作、成本和商转移均可按任一代表定义。
+
+任取另一稳定分区 $P$。它细于 $P_0$。假定它细于 $P_m$，则每个 $P_m$ 块都是若干 $P$ 块的不交并。同一 $P$ 块内的两点转移到每个细块的质量相同，求和后在每个粗块上仍相同，故两点也同属 $P_{m+1}$ 的一个块。归纳得 $P$ 细于 $P_*$。两种最粗分区必相互细化，因而相同。
+\end{proof}
+\begin{remark}
+最粗性只在保持所列测试及整块转移概率的商中成立。若只需保持某个期望值，可以有更粗的表示。
+\end{remark}
+
+\clearpage
+\section{有限执行保持与确定性区别词}
+\begin{theorem}[商适应策略的路径保持]\label{thm:path}
+策略在第 $t$ 步仅使用已见商状态、过去动作和自身独立随机源选择合法动作。若两初始分布在 $\Q$ 上的推前相同，则任意有限期的商状态、动作、观察及累计成本的联合分布相同。若命中标志包含于 $O_0$，则限期首次命中分布亦相同。
+\end{theorem}
+\cert{给出初始商分布 $\bar\mu$、策略条件概率 $\pi_t$ 及稳定转移表 $\bar K_a$。有限路径 $h_t=(v_0,a_0,\ldots,v_t)$ 的概率应为
+\[
+ \bar\mu(v_0)\prod_{s=0}^{t-1}\pi_s(a_s\mid h_s)\bar K_{a_s}(v_s,v_{s+1}).
+\]}
+\begin{proof}
+$t=0$ 时由初始条件成立。假设长度 $t$ 的前缀概率相同。给定正概率前缀，选择下一动作的分布相同。无论真实状态在末块内怎样分布，转到下一块的概率皆是 $\bar K$ 的同一项。相乘即得长度 $t+1$ 的式子，零概率前缀的延伸均为零。归纳完成。观察和成本均为商路径函数，首次命中也是，故结论成立。
+\end{proof}
+
+\begin{corollary}[确定性饱和与最短区别]\label{cor:word}
+若 $K_a(x,z)=\Ind_{\{z=F_a(x)\}}$，对动作词 $w=a_1\cdots a_k$ 置 $F_w=F_{a_k}\circ\cdots\circ F_{a_1}$，空词取恒等，则
+\[
+ \boxed{\Q=\X\Big/\bigcap_{w\in\A^*}\ker(O_0\circ F_w).}
+\]
+这里 $\ker f$ 指等值关系。两点首次在第 $m$ 轮分离，当且仅当其最短区别词长为 $m$。
+\end{corollary}
+\begin{proof}
+指示核对块的概率只有零或一，故递推恰要求所有同名后继在前一轮同块。初始分区比较空词。若第 $m$ 轮等价于所有长度至多 $m$ 的观察相等，下一轮先作一步再接任意此类后缀，恰得长度至多 $m+1$ 的全部词。取稳定极限即证。
+\end{proof}
+
+\begin{remark}[隐藏信息与配对观察]
+若决策者还能读取商外的私人标签，其动作分布可不同。若要比较两个世界在同一抽签下的结果，单份核的边际也不够。应在 $\X\times\X$ 上明确联合转移及相等性测试，再应用定理~\ref{thm:joint}。两个公平硬币可始终相等或始终相反，边际完全一样。
+\end{remark}
+
+\chapter{生产解放与主要约束的迁移}\label{ch:prod}
+\section{可复制产品域与稀缺性的局部判据}
+\begin{definition}[生产能力松弛]
+对产品 $j$，固定互补资源与质量要求，令 $S_j(q)$ 为效用减去完整资源成本的剩余。假定它在 $q\ge0$ 上连续、严格凹，有有限最优点 $q_j^*$。技术水平 $a$ 下的产能上界 $K_j(a)\ge0$。称 $K_j(a)\ge q_j^*$ 为精确松弛。有限产品域内逐项精确松弛，称该域达到本文所说的生产解放条件。
+\end{definition}
+\begin{proposition}[生产上界的边际作用]
+若 $S_j$ 在正产量处可微，则
+\[
+ Y_j(a)=\max_{0\le q\le K_j(a)}S_j(q)
+       = S_j\big(\min\{K_j(a),q_j^*\}\big).
+\]
+在上界严格低于最优点且 $K_j$ 可微处，正产量下 $Y'_j=S'_j(K_j)K'_j$。严格松弛且上界连续处该导数为零。
+\end{proposition}
+\cert{取 $S(q)=8q-q^2/2$，则 $q^*=8$。容量从 $4$ 升至 $8$，剩余由 $24$ 升至 $32$。继续扩至 $12$，最优值仍为 $32$。}
+\begin{proof}
+对 $0\le u<v<q_j^*$，$v$ 是 $u$ 和 $q_j^*$ 的严格凸组合。严格凹性给出 $S_j(v)>S_j(u)$，故受限时最优点为上界。可达 $q_j^*$ 时直接取全域最大值。求导由链式法则与局部常值性得出。
+\end{proof}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=.94cm,y=.092cm]
+\fill[softgreen] (8,0) rectangle (12,35);
+\draw[arr] (0,0)--(13,0) node[right,font=\small] {$K$};
+\draw[arr] (0,0)--(0,39) node[above,font=\small] {$Y$};
+\draw[inkblue,very thick,domain=0:8,samples=41] plot (\x,{8*\x-\x*\x/2});
+\draw[jade,very thick] (8,32)--(12,32);
+\foreach \xx/\yy in {4/24,8/32,12/32}{
+\draw[gray,dashed] (\xx,0) node[below,font=\small] {$\xx$}--(\xx,\yy);
+\fill[inkblue] (\xx,\yy) circle (2pt);}
+\foreach \yy in {24,32}{\draw[gray,dotted] (0,\yy) node[left] {$\yy$}--({\yy==24?4:8},\yy);}
+\node[font=\small,text=inkblue] at (6,12) {上界限制产量};
+\node[font=\small,text=jade] at (10,14) {继续扩产的增益为零};
+\end{tikzpicture}
+\caption{固定其他条件时，产能上界与最优剩余的关系。}
+\end{figure}
+若 $K_j(a)<q_j^*$ 却趋向 $q_j^*$，且 $S'_j$ 连续、内点最优、$K'_j$ 有界，则导数乘积趋零。该渐近情形仍保留有限缺口。产品域外的稀缺性与逐人分配须单独判断。
+
+\clearpage
+\section{从一阶比较到有界路径比较}
+\begin{definition}[可比较的修复收益]
+固定同一初态、期限、预算和评价量 $Y$。科研投入 $a$ 只放松容量 $K(a)$，制度投入 $g$ 放松界 $\bar h_\ell(g)$。各上界可微，设最优值作为这些界的函数在当前点全微分，偏导为 $\mu_K,\mu_\ell$，两类投入单位成本 $c_R,c_S>0$。定义
+\[
+ \rho_R=\mu_KK'(a)/c_R,\qquad
+ \rho_S=\sum_\ell \mu_\ell\bar h'_\ell(g)/c_S.
+\]
+\end{definition}
+\begin{theorem}[主要约束的局部迁移]
+若两类增加投入均可行，且 $\rho_S>\rho_R$，则对所有充分小的正预算增量，制度方向的净评价增量严格较大。若某一早期状态有反向严格不等式，后期状态有上述不等式，则在这两个状态间发生优先方向反转。
+\end{theorem}
+\cert{必须比较同一单位预算，并核对两次变化没有转移、延期或撤销原有义务。}
+\begin{proof}
+以 $b>0$ 表示新增预算，对两条一维可行曲线分别展开，差为 $(\rho_S-\rho_R)b+o(b)$。由小量定义可使余项绝对值小于正主项的一半。早期状态交换两下标即可。同一时点的严格排序本身不能证明历史上已经发生转移。
+\end{proof}
+
+\begin{definition}[离散条件下的比较域]
+将有限长度的非空路径按实际投入分成纯科研 $\Pi_R$、纯制度 $\Pi_S$ 与确实包含两类投入的 $\Pi_{RS}$。仅保留每一前缀均满足授权、旧权利、资金、时段和退出条件的路径。先同期限补齐维持成本，再比较
+\[
+ \rho^*(\Pi)=\max_{\pi\in\Pi,\,0<C(\pi)\le B}
+       \frac{Y_H(\pi)-Y_H(\pi_0)}{C(\pi)} .
+\]
+$\pi_0$ 是同期限基线。无可行项记为不可行，成本未知记为待核。若目标为固定预算下最大总改善，直接比较总增量，两种排序可以不同。
+\end{definition}
+\begin{proposition}[稳健排序]
+若每类最优收益率的有效区间为 $[l_j,u_j]$，且 $l_k>\max_{j\ne k}u_j$，则所有符合这些界的实例中，$k$ 均严格占优。
+\end{proposition}
+\begin{proof}
+逐项串接 $\rho_k^*\ge l_k>u_j\ge\rho_j^*$。区间重叠时此证书失效，不能据此证明相等。若存在维持现状的选项，还应检查最优增量是否为正。
+\end{proof}
+
+\clearpage
+\section{制度反馈如何改变科研纠错}
+\begin{definition}[两阶段纠错博弈]
+两名参与者完成基础服务，各取基本份额 $1$，另有差异池 $1$。第一人可选择是否纠错 $e\in\{0,1\}$，真实贡献为 $(1+e,1)$，纠错成本 $e/10$。两人的当期到账为
+\[
+ y_1(e)=1+\frac{1+e}{2+e},\qquad y_2(e)=1+\frac{1}{2+e}.
+\]
+若 $e=1$，控制者可遵守规则或排斥其下期参与。排斥带来私人收益 $3/10$，另给第一人带来 $2/5$ 损失。有效查获概率为 $d$，查获后必执行金额 $1$，责任资产另行落实。双方按期望净收益选择。
+\end{definition}
+\begin{theorem}[支付总额不变时的行为反转]
+在该博弈中，若 $d<3/10$，逆推的严格选择为不纠错。若 $d>3/10$，严格选择为纠错且不排斥。若排斥概率另给为 $p_e$，纠错严格有利当且仅当 $p_e<1/6$。
+\end{theorem}
+\cert{两个治理方案均有 $y_1+y_2=3$。取 $d=0,1/2$，控制者的排斥净收益分别为 $3/10,-1/5$。}
+\begin{proof}
+逆推第二阶段的收益差为 $3/10-d$。第一阶段纠错净增益为
+\[
+ y_1(1)-y_1(0)-1/10-(2/5)p_e=1/15-(2/5)p_e.
+\]
+分别代入 $p_e=1,0$ 得 $-1/3,1/15$。令该式严格大于零得所述概率阈值。$d=3/10$ 时控制者无差异，必须另给选择规则。
+\end{proof}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=12.3cm,y=4.5cm]
+\fill[softorange] (0,-.3333) rectangle (.3,0);
+\fill[softgreen] (.3,0) rectangle (1,.06667);
+\draw[arr] (0,0)--(1.07,0) node[right] {$d$};
+\draw[arr] (0,-.43)--(0,.24) node[above,font=\small]{纠错净增益};
+\draw[rust,very thick] (0,-.3333)--(.30,-.3333);
+\draw[jade,very thick] (.30,.06667)--(1,.06667);
+\draw[dashed] (.3,-.4)--(.3,.16);
+\foreach \y in {-.3333,.06667}{\draw[draw=inkblue,fill=white,semithick] (.3,\y) circle(2.4pt);}
+\node[left] at (0,-.3333) {$-1/3$};\node[left] at (0,.06667) {$1/15$};
+\node[above] at (.30,.15) {$3/10$};
+\node[below] at (1,0) {$1$};\node[font=\small] at (.15,-.17){排斥};
+\node[above,font=\small] at (.68,.075){保留下期机会};
+\end{tikzpicture}
+\caption{固定当期总账，仅改变对未来参与机会的保护。空点处未指定无差异选择。}
+\end{figure}
+此例说明制度会改变未来可取得的反例。现实应用须单独识别控制者反应、纠错成本及未来损失，不能把本例的查获阈值直接当作治理指标。
+
+\chapter{参与式分配与独立探索资格}\label{ch:part}
+\section{两种义务和四项功能}
+\begin{definition}[合同模式与自主模式]
+模式 $L$ 表示有支付来源、约定过程和验收规则的合同。以 $T_i^L$ 表示某个真实合同事件已合格履行。模式 $X_0$ 表示主体自愿提出的自主学习或探索请求。以 $E_i^X$ 表示在特定用途下具有公共服务资格。合同产生约定范围内的付款义务，公共计划按资格、需要和可用资源签发服务义务。
+\end{definition}
+\begin{lemma}[两种资格的双向非蕴含]
+在允许请求、用途和合同分别登记的模型族中，$T_i^L\not\Rightarrow E_i^X$ 且 $E_i^X\not\Rightarrow T_i^L$。
+\end{lemma}
+\begin{proof}
+完成校对合同的人可未满足某种专用设备的操作条件。具备普通计算服务资格的居民也可从未接受校对合同。两种情形均与定义相容。资格相互独立在这里指逻辑关系，不要求统计独立。
+\end{proof}
+
+\begin{definition}[四功能向量]\label{def:four}
+设 $\mathbf g=(g_{\rm part},g_{\rm diff},g_{\rm relief},g_{\rm explore})$。在非空适用域中，四个布尔量依次考查合格参与者取得正基本份额、同域严格贡献差异得到同序支付、逐人生活及市场接入底线覆盖、独立探索机会得到保障。第四项要求资格不受无关财富或劳动分数限制、入口实际可用、按需分配、真实履约和独立复核。有正需求时要求正供给。无需求期单列为不适用。
+\end{definition}
+
+\begin{theorem}[逐坐标不可约性]\label{thm:ind}
+在上述制度候选族内，任一功能都不能从其余三项推出。
+\end{theorem}
+\cert{两人贡献为 $(1,2)$，本期原有收入各 $10$，事前资产为 $(0,1)$，生活底线各 $10$，同需各一份且正常可供。下表各行只改变所列条件。}
+\begin{center}\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+见证&实际分配&其余变化&$\mathbf g$\\\midrule
+$W_1$&$(0,2)$&第一人完成合同却无基本份额&$(0,1,1,1)$\\
+$W_2$&$(1,1)$&两人仅获同额基本份额&$(1,0,1,1)$\\
+$W_3$&$(1,2)$&第一人原收入为零且无补足&$(1,1,0,1)$\\
+$W_4$&$(1,2)$&公共入口要求事前资产至少为一&$(1,1,1,0)$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+第三行第一人只有 $1<10$，第四行资产门槛与资格无关。前两行分别违反正基本份额和严格同序。每行恰一项为零，依次否定四个普遍蕴含。
+\end{proof}
+
+\clearpage
+\section{过程合同、否定发现与多元评价}
+\begin{definition}[有预算上界的过程合同]
+同一可比域内，每人合并本期同类合格事件后记一次。记合格者集合为 $L$，接纳人数不超过 $M$。正基本份额为 $\beta$，差异池 $D\ge0$，贡献权重 $w_i\ge0$。若 $W_L=\sum_{i\in L}w_i>0$，规定
+\[
+ b_i=\beta+D w_i/W_L\quad(i\in L),\qquad B_L\ge M\beta+D .
+\]
+若权重和为零，则只付基本份额，余池保留。无相应合格事件者不取得这笔合同款。对每个事件，过程验收 $h_i$ 与研究结论 $R_i\in\{R_+,R_-,R_?\}$ 分开记录，分别表示正面、否定和未决。
+\end{definition}
+\begin{theorem}[差异激励与非成功探索相容]
+若合同购买的是经核验的过程，合格判定不以正面结果为必要条件，则所有合格参与者均有 $b_i\ge\beta$。在正差异池与正权重和下，$w_i>w_j$ 蕴含 $b_i>b_j$。若实际全额结算，同一结论适用于到账。
+\end{theorem}
+\cert{给定 $M=2,\beta=D=4$，两人完成验收，权重为 $(1,3)$。第二人提交有效反例，故 $R_2=R_-$，应付仍为 $(5,7)$。}
+\begin{proof}
+非负附加项给出下界，支出至多 $|L|\beta+D\le B_L$。两项之差为 $D(w_i-w_j)/W_L$。过程判定允许合格的否定或未决结果，故结论仍适用。若另有成功奖金，其触发及资金来源另验。
+\end{proof}
+
+\begin{proposition}[有限排除的可加读数]
+若非空有限候选族 $H_0\supseteq\cdots\supseteq H_t\ne\varnothing$，每次排除都经验证且保留全部真实可行项，则
+\[
+ I_j=\log_2\frac{|H_{j-1}|}{|H_j|}\ge0,\qquad
+ \sum_{j=1}^t I_j=\log_2\frac{|H_0|}{|H_t|}.
+\]
+\end{proposition}
+\begin{proof}
+分母不增，连乘消去所有中间项。$4\to2\to2$ 依次贡献 $1,0$ 比特。该读数测量集合收缩，不能把重复报告、未认证失败或不同问题的比特直接折为工资。
+\end{proof}
+\begin{lemma}[局部比较的相容边界]
+把严格优于关系画成有限有向图。存在严格保持全部已登记比较的实数评分，当且仅当图无有向环。
+\end{lemma}
+\begin{proof}
+环将推出某分数严格大于自身。无环时取每点出发的最长路径长度作为分数，每条边至少下降一。无比较关系的两点没有被要求按此分数分配公共资格。
+\end{proof}
+
+\clearpage
+\section{按需配置与全流程非干扰}
+\begin{definition}[资源束与实际交付]
+每人核验需求 $n_i\ge0$，总需 $N>0$。每单位服务占用资源 $h$ 的数量为 $r_{hi}\ge0$，可用总量 $C_h$ 已扣除旧承诺。令 $a_i,d_i,Z_i,u_i$ 分别为签发、实际交付、本人有效撤回及尚未履约的量，初始 $u_i=a_i$ 且 $d_i=Z_i=0$。每次交付或撤回均须有本人对应记录，且只可从未履约部分转出。
+\end{definition}
+\begin{theorem}[共同覆盖率与守恒]
+取 $0\le\alpha\le1$，同一比例分配 $a_i=\alpha n_i$，在可分服务、仅有线性容量限制时，令 $L_h=\sum_i r_{hi}n_i$，最大比例为
+\[
+ \alpha^*=\min\bigl(\{1\}\cup\{C_h/L_h:L_h>0\}\bigr).
+\]
+任意合法执行均满足 $a_i=d_i+Z_i+u_i$。到期完成当且仅当 $u_i=0$。
+\end{theorem}
+\cert{单一服务以容量和采购预算为两行，$L_1=N,L_2=pN$。若一人缺少必要时段，还须增设该人的时段行。}
+\begin{proof}
+各行等价于 $\alpha L_h\le C_h$，正负载行逐项给出上界，取最小值同时满足全部行。初始守恒成立。每一步使 $u_i$ 减少的量恰等于 $d_i$ 或 $Z_i$ 的增加量，故按步数归纳成立。供方拒绝且本人未撤回时，余额仍为未履约。
+\end{proof}
+
+\begin{theorem}[公共流程的条件性非干扰]\label{thm:nonint}
+比较两份分别合法的执行。固定全体主体的对应、真实需求与用途、公共规则、共同资源、期限和服务质量。两边各自具有申请前所需辅助条件。令 $\pi_X$ 为公共观察，若各阶段守卫及更新仅依赖上期 $\pi_X$、已列的公共输入和配对外部响应，且初始公共投影相同，则改变私人财富及劳动评分不改变资格和配额。在相同接受、撤回选择和供方履约条件下，交付亦相同。
+\end{theorem}
+\cert{从申请前逐步配对，列明所有读取字段及代理变量。若先垫核验费 $1$，资产为 $0,2$ 的两人将一拒一准，末端按需也无法弥补入口差异。}
+\begin{proof}
+初态相同。若第 $s$ 步投影相同，守卫读取同样输入，选择同一分支。更新函数的全部参数相同，故下一投影相同。有限归纳至签发，再以配对选择延伸到交付。不可分名额若在 $m$ 名同需者中等概率抽 $k$ 人，单人机会为 $\binom{m-1}{k-1}/\binom mk=k/m$（$1\le k\le m$）。只有分布相同而无共同随机输入时，仅能断定机会相同。
+\end{proof}
+
+\chapter{共同资金计划与服务交付}\label{ch:ledger}
+\section{逐项可行与共同可行}
+\begin{definition}[现金前缀与实物前缀]
+按执行次序 $s=0,\ldots,H$ 登记账户 $v$ 的余额 $C_v(s)$ 和已占用的剩余预留 $A_v(s)$。对转账量 $f_{vw}(s)\ge0$，外部收支 $r_v(s),e_v(s)\ge0$，规定
+\[
+ C_v(s+1)=C_v(s)+r_v(s)-e_v(s)+\sum_w(f_{wv}(s)-f_{vw}(s)).
+\]
+每个子步骤须满足 $C_v(s)\ge A_v(s)\ge0$。预留只可随对应履行或合法解除而释放。时间槽 $t$ 内资源 $h$ 的占用满足 $\sum_e l_{eht}\le C_{ht}^{\rm phys}$，有先后关系的活动须按序完成。同一现金、时段或服务不得重复承诺。
+\end{definition}
+\begin{lemma}[总额守恒及前缀必要性]
+对封闭登记的内部账户，任意前缀的期初总额加累计外部流入，等于当时内部余额加累计外付。仅检验终点总额非负不足以证明中间步骤可以执行。
+\end{lemma}
+\begin{proof}
+对全部 $v$ 求和，每笔内部转账正负抵消，再按步数累加即得等式。若期初为零，须先出 $3$ 后收 $6$，虽期末为 $3$，首笔余额为 $-3$，已不可执行。
+\end{proof}
+\begin{definition}[实际补足与旧权利]
+主体 $i$ 的生活及接入成本为 $\ell_i$，到期可用的独立收入与合同净到账为 $m_i,y_i$。无其他可用资源时，补足需求为 $R_i^*=\pos{\ell_i-m_i-y_i}$。对义务标识 $e$，记未清余额 $b_e$。换版映射须保留主体、余额、到期日和救济途径。跨版拆分时各新项余额之和等于旧项余额，且不得削弱原受益人的领取条件。
+\end{definition}
+\begin{proposition}[最小补足与余额不消失]
+若补足可及时融资，则 $R_i^*$ 是实现各人底线的逐坐标最小非负解。若每次合法迁移守恒，且只有实际给付或已核验的对应解除可减少余额，任意多次换版都不能自行消除旧义务。
+\end{proposition}
+\begin{proof}
+由 $m_i+y_i+R_i\ge\ell_i$ 和 $R_i\ge0$ 得下界，代入即达界。沿义务谱系汇总余额，一步换版前后之差为零。按步归纳，起始余额加新增义务恰等于当前未清、已履行和已合法解除之和。
+\end{proof}
+
+\clearpage
+\section{收入不同、探索机会相同的共同见证}
+\begin{theorem}[三人四功能的有限实现]\label{thm:witness}
+设甲、乙按跨任务可比较的事前单位完成两项合同，权重 $1,3$，基本份额与差异池各 $4$。丙没有本期合同。三人生活底线各 $2$，均请求两单位服务。公共服务总容量 $3$，采购单价 $2$，预算 $6$，供方单位成本 $1$，固定成本零。申请只查用途与需要，不查资产及劳动评分。身份和独立复核费每人 $1$ 由专户预付，设备与时段均可用。在自愿接受、足额交付条件下，存在共同计划使
+\[
+ (y_i)=(5,7,0),\quad (R_i^*)=(0,0,2),\quad (d_i)=(1,1,1),\quad \mathbf g=(1,1,1,1).
+\]
+\end{theorem}
+\begin{Certificate}[完整现金顺序]\label{cert:ledger}
+各列为动作后余额，末列为累计外付。合同、采购、复核、救济和供方首次成本在期初各自足额预留。下表未使用授信。
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+事件 & 合同 & 采购 & 复核 & 救济 & 供方 & 甲 & 乙 & 丙 & 外付\\\midrule
+期初&12&6&3&2&3&0&0&0&0\\
+复核直付&12&6&0&2&3&0&0&0&3\\
+甲到账&7&6&0&2&3&5&0&0&3\\
+乙到账&0&6&0&2&3&5&7&0&3\\
+丙获补足&0&6&0&0&3&5&7&2&3\\
+供方先付成本&0&6&0&0&0&5&7&2&6\\
+甲接收、结算&0&4&0&0&2&5&7&2&6\\
+乙接收、结算&0&2&0&0&4&5&7&2&6\\
+丙接收、结算&0&0&0&0&6&5&7&2&6\\
+生活支出后&0&0&0&0&6&3&5&0&12\\\bottomrule
+\end{tabular}
+\end{center}
+\end{Certificate}
+\begin{proof}
+代入合同式得 $4+4/4=5$ 与 $4+12/4=7$，丙单独补足 $2$。
+
+共同覆盖率为 $\min(1,3/6,6/12)=1/2$。取三个相邻无冲突时段，按甲乙丙顺序各完成一份。为每人预留到期生活费 $2$。各专户随对应支付等额解除预留，供方先支出 $3$，随后每次实际交付收取 $2$。全表各行非负且合计 $26$，期末 $26=14+12$，供方净增 $3$。按定义~\ref{def:four} 四项成立。
+\end{proof}
+\begin{remark}[配对执行]
+若甲期初另有 $1$，甲乙权重互换，合同到账成为 $(7,5,0)$，生活支出后为 $(6,3,0)$。供方余额仍为 $6$，总账 $27=15+12$。在定理~\ref{thm:nonint} 的输入条件下三人仍各得一份。此例覆盖一半需求，完整履行了全部已签发的服务。
+\end{remark}
+
+\clearpage
+\section{供给、采购与周转资金的互补约束}
+\begin{theorem}[等批次、即时回款的可兑现量]\label{thm:batch}
+设总需 $N$、总容量 $K_X$、采购预算 $B_X$、起始工作现金 $W_0$，单价 $p\ge c>0$，单位完整成本 $c$，固定成本零。服务可分为 $m\ge1$ 个等批次。每批先付成本，验收后立即足额收款并可用于下一批。设其余费用、时间与质量约束均已满足，则最大可兑现总量为
+\[
+ \boxed{Q_m=\min\{N,K_X,B_X/p,mW_0/c\}.}
+\]
+\end{theorem}
+\cert{对候选总量 $Q$，保存每批支付成本前、回款前和结算后三个时点的现金。}
+\begin{proof}
+前三项来自需求、容量和采购总额，首批成本 $cQ/m$ 不能大于 $W_0$。反向取四界的最小值。设 $q=Q_m/m$，则第 $j$ 批前现金为 $W_0+(j-1)(p-c)q\ge cq$。扣除成本再收入 $pq$ 得到下一批公式，依归纳每批可执行。采购预算事前足额冻结且逐次支付，故上界可达。
+\end{proof}
+
+\begin{theorem}[五处可改参数的最小改造]
+固定 $N=6,c=1$，令 $(K_X,W_0,p,B_X,m)$ 逐项取 $(3,3,2,6,1)$ 的原值或 $(6,6,1,12,2)$ 的对应替代值。共 $32$ 组，恰 $9$ 组完全覆盖，最少改动三处，达到该下界有四组。
+\end{theorem}
+\begin{proof}
+必须取 $K_X=6$。$(p,B_X)$ 四种取值中恰三种使 $B_X/p\ge6$，$(m,W_0)$ 也恰三种使 $mW_0\ge6$。三组坐标不交，故计数 $1\cdot3\cdot3=9$。后两组至少各改一处，且各有两种单改，最小方案共四种。若固定一批，$16$ 组中只有三组满额。
+\end{proof}
+\begin{center}\small
+\begin{tabular}{@{}clrrrrr@{}}
+\toprule
+方案&容量均提高至 $6$，另作两项改动&$p$&$B_X$&$W_0$&$m$&利润\\\midrule
+A&增预算、增周转金&2&12&6&1&6\\
+B&增预算、分批&2&12&3&2&6\\
+C&降单价、增周转金&1&6&6&1&0\\
+D&降单价、分批&1&6&3&2&0\\\bottomrule
+\end{tabular}
+\end{center}
+原点只改容量、只增预算或只增工作现金均有 $Q_1=3$，三项同改得 $6$。逐步增益为零不能用作删去整条路径的依据。方案 D 的零利润与扩容成本须独立考虑。若回款延迟，须回到逐笔前缀。
+
+\addtocontents{toc}{\protect\newpage}
+\chapter{主动区别观测与制度修复障碍}\label{ch:probe}
+\section{当期等价的八种制度}
+\begin{definition}[可重置的测试规程]
+初态由隐藏三位 $(j,m,p')\in\{0,1\}^3$ 指定，分别标识误拒后复核、规则迁移保权和错账补付是否通过。三个测试词为
+\[
+ w_j=(\text{误拒},\text{复核}),\quad
+ w_m=(\text{确权},\text{换版},\text{到期}),\quad
+ w_p=(\text{错记},\text{追回},\text{补付},\text{核账}).
+\]
+每项测试从独立副本启动。八个初态的观察相同，初态及各测试中间态按隐藏三位分别保留，末端只按测试名及结果合并。中间只观察测试名和进度，直到词末才读相应位。每个测试词内部按唯一顺序继续，操作成本均为一，其他输入进入吸收拒绝态。测试失败只表示未通过该项检查。
+\end{definition}
+\begin{theorem}[有限测试的分辨率]
+完整自动机有 $63$ 个状态。深度 $0,1,2,3,4$ 的初态分块数依次为 $1,1,2,4,8$，全图分块数依次为 $14,17,20,23,27$。八个初态的 $28$ 对中，最短区别词长为 $2,3,4$ 的对数分别为 $16,8,4$。
+\end{theorem}
+\begin{Certificate}[由测试长度逐级分裂]
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1.65cm,y=.87cm]
+\foreach \i/\l in {0/000,1/001,2/010,3/011,4/100,5/101,6/110,7/111}{
+\node[greenbox,minimum width=1.16cm,minimum height=6mm,inner sep=2pt] (a\i) at (\i,0) {\texttt{\l}};}
+\foreach \i/\l in {0/00,1/01,2/10,3/11}{
+\node[box,minimum width=2.8cm,minimum height=6mm,inner sep=2pt] (b\i) at ({2*\i+.5},1.13) {\texttt{\l*}};}
+\foreach \i in {0,1}{\node[orangebox,minimum width=6.05cm,minimum height=6mm,inner sep=2pt] (c\i) at ({4*\i+1.5},2.26) {\texttt{\i**}};}
+\node[graybox,minimum width=12.64cm,minimum height=6mm,inner sep=2pt] (d) at (3.5,3.39) {\texttt{***}};
+\foreach \i in {0,...,7}{\pgfmathtruncatemacro{\k}{floor(\i/2)}\draw[inkblue] (b\k.south)--(a\i.north);}
+\foreach \i in {0,...,3}{\pgfmathtruncatemacro{\k}{floor(\i/2)}\draw[inkblue] (c\k.south)--(b\i.north);}
+\foreach \i in {0,1}{\draw[inkblue] (d.south)--(c\i.north);}
+\foreach \y/\z in {0/4,1.13/3,2.26/2,3.39/{0,1}}{\node[font=\small,anchor=east] at (-.56,\y){深度 $\z$};}
+\end{tikzpicture}
+\caption{星号表示该位在当前深度尚无法辨认。每行均覆盖相同的八个初态。}
+\end{figure}
+\end{Certificate}
+\begin{proof}
+每个初态有 $1+2+3=6$ 个独立中间态，末端共用六个结论态，另有一个拒绝态，合计 $8+48+6+1=63$。第 $h$ 轮中间块为 $6+\sum_{k=1}^3\min(k,h)$，再加七个终端块及已可区分的初态块即得全图数。第一处相异位决定最短可见词，按前缀分别有 $4^2,2\cdot2^2,4\cdot1^2$ 对。
+\end{proof}
+
+\clearpage
+\section{只观察总量时的最坏修复时间}\label{sec:diag}
+\begin{definition}[未知缺口试验]
+四容量依次为科研复验 $K$、贡献识别 $V$、支付履约 $P$、救济续接 $J$，上限均为 $8$。真实初态固定，恰一项为 $4$，其余为 $8$。单项动作使对应容量增加 $2$，双项 $KV,PJ,VJ$ 各增 $1$，超过上限则截断。逐轮反馈只报告四项最小值，目标是各项全满。
+\end{definition}
+\begin{theorem}[信息价值的精确界]\label{thm:diag}
+对于确定性策略，预先固定计划、使用总量反馈、先独立诊断一轮、初态已知四种模式的最坏最短工期依次为 $8,4,3,2$。
+\end{theorem}
+\begin{Certificate}[反馈策略的全部可达分支]
+先作 $KV$。若观察为 $5$，再作 $K$。若为 $4$，再作 $P$。之后依下表完成。
+\begin{center}
+\begin{tabular}{@{}lllcl@{}}
+\toprule
+第一步读数&第二步&第二步读数&已定位缺口&剩余动作\\\midrule
+$5$&$K$&$7$&$K$&$K$\\
+$5$&$K$&$5$&$V$&$V,V$\\
+$4$&$P$&$6$&$P$&$P$\\
+$4$&$P$&$4$&$J$&$J,J$\\\bottomrule
+\end{tabular}
+\end{center}
+\end{Certificate}
+\begin{proof}
+固定计划须向四个坐标各安排至少四单位，故至少八轮。每个单项做两次可达。已知缺口恰需两轮。强制先做一轮无增量的准确诊断则需三轮。
+
+反馈情形中，任意首步至多触及两项。令真实缺口位于未触及的坐标，读数仍为 $4$，至少两个缺口位置不可区分。若总工期只有三轮，剩下两轮每轮都须把两单位全部给真实缺口。此时第二步必须对两个不同位置同时各给两单位，矛盾。表中给出四轮上界。
+\end{proof}
+
+\begin{corollary}[诊断的价格上限]
+准确诊断耗用 $c_D$ 轮等价资源且不改变初态，先诊断严格优于单用反馈当且仅当 $c_D<2$。
+\end{corollary}
+\begin{proof}
+比较 $c_D+2$ 与 $4$。若诊断会改变资格或存在误判，则需把响应与误差纳入状态重新计算。
+\end{proof}
+
+\clearpage
+\section{线性障碍与有限可达性的差别}
+\begin{definition}[分配修复复形]
+在实数域取有限维空间及线性映射
+\[
+ C_2\xrightarrow{\partial_2}C_1\xrightarrow{\partial_1}C_0,\qquad
+ \partial_1\partial_2=0 .
+\]
+$C_1$ 记录带符号的分配缺陷，$\partial_1$ 记录须守恒的量，$\partial_2$ 的列是候选动作对缺陷的净修复方向。对 $\omega\in\ker\partial_1$，令 $[\omega]$ 为其在 $H_1=\ker\partial_1/\ran\partial_2$ 中的类。实际可用的 $u_s$ 另受权限、非负性、期限与资源约束。
+\end{definition}
+\begin{theorem}[对偶否决证书]\label{thm:dual}
+$[\omega]\ne0$ 当且仅当存在行向量 $\lambda$ 使 $\lambda\partial_2=0$ 且 $\lambda\omega>0$。若真实轨迹满足 $R_0=\omega$ 和 $R_{s+1}=R_s-\partial_2 u_s$，则在此证书下对所有有限 $s$ 有
+\[
+ \norm{R_s}\ge\lambda\omega/\norm{\lambda}_*>0 .
+\]
+\end{theorem}
+\cert{给出矩阵、初值和对偶向量，核对链条件、循环条件和两项配对。$\norm{\cdot}_*$ 为所用向量范数的对偶范数。}
+\begin{proof}
+若 $\omega$ 在像中，任何消去该像的线性泛函也消去 $\omega$。反向，把像空间的一组基与 $\omega$ 合并后扩充为 $C_1$ 的基，令泛函在 $\omega$ 上取一，其余基向量上取零。逐步作用得 $\lambda R_{s+1}=\lambda R_s$，归纳后再用对偶范数不等式。
+\end{proof}
+
+\begin{Certificate}[追回与补付的区别]
+按甲、乙、专户、冻结额排序，设目标余额为 $b=(5,4,0,0)^\top$，初始余额为 $x_0=(2,4,0,3)^\top$。取 $\partial_1=(1,1,1,1)$，则 $\omega=b-x_0=(3,0,0,-3)^\top$，$\partial_1\omega=0$。只准追回时，唯一的单位修复列为 $u=(0,0,1,-1)^\top$。取 $\lambda=(1,0,0,0)$，有 $\lambda u=0$，$\lambda\omega=3$。允许从专户向甲补付后，增加单位修复列 $v=(1,0,-1,0)^\top$，于是 $\omega=3u+3v$。先追回 $3$ 单位至专户，再向甲补付 $3$ 单位，余额依次为 $x_0+3u=(2,4,3,0)^\top$ 和 $x_0+3u+3v=b$，各步余额均非负。
+\end{Certificate}
+\begin{remark}[零类仍须查验时序]
+若专户期初为零且强制先补付，本例即使有线性分解仍不能执行。零类排除了这一线性障碍，资金与动作顺序的可行性仍应另证。若动作随版本改变，需在每一步共同核对 $\lambda$ 的消去性。
+\end{remark}
+
+\chapter{分量残差、方向覆盖与第一轮求解}\label{ch:old}
+\section{LHTS、TPH 与 G-HIT 的有限特例}\label{sec:lhts-example}
+\begin{definition}[残差与路径记录]
+给定非负残差向量 $r(x)$，对动作 $a$ 的实际后继 $y$，登记
+\[
+ \delta_a(x)=r(x)-r(y),\qquad
+ \mathfrak e=(x,a,y,\delta_a,c,\nu,t,\eta,\mathrm{par}) .
+\]
+LHTS 在此使用端点差，保留单位、时间和证据。若路径上各残差绝对连续，则端点差等于沿路径的负导数积分。离散试验直接计算差，不对制度动作假设可微性。
+\end{definition}
+\begin{lemma}[可核验下降]
+若前后测量误差分别不超过 $e_j,e'_j$，真实下降至少为 $\hat r_j-\hat r'_j-e_j-e'_j$。同版本连续路径各步的真下降之和为首尾残差之差。
+\end{lemma}
+\begin{proof}
+分别代入前值下界和后值上界。沿路径累加相邻端点抵消。该等式记录结果变化，单一动作的因果归属还需控制并发变化。
+\end{proof}
+
+\begin{definition}[方向覆盖与有限命中]
+TPH 在此将有相同单位的原始增量向量张成子空间 $V$，以正交投影 $P_V$ 衡量 $E_V=\norm{(I-P_V)r}_2^2$。G-HIT 在版本和权限冻结的有限有向图上按实际动作判定
+\[
+ \Hit(x)\iff \bigwedge_{j\in J_{\rm req}}(r_j(x)\le\epsilon_j)
+ \ \land\ I(x)\land\mathsf{Executable}(x)\land\mathsf{EvidenceClosed}(x).
+\]
+$I$ 表示所列不变量。后两项分别检查操作可执行性与所需证据齐备。筹备图中的证据是模型参数与计算轨迹，实际交付图须另有支付、服务和权利回执。
+\end{definition}
+\begin{proposition}[有限命中与不可达证书]
+对完整有限图，从初态逐轮加入所有合法后继。稳定可达集与命中集相交当且仅当存在有限命中路径。
+\end{proposition}
+\cert{成功时提交状态及动作词。失败时提交一个含初态、对后继封闭且与命中集不交的集合。}
+\begin{proof}
+第零轮仅含初态。若第 $n$ 轮恰为至多 $n$ 步可达点，添加全部后继即得第 $n+1$ 轮。集合严格增长次数小于顶点数。任一所述封闭集依归纳包含全部可达点，故足以否定命中。
+\end{proof}
+
+\clearpage
+\section{四项容量与动态规划}
+\begin{definition}[第一轮状态和动作]\label{def:first}
+取 $x=(K,V,P,J)\in\{0,\ldots,8\}^4$，符号同第~\ref{sec:diag} 节。每个新增复核包恰消耗四类能力各一份。各包同质且可重配，无时序冲突，既有义务另有保障。于是
+\[
+ Y(x)=\min\{K,V,P,J\},\quad r(x)=8\mathbf 1-x,\quad
+ \A_0=\{K,V,P,J,KV,PJ,VJ\}.
+\]
+各动作占一轮，单字母原始增量为对应方向的二倍，双字母各增一份，逐项饱和于八。$Y$ 的上界来自每项必要条件，按序配对前 $Y$ 份即可达到。若主体间不可配对，须另引入匹配关系。
+\end{definition}
+
+\begin{Certificate}[正交覆盖的演算]
+以 $x_0=(8,4,5,3)$ 为例，残差 $(0,4,3,5)$。按下列次序增加原始方向。表中 $K$ 表示方向名称，在已满坐标的真实增量为零。
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+已纳入方向 & 未覆盖分量 & $E_V$\\\midrule
+$K$ & $(0,4,3,5)$ & $50$\\
+$K,V$ & $(0,0,3,5)$ & $34$\\
+$K,V,PJ$ & $(0,0,-1,1)$ & $2$\\
+$K,V,PJ,J$ & $(0,0,0,0)$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+第三行用 $(3,5)$ 在 $(1,1)$ 上的投影 $(4,4)$。线性组合允许带符号系数，实际动作只允许非负整数次，故零投影误差仍需路径证书。
+\end{Certificate}
+\begin{theorem}[首步递推与计数]\label{thm:dp}
+忽略不改变状态的动作，记 $y=F_ax$。令 $d(x)$ 为最少轮数，$A_*(x)$ 为最短路径中最小的累计缺口 $\sum_{t=1}^{d}(8-Y(x_t))$。则
+\[
+ (d,A_*)(x)=\min_a^{\rm lex}\big(1+d(y),8-Y(y)+A_*(y)\big).
+\]
+终点取 $(0,0)$，无通路取无穷。最短路径数沿第一项最小的分支相加，双目标最优数沿两项均最小的分支相加，终点两数均为一，无通路均为零。
+\end{theorem}
+\begin{proof}
+无效动作有正工期且不改变后续条件，删除严格改进。其余边严格降低 $\norm r_1$。按此整数归纳，给定首步后最优后缀可以替换任何较劣后缀。不同首步的动作词互不相交，即使到达同一后继也应分别计数。
+\end{proof}
+
+\clearpage
+\section{六轮下界、排列计数与动作集比较}
+\begin{theorem}[第一轮的精确最优值]\label{thm:six}
+从 $8453$ 出发，目标 $8888$ 的最短工期为六轮，最短路径共 $690$ 条。累计缺口最小为 $12$，恰 $16$ 条达到，首步集合为 $\{J,PJ,VJ\}$。四位数依次编码四个容量。
+\end{theorem}
+\cert{一条见证为 $J,V,PJ,V,PJ,PJ$，后继依次为
+\[
+ 8455,\quad8655,\quad8666,\quad8866,\quad8877,\quad8888.
+\]
+逐轮缺口 $4,3,2,2,1,0$。}
+\begin{proof}
+初始缺口总和 $12$，一步最多减二。由归纳，第 $t$ 步后总和至少 $12-2t$，故不能早于六轮。上列见证取等。六轮路径不能有无效增量，因此不含 $K,KV$。若 $V,P,J,PJ,VJ$ 的使用次数依次为 $v,p,j,b,c$，则
+\[
+ 2v+c=4,\qquad2p+b=3,\qquad2j+b+c=5.
+\]
+由 $b=1,3$ 和 $c=0,2,4$ 逐项筛得五组。每组的任意排列均无超额。
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+$(v,p,j,b,c)$ &$(0,1,0,1,4)$&$(1,0,0,3,2)$&$(1,1,1,1,2)$&$(2,0,1,3,0)$&$(2,1,2,1,0)$\\\midrule
+多项式排列数 &30&60&360&60&180\\\bottomrule
+\end{tabular}
+\end{center}
+相加得 $690$。每个前缀后三个未满坐标的最大缺口至少为 $\lceil(12-2t)/3\rceil$，六项求和为 $12$。只保留每一前缀都取等的排列，按定理~\ref{thm:dp} 求和得 $16$，直接复算见附录~\ref{sec:path-counts}。第一步若未提高 $J$，仍缺五份，不能取等。
+\end{proof}
+
+\begin{Certificate}[七初态与六个动作集的最短轮数]
+列中“无 $J$”删除所有涉及 $J$ 的动作，“制度”只含 $V,P,J,VJ,PJ$。横线表示目标不可达。
+\begin{center}\small
+\begin{tabular}{@{}crrrrrr@{}}
+\toprule
+初态 & 全部 & 仅单项 & 删除 $PJ$ & 无 $J$ & 仅 $K$ & 制度\\\midrule
+$2888$ &3&3&3&3&3&--\\
+$4466$ &6&6&6&--&--&--\\
+$8453$ &6&7&7&--&--&6\\
+$8446$ &5&5&5&--&--&5\\
+$8488$ &2&2&2&2&--&2\\
+$4888$ &2&2&2&2&2&--\\
+$5555$ &6&8&7&--&--&--\\\bottomrule
+\end{tabular}
+\end{center}
+\end{Certificate}
+
+\clearpage
+\section{只改变科研容量的三次比较}\label{sec:shift}
+第~\ref{ch:prod} 章给出了比较原则。本节在同一有限图内固定贡献识别、履约与救济容量，只改变科研容量，从而分离技术进步与投入优先级之间的关系。
+
+\begin{definition}[两轮内的可比计划]
+初态为 $x(k)=(k,6,8,8)$，$k\in\{4,6,8\}$。每次选择 $\A_0$ 中一个动作，消耗一个预算单位，最多两轮。完成后可以零成本维持到第二轮末。即使某一坐标已经满额，尝试投入仍计成本。以原地维持为基线，比较
+\[
+ R_k(w)=\frac{Y(F_wx(k))-Y(x(k))}{|w|},\qquad |w|\in\{1,2\}.
+\]
+纯科研词只含 $K$，纯制度词只含 $V,P,J,PJ,VJ$，其余为联动词。$KV$ 本身含两类资源。分型按投入决定，不按事后增量倒推。
+\end{definition}
+\begin{theorem}[科研、联动、制度依次占优]\label{thm:shift}
+依次提高 $k$，三类路径的最优单位收益出现两次严格的优先级反转。
+\end{theorem}
+\begin{Certificate}[每个初态的全部候选]
+每次比较均有 $7+7^2=56$ 个候选词，纯科研、纯制度与联动三类分别有 $2,30,24$ 个。表中括号内给出一个达到该列最大值的动作词，逗号分隔两轮。
+\begin{center}\small
+\begin{tabular}{@{}cccccl@{}}
+\toprule
+初态 & $Y$ & 纯科研 & 纯制度 & 联动 & 严格占优\\\midrule
+$4688$ &4&$2\ (K)$&$0\ (V)$&$3/2\ (K,KV)$&科研\\
+$6688$ &6&$0\ (K)$&$0\ (V)$&$1\ (KV)$&联动\\
+$8688$ &6&$0\ (K)$&$2\ (V)$&$1\ (KV)$&制度\\\bottomrule
+\end{tabular}
+\end{center}
+\end{Certificate}
+\begin{proof}
+纯科研保持 $V=6$，纯制度保持 $K=k$，再用每步至多增二的界，表列单步即分别取到两类上界。联动词若长一只能取 $KV$。长二时，$K,V$ 的总增量至多为四，因此两者的最小值至多为 $\min(8,\lfloor(k+6+4)/2\rfloor)$。从各行上界中减去相应基线，再除以二，依次得 $3/2,1,1$ 的上界。第一行用 $K,KV$ 达到，后两行用 $KV,KV$ 达到。与单步比较即得全表。
+\end{proof}
+\begin{remark}
+三次比较使用同一组动作、同一预算和同一终点指标。$4688\to6688\to8688$ 是连续增加科研容量的对照序列。若在中间阶段重选，联动已更有利。第二次单独增加科研容量不能即时提高 $Y$，却改变了下一步哪项投入最有价值。
+\end{remark}
+
+\chapter{不确定正交基下的 LHTS—TPH—G-HIT}\label{ch:uncertain}
+第~\ref{ch:old} 章的动作 $K$ 把新增资源投入科研复验。若执行端只接受编号，且事先不知道哪个编号对应科研复验，原来的最优动作词还能否执行？第~\ref{sec:diag} 节隐藏的是单个缺口的位置。这里还要考察命令与物理坐标的对应关系未知时，哪些候选可以共用一棵策略树。
+
+\section{正交覆盖与可执行方向}\label{ch:directions}
+\begin{definition}[三种不确定性]
+固定物理任务坐标、单位和内积。令 $B_\theta\in\RR^{d\times k}$ 满足 $B_\theta^\top B_\theta=I_k$，$P_\theta=B_\theta B_\theta^\top$。当 $k<d$ 时，列向量构成其像空间的正交规范基。区分三种机制。
+\begin{enumerate}
+\item 只换表示。$B'=BQ$，$Q^\top Q=I_k$，同一动作的系数同步变为 $Q^\top u$。
+\item 可用子空间改变。不同参数的投影 $P_\theta$ 可以不同。
+\item 执行接口不明。控制端发出相同系数 $u$，实际作用为 $B_\theta u$，发令时无法按真实参数换算。
+\end{enumerate}
+\end{definition}
+\begin{theorem}[换基与投影误差界]
+第一种机制保持实际动作与投影。第二种机制下，若 $\|P_\theta-\widehat P\|_2\le\eta$，则对每个非零向量 $g$，
+\[
+ \frac{\|(I-P_\theta)g\|}{\|g\|}
+ \le \min\left\{1,\frac{\|(I-\widehat P)g\|}{\|g\|}+\eta\right\}=e .
+\]
+若 $e<1$，则 $\|P_\theta g\|^2\ge(1-e^2)\|g\|^2$。
+\end{theorem}
+\cert{记录 $B,\widehat P$、实际可用投影的误差上界及动作转换规则。所有范数均取欧氏范数或诱导算子范数。}
+\begin{proof}
+有 $BQ(Q^\top u)=Bu$ 及 $BQQ^\top B^\top=BB^\top$。再分解 $I-P_\theta=I-\widehat P+\widehat P-P_\theta$，用三角不等式及正交投影的收缩性。最后对 $g=P_\theta g+(I-P_\theta)g$ 用勾股恒等式。
+\end{proof}
+
+\clearpage
+\begin{proposition}[覆盖充分仍可能没有共同命令]
+取 $d=k=1$，两个基为 $+1,-1$，目标为 1，命令 $u\in[-1,1]$。两个投影均为恒等映射，任一基单独已知均一步可解，但最坏绝对误差的最小值为 1。
+\end{proposition}
+\cert{取共同命令 $u=0$。}
+\begin{proof}
+$\max\{|1-u|,|1+u|\}=1+|u|$，其最小值为 1。所需容差小于 1 时，任何相同单步命令均失败于至少一个候选。
+\end{proof}
+
+\subsection*{三种计算各自负责的判断}
+LHTS 记录哪项残差实际改变及证据来源。TPH 比较可用方向与能区分候选的轨迹。G-HIT 在动作、权限、成本和证据齐备的条件下验收。只有真实执行端能够实现 $-P_\theta g$，才可直接使用投影下降估计。法定权利、合同当事人和应付金额继续在原任务坐标核验。
+
+\subsection*{由下降界到有限时限}
+若同一合法控制律在所有未命中分支上满足 $\Phi_{t+1}\le\Phi_t-\gamma$，$\gamma>0$，且 $\Phi\ge\Phi_{\min}$，则至多 $\lfloor(\Phi_0-\Phi_{\min})/\gamma\rfloor+1$ 步内必出现命中。这里假设未命中时总能继续，且预算覆盖该步数。否则逐步相加得到 $\Phi_t\le\Phi_0-t\gamma<\Phi_{\min}$，矛盾。只对大残差区有下降界时，该论证仅保证进入小残差区，仍须检验终端回执。
+
+\subsection*{命中所需的信息}
+第~\ref{ch:rotation} 节考察未知旋转角给一步命中带来的误差下界。多步行动还有另一种可能。一次投入既改变残差，也可能让原来无法区分的两个候选产生不同读数。第~\ref{ch:policy} 节据此按观察历史选择后续动作，并在每个分支上核验权限、预算与终端证据。
+
+第~\ref{ch:channels} 节先沿用定理~\ref{thm:shift} 的两轮收益率目标，再改为限期达到满额。对后一任务，第~\ref{ch:three}、\ref{ch:bounds} 节确定保证命中所需的事前信息与工期。若事前信号可能误报，第~\ref{ch:signal}、\ref{ch:risk} 节分别计算条件成功率和模型误差下的保证界。
+
+\clearpage
+\begingroup
+\setlength{\intextsep}{6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\section{连续未知正交基的精确命中半径}\label{ch:rotation}
+\begin{definition}[二维旋转模型]
+初始误差 $r\in\RR^2$ 可见，$R=\norm r>0$。一次发出 $\norm u\le L$ 的命令，真实误差变为 $r-\rot_\theta u$。$\rot_\theta$ 是平面旋转矩阵，$|\theta|\le\alpha\le\pi/2$，$L\ge0$。本节假定全部动作已获准，命中要求终端误差不超过 $\varepsilon$ 且可核验。
+\end{definition}
+\begin{theorem}[必要且充分的一步容差]
+\[
+ \rho_*=\min_{\norm u\le L}\max_{|\theta|\le\alpha}\norm{r-\rot_\theta u}
+ =\sqrt{R^2\sin^2\alpha+[R\cos\alpha-L]_+^2}.
+\]
+存在共同命令保证命中当且仅当 $\rho_*\le\varepsilon$。
+\end{theorem}
+\cert{取 $s_*=\min(L,R\cos\alpha)$，命令 $u_*=s_*r/R$。下界仅需检查两个端点旋转。}
+\begin{proof}
+对任意长度 $s=\norm u$，最大平方误差至少为两端点的平均平方误差
+\[
+ R^2+s^2-2\cos\alpha\,\langle r,u\rangle
+ \ \ge\ (s-R\cos\alpha)^2+R^2\sin^2\alpha .
+\]
+右端在 $[0,L]$ 上由 $s_*$ 取到最小值。沿 $r$ 发令时，平方误差为 $R^2+s_*^2-2Rs_*\cos\theta$，恰在两端取得该下界。
+\end{proof}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=.70,>=Stealth]
+\draw[->,black!35](-.3,0)--(6.0,0);
+\draw[->,inkblue,very thick](0,0)--(5,0) node[right,above]{$r$};
+\draw[->,jade,thick] (0,0)--(3.2,2.4) node[above]{$\rot_{\alpha}u_*$};
+\draw[->,jade,thick] (0,0)--(3.2,-2.4) node[below]{$\rot_{-\alpha}u_*$};
+\draw[thick,jade] (3.2,-2.4) arc (-36.87:36.87:4);
+\draw[rust,thick] (3.2,2.4)--(5,0) node[midway,right]{$3$}--(3.2,-2.4) node[midway,right]{$3$};
+\fill[inkblue](0,0)circle(2pt) node[below left]{$0$};
+\fill[jade](4,0)circle(2pt) node[below left]{$u_*$};
+\node[align=left,anchor=west]at(7,0){$r=(5,0),\quad L=4$\\[5pt]$\cos\alpha=4/5,\quad u_*=(4,0)$\\[5pt]$\rho_*=3$\\[5pt]\small 容差达到 3 时可保证一步命中。\\[3pt]\small 小于 3 时无共同一步解。};
+\end{tikzpicture}\caption{绿色圆弧为同一命令的实际作用范围，两条橙线给出最坏误差。}
+\end{figure}
+\begin{corollary}[有限步保证]
+若每步能重测真实误差，$L\ge R\cos\alpha$ 且 $0<\alpha<\pi/2$，即使角度逐步改变，执行 $u_t=r_t\cos\alpha$ 仍有 $\norm{r_h}\le R(\sin\alpha)^h$。
+\end{corollary}
+\begin{proof}
+单步界给出 $\norm{r_{t+1}}\le\norm{r_t}\sin\alpha$，误差非增保证后续命令合规。由归纳得式。任意正容差可按此选择有限步数，零容差须另证。
+\end{proof}
+
+\endgroup
+
+\clearpage
+\section{在同一观察历史上选择动作}\label{ch:policy}
+\begin{definition}[信息集、策略与终端证书]
+令 $\omega$ 为候选世界，包含基、状态和规则版本。对有限系统，$B(h)$ 收集与已见历史 $h$ 相容的所有当前世界。世界内的具体状态记为 $x_\omega$。策略在相同历史上只能给出同一动作 $a$。若世界可改变，须把允许的转移写入后继关系。条件概率为零但仍属确定性保证范围的世界继续单列。
+\[
+ \Hit(x)=\left[\bigwedge_j r_j(x)\le\epsilon_j\right]\land I(x)
+ \land\mathsf{Executable}(x)\land\mathsf{EvidenceClosed}(x).
+\]
+$I$ 包含身份、已成立权利和其他硬约束。证据必须来自同一次执行。成功经终端核验并吸收，允许提前停机。将剩余预算和必要历史写入状态。$A_\cap(B)$ 只含对每个候选都满足预算、权限与前缀约束的动作，包括合规的诊断动作。
+\end{definition}
+
+\begin{theorem}[有限确定性命中的等价递推]
+记 $B_{a,o}$ 为执行 $a$ 后所有与读数 $o$ 相容的后继，$T(B)$ 表示已有可读回执且全部候选命中。记 $W_\ell(B)$ 为存在至多 $\ell$ 步的共同保证策略。则
+\[
+\begin{aligned}
+ W_0(B)&=T(B),\\
+ W_{\ell+1}(B)&=T(B)\ \lor\
+ \bigvee_{a\in A_\cap(B)}
+ \bigwedge_{o:B_{a,o}\ne\varnothing}W_\ell(B_{a,o}).
+\end{aligned}
+\]
+\end{theorem}
+\cert{成功给出动作结点、全部可能读数及对应子树。失败时，对每个合法首动作给一个不能继续保证的读数和子证书。各可行动作至少有一个后继。}
+\begin{proof}
+零步只有终端验收。若尚未命中，任何保证策略的首动作必须对全部当前候选可行。每个可能读数之后的剩余策略都必须保证成功。反过来，固定一个满足合取式的首动作，再按读数连接对应策略，得到共同策略。由步数归纳，两个方向均成立。
+\end{proof}
+\begin{remark}[量词顺序]
+$\forall\omega\,\exists w_\omega$ 仅保证知道真实世界后有解。所需结论为 $\exists\pi\,\forall\omega$，其中 $\pi$ 只能使用已得信息。预先写死同一动作词则进一步限制 $\pi$。每个候选都有解，仍可能没有共同第一步。
+\end{remark}
+\subsection*{接入 LHTS 与 TPH}
+对执行边登记 $\delta_{a,j}^\omega=r_j(x_\omega)-r_j(x'_\omega)$，可计算各分量的最坏下降下界。另存观察分支 $B_{a,o}$。某动作即使当期产出不增，也可能排除候选或使后续动作可行。只在证明确无可行后缀或存在保解替代时剪枝。
+
+\subsection*{已知概率模型下的另一种递推}
+令 $b$ 是候选世界的条件分布，同时保留安全信息集 $B$。对硬约束可行动作计算联合后继和读数的概率，按读数归一化得 $b_{a,o}$。有
+\[
+ V_{\ell+1}(B,b)=\max_{a\in A_\cap(B)}
+      \sum_{o:\,\prb(o\mid b,a)>0}\prb(o\mid b,a)V_\ell(B_{a,o},b_{a,o}).
+\]
+已验收终端值为 1，未验收且无步数时为 0。假定总有安全退出，失败退出值为 0。固定首动作后用全概率公式，按可见分支分别取最优后续策略，再对首动作取最大，归纳即证。未知但跨期固定的参数必须随历史保留。
+
+\clearpage
+\section{从两轮收益率目标到未知动作通道}\label{ch:channels}
+\subsection{已知动作方向，未知真实初态}
+沿用定义~\ref{def:first} 中的容量 $x=(K,V,P,J)$。四项依次为科研复验、贡献识别、支付履约、救济续接，$Y=\min(K,V,P,J)$。单项加二，双项各加一，饱和于八。每动作耗一轮。用四位数表示状态。定理~\ref{thm:shift} 在至多两轮内最大化 $(Y_{\rm end}-Y_0)/n$，$n=1,2$，停止后可免费维持。
+\begin{proposition}[一棵树同时达到三项完全信息最优值]
+若初态只知属于 $\{4688,6688,8688\}$，每轮可见 $Y$，则有一条策略在三个初态分别达到 $2,1,2$。
+\end{proposition}
+\cert{初读为 4 时做 $K$ 后停止。初读为 6 时先做 $V$，读到 8 即停，仍为 6 则做 $K$。}
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}\toprule
+初态 & 初读 & 首动作后的状态 & 末状态 & 单位投入收益\\\midrule
+4688 &4&6688&6688&2\\
+6688 &6&6888&8888&1\\
+8688 &6&8888&8888&2\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+两端状态均取得每步增二的上界。中间状态的两项最低容量相同，$n$ 步向二者总共最多投入 $2n$，故最小值至多增加 $n$。表中逐行取到上界。首行已完成收益率目标，尚未达到满额。
+\end{proof}
+
+\subsection{固定初态，隐藏命令到物理坐标的映射}
+现在把定理~\ref{thm:shift} 的两轮收益率目标改为限期达到 $8888$，物理初态固定为 $4688$。四个命令通道的作用由一个全程固定的未知排列矩阵 $B$ 决定，$x'=\min(8\mathbf1,x+Bu)$，逐项截断。动作编号 $s$ 表示 $2e_s$，$st$ 表示 $e_s+e_t$。
+\[
+ A=\{1,2,3,4,12,34,24\},\qquad B^\top B=BB^\top=I_4 .
+\]
+各轮只能看到真实总量 $Y$。本例假定七个动作在所有排列下均已合法授权，无挤占、撤销或重复支付，$Y=8$ 有可信终端回执。抽象通道只分配新增改进资源。下文关于最少标签数、保证工期和条件命中率的数值均以此任务为准。
+
+\begin{lemma}[有效类型恰为十二种]
+设 $i$ 是作用于科研缺口 4 的通道，$j$ 是作用于识别缺口 2 的通道。各通道累计投入为 $z$，则
+\[
+             Y_{ij}(z)=\min\{8,4+z_i,6+z_j\}.
+\]
+\end{lemma}
+\begin{proof}
+其余两项已满，交换它们不改变任何读数，故 $24$ 个排列归成至多 $4\cdot3=12$ 类。对每个 $(i,j)$，依次做 $i,i,j$，总投入恰为 6，唯有该有序类型达标。因此十二类两两可分。
+\end{proof}
+
+\clearpage
+\section{三轮命中的最小辨识信息}\label{ch:three}
+\begin{theorem}[任意后验下的精确三轮值]\label{t:three}
+设 $p_{ij}$ 为发出首动作前的有序类型概率。允许每轮观察 $Y$。则三轮内的最优成功概率为
+\[
+ \boxed{V_3(p)=\max_{s=1,\ldots,4}
+ \left(\max_{j\ne s}p_{sj}+\max_{i\ne s}p_{is}\right).}
+\]
+因此支持集可由同一棵三轮树保证命中，当且仅当它包含于某个 $\{(s,j),(i,s)\}$。此处确定性判断取全部可能类型为支持集。
+\end{theorem}
+\cert{固定 $s$，分别取行、列最大项 $j,i$。做 $s$，若读数为 6，则做 $s,j$；若为 4，则做 $i,i$。两条命中分支的总投入依次为 $4e_s+2e_j$ 和 $4e_i+2e_s$。}
+\begin{proof}
+三轮总投入为 6，任何浪费都会使满额不可达。首动为单项 $s$ 时，能成功的类型只能有 $i=s$ 或 $j=s$。前一类首读为 6，后二轮需在 $s$ 和未知 $j$ 各投入 2。第二轮做 $s$ 不揭示 $j$，只剩一次猜测。第二轮做别的单项或任一双项，欲不浪费就已唯一指定了 $j$，否则两轮合计无法实现所需向量。后一类首读为 4，余量必须全部投向同一个 $i$，也只能命中一类。证书同时取到两个上界。
+
+若首动为双项 $st$，可能成功的只有 $(s,t)$、$(t,s)$。两者首读均为 5。第二轮若投某个单项，至多一个方向不浪费。若再做 $st$，两者读数仍同为 6，末步只能选一个方向。其余双项均浪费。故该首动至多命中一个类型，其概率不超过上式。随机化是确定性树的混合，无法超过最大值。
+\end{proof}
+
+\begin{corollary}[六个标签充分且必要]
+若可预先取得一个无误的确定性标签，且希望对全部十二种类型保证三轮命中，则最小标签数为六。可取无序对 $\{i,j\}$。用等长二进制传输时最少需要三位。
+\end{corollary}
+\begin{proof}
+每棵树至多覆盖两类，故至少需六个标签。给定 $\{s,t\}$，先做 $s$。若读得 6，执行 $s,t$；若读得 4，执行 $t,t$。两种方向均恰好消除 6 单位缺口，故六类足够。
+\end{proof}
+\begin{remark}
+此处最少六个指\textbf{行动前的信号取值数}。策略还要使用过程读数。相同标签所含的类型可以被未来动作区分，因此它通常比保持所有未来读数的最粗稳定商更粗。若无过程反馈，三轮固定词仅能命中一个有序类型，需要十二个无误标签。
+\end{remark}
+
+\subsection*{为什么类型数相同，命中率仍会不同}
+仅有两个等概率类型时，$\{(1,2),(2,1)\}$ 可共同保证三轮命中。对 $\{(1,2),(1,3)\}$，两种类型都把大缺口放在 1，首做 1 后得到相同读数，无法无损确定另一个通道。代入定理~\ref{t:three} 得最优成功率 $1/2$。由此，分型质量取决于同一类型内部能否共享执行策略。
+
+\clearpage
+\section{四、五、八轮的确定性边界}\label{ch:bounds}
+\begin{definition}[成功集合递推]
+令 $U$ 为十二种有序类型，$B\subseteq U$ 为候选，$z$ 为累计投入。$\mathcal C_h(B,z)$ 保存 $h$ 步内各棵树成功集合中按包含关系极大的集合。记 $\mathrm{Max}$ 为去重并删除真子集。终端族只含 $\{b\in B:Y_b(z)=8\}$ 这一集合，允许它为空。令 $B_o=\{b\in B:Y_b(z+u_a)=o\}$，则
+\[
+ \mathcal C_{h+1}(B,z)=\mathrm{Max}
+ \bigcup_{a\in A}
+ \left\{\bigcup_{o:B_o\ne\varnothing} S_o:
+       S_o\in\mathcal C_h(B_o,z+u_a)\right\}.
+\]
+\end{definition}
+\begin{proof}[递推正确性]
+固定首动作后，各读数分支可独立接树。总成功集合为各分支成功集合的并。替换某一分支为其超集不会减少整体覆盖。由步数归纳，公式无遗漏。这里满额吸收，且七个动作始终可用，故提前命中可补齐剩余步数。
+\end{proof}
+\begin{theorem}[最小工期和信息数]
+无先验标签时，预先固定动作词需八轮，按总量反馈需五轮。允许四轮且有反馈时，两种标签充分且必要。
+\end{theorem}
+\cert{对每个固定首动作应用上式。表内为最大成功类型数。}
+\begin{center}\small
+\begin{tabular}{@{}crrrrrrrr@{}}\toprule
+轮数 & $1$ & $2$ & $3$ & $4$ & $12$ & $34$ & $24$ & 全部首动取最大\\\midrule
+3 &2&2&2&2&1&1&1&2\\
+4 &7&7&7&7&8&8&8&8\\\bottomrule
+\end{tabular}
+\end{center}
+四轮极大集合按大小 $5,6,7,8$ 分别有 $4,4,40,7$ 个。两个大小为 8 的可达集合如下，括号内首位是缺口 4 的通道。下文以 $ij$ 简写有序类型。
+\[
+ C_0=\{12,13,14,21,23,24,31,42\},\qquad
+ C_1=\{13,24,31,32,34,41,42,43\}.
+\]
+\begin{proof}
+固定动作词需要每通道至少投入 4，共需 16，连续两次遍历四个单项恰好达到。四轮反馈最多覆盖八类，故无标签无法保证。五轮时先依次做 $1,2,3,4$，总量首次从 4 升至 6 的轮次正好是 $i$。末轮再做 $i$ 即达标。四轮时提前知道 $i\in\{1,2\}$ 或 $i\in\{3,4\}$，即可选覆盖相应类型的树，因两组分别包含于 $C_0,C_1$。下界与构造相合。
+\end{proof}
+{\small\textbf{核验方法}\quad 附录~\ref{app:channels} 分别递推最大成功数与极大成功集合，逐个首动作核对上表。第~\ref{ch:replay} 节给出一位信息的直接动作表。}
+
+\clearpage
+\section{细化概率分型与高概率命中}\label{ch:signal}
+\begin{definition}[有噪观察]
+十二种有序类型先验均匀。信号 $S$ 报告六个无序对之一，以概率 $q$ 报对，错误时等概率报告其余五对，$1/6\le q\le1$。信号在改进前取得，过程读数 $Y$ 仍准确。对任何给定报告 $S=s$，两个相符类型后验各 $q/2$，其余十种各 $(1-q)/10$。这由各报告边缘概率均为 $1/6$ 及条件概率公式得到。
+\end{definition}
+\begin{theorem}[三种期限的精确条件命中率]
+每个报告下的最优反馈成功率相同，故总体最优值也为
+\[
+ \boxed{V_3=q,\qquad V_4=q+\frac6{10}(1-q)=\frac{3+2q}{5},\qquad V_5=1.}
+\]
+\end{theorem}
+\cert{下表每行给出一棵四轮可达树覆盖的类型。四行分别覆盖所列信号的两个相符类型及六个不相符类型。}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+报告的无序对 & 有序类型的成功集合\\\midrule
+$\{1,2\},\{1,3\},\{2,4\}$ & $12,13,14,21,23,24,31,42$\\
+$\{1,4\}$ & $12,13,14,24,31,41,42,43$\\
+$\{2,3\}$ & $13,21,23,24,31,32,34,42$\\
+$\{3,4\}$ & $12,21,23,24,31,32,34,43$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+$q/2\ge(1-q)/10$。三轮至多覆盖两个类型，两种相符方向可共同命中。四轮最多覆盖八种，取最大的八项后验质量即为上界，表列集合取到它。五轮的普适策略无需信号。
+\end{proof}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=14cm,y=6cm]
+\foreach \v/\l in {0/0,.5/50,1/100}{\draw[black!12](.1667,\v)--(1,\v);\node[anchor=east]at(.16,\v){\footnotesize \l\%};}
+\draw[black!35](.1667,1)--(.1667,0)--(1,0);
+\foreach \v/\l in {.1667/{1/6},.5/{1/2},.875/{7/8},1/1}{\draw[black!25](\v,0)--(\v,-.018) node[below,black]{\footnotesize$\l$};}
+\draw[inkblue,thick](.1667,.1667)--(1,1);
+\draw[jade,very thick](.1667,.6667)--(1,1);
+\draw[rust,thick](.1667,1)--(1,1);
+\node[anchor=west,text=rust]at(1.01,1){\small 5 轮};
+\node[anchor=west,text=jade]at(.24,.81){\small 4 轮};
+\node[anchor=west,text=inkblue]at(.53,.39){\small 3 轮};
+\draw[black!40,dashed](.875,0)--(.875,.95);
+\fill[jade](.875,.95)circle(2pt);
+\node[anchor=east]at(.68,.965){\footnotesize 四轮达 95\%};
+\node[anchor=west]at(1.02,0){\small $q$};
+\end{tikzpicture}\caption{横轴为报告准确率，纵轴为最优命中率。曲线基于所列信号模型。}
+\end{figure}
+
+以 $q=9/10$ 为例，每个正确方向的后验质量为 $9/20$，其余每个方向为 $1/100$。一棵四轮树可额外处理六个方向，故失败质量为 $4/100$。若目标为 $95\%$，三轮要求 $q\ge19/20$，四轮要求 $q\ge7/8$。
+
+\clearpage
+\section{可信概率、信息价值与跨期风险}\label{ch:risk}
+\subsection{分型何时真正提高命中率}
+\begin{theorem}[无代价细化的增益判据]
+有限先验下，令 $S$ 是细信号 $Z$ 的函数。设两级使用同一有限策略菜单 $\Pi$，均可忽略新信息，且策略已通过硬约束检查。令 $g_\pi(\omega)$ 表示条件成功概率，旧策略可包含后续反馈。则
+\[
+ \mathbb E\left[\max_{\pi\in\Pi}\mathbb E(g_\pi\mid Z)\right]
+ \ge \mathbb E\left[\max_{\pi\in\Pi}\mathbb E(g_\pi\mid S)\right].
+\]
+严格增益当且仅当存在一个正概率粗类，其正概率细类之间没有共同最优策略。
+\end{theorem}
+\cert{按粗类列出各细类的权重、最优值和全部并列最优策略。}
+\begin{proof}
+固定任一粗类和一个粗类最优策略。各细类最优值减去该策略的条件成功率均非负。条件均值公式表明它们的加权和等于粗类内的细化增益。加权和为零恰当该粗策略同时在所有正权细类中最优。再按粗类求和。
+\end{proof}
+\begin{remark}
+给同一批数据多贴标签未必增加可用信息。若诊断占去一轮，则应比较 $V_{H-1}^{\rm fine}$ 与 $V_H^{\rm old}$。例如仅有四轮时，耗一轮取得 $q$ 质量的无序对报告，剩余三轮得 $q$；直接做四轮在均匀先验下得 $2/3$。严格增益要求 $q>2/3$。
+\end{remark}
+
+\subsection{模型误差与高概率证书}
+给定每个信号的后验集合 $\mathcal P_s$，只接受同一可实施策略的下界
+\[
+ \sup_{\pi\in\Pi_{\rm safe}}\inf_{p\in\mathcal P_s}
+       \sum_{\omega}p(\omega)g_\pi(\omega)\ge1-\delta .
+\]
+确定性树只在有限菜单中取最大。允许随机化时另行优化混合权重。不能在看到真实类型后再挑该类型最有利的树。若名义后验与真实后验的总变差至多 $\eta$，任一固定成功事件的质量损失至多 $\eta$，直接由总变差的事件上确界定义得到。
+
+\cert{取 $q=0.90$、$\delta=0.05$。四轮名义值 $0.96$。若每个报告的后验总变差上界为 $0.01$，同一策略仍至少有 $0.95$ 的条件成功率。若只知报告正确率，错误分布任意，则表中额外六类的质量可能为零。}
+
+若采用多阶段策略，对每个仍安全的历史给出下一阶段首次失败概率上界 $\delta_t$，按首次失败事件分解有
+$\prb(\text{至少一次失败})\le\sum_t\delta_t$。该界不依赖独立性。权利与授权等硬约束始终逐分支满足。观测噪声或类型漂移超出假设时须重算。
+
+\subsection*{独立留出验证的另一条路线}
+冻结策略、总体、版本和验收器，从同一目标分布独立抽取 59 次完整试验。若真实成功率 $p\le0.95$，全部通过的概率至多 $0.95^{59}<0.05$。因而以全部通过为拒绝域，可在 $5\%$ 水平检验该零假设。这里给出试验设计，未声称已经取得 59 次社会实测。总体成功率不自动保证每个分型的条件成功率。
+
+\clearpage
+\section{可重放的策略与研究接口}\label{ch:replay}
+\subsection{只需一位信息的四轮方案}
+预先只知 $i$ 属于 $\{1,2\}$ 还是 $\{3,4\}$。第一种情形固定首动 $24$。下表列出全部可能的前三个总量读数，连同完整动作。每次决策只依赖已见前缀。另一种情形交换 $1\leftrightarrow3$、$2\leftrightarrow4$，该置换保留动作菜单和总量规则。
+\begin{center}
+\begin{tabular}{@{}cccc@{}}\toprule
+可能有序类型 & 已见的 $Y_1,Y_2,Y_3$ & 四轮动作 & $Y_4$\\\midrule
+$12,14$ & $4,6,7$ & $24\to1\to1\to24$ & 8\\
+$13$ & $4,6,6$ & $24\to1\to1\to3$ & 8\\
+$21$ & $5,6,7$ & $24\to2\to12\to1$ & 8\\
+$23$ & $5,6,6$ & $24\to2\to12\to3$ & 8\\
+$24$ & $5,7,7$ & $24\to2\to1\to24$ & 8\\\bottomrule
+\end{tabular}
+\end{center}
+\cert{首行两种类型产生相同全过程读数。终态达标时仍不知 $j$ 是 2 还是 4。由此得到“已经命中，基仍未识别”的直接见证。}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1.12cm,y=.9cm]
+\foreach \t/\n/\c/\y in {完整有序类型已知/3/inkblue/4,六类可靠信号与反馈/3/jade/3,两类可靠信号与反馈/4/jade/2,仅逐轮总量反馈/5/jade/1,预先固定全部动作/8/rust/0}{
+\node[anchor=east] at (-.18,\y) {\small\t};
+\fill[softgray] (0,\y-.20) rectangle (8,\y+.20);
+\fill[\c] (0,\y-.20) rectangle (\n,\y+.20);
+\node[anchor=west,text=\c] at (\n+.10,\y) {\bfseries\n};
+}
+\end{tikzpicture}\caption{最坏情形下所需改进轮数。信号预先取得，计入行动预算的只有改进动作。}
+\end{figure}
+
+在第~\ref{ch:bounds} 节的五轮方案中，前四次单项投入的顺序固定，最后一次投入才依赖读数。这里提前知道大缺口所在的通道组，就可以先做一次联动投入，再按逐轮读数选择余下三个动作。若再把期限缩至三轮，全部六单位投入都必须落在缺口上。第~\ref{ch:three} 节证明，此时须在行动前把十二种有序类型至少分成六组。
+
+\clearpage
+\subsection{可复查的实验安排}
+将试验固定在同一版、可回放的科研复核包。区分物理任务的意义与动作编号。先用受控样本检查单项与联动的增量、饱和、观察误差及对未结义务的影响。若动作可能改变他人资格、旧权利或资金用途，先撤出不合规分支，再计算可行策略。实际公共探索仍须另查入口、时间、供方资金与本人交付确认。
+\begin{center}\small
+\begin{tabular}{@{}lL{11.7cm}@{}}\toprule
+记录 & 应当能够独立复查的内容\\\midrule
+LHTS & 原坐标残差、观测误差、动作前后读数、父记录及变化时间。\\
+TPH & 候选基、试验结果可区分的类型、完整分支、成本和剩余轮数。\\
+G-HIT & 每条成功路径的终端凭证、全部分支的硬约束、失败集及其概率界。\\\bottomrule
+\end{tabular}
+\end{center}
+\subsection*{复算与来源}
+附录~\ref{sec:channel-count} 以剩余缺口多重集计算最大成功类型数。附录~\ref{sec:channel-sets} 从累计投入和有序类型独立重建极大成功集合，核对第~\ref{ch:bounds} 节的首动作表及第~\ref{ch:signal} 节的分型证书。两种递推的初值、动作和验收条件均在附录中给出。
+
+本章沿用第~\ref{ch:old} 章的容量与动作定义。LHTS、TPH 和带证据的有限任务图取自高政的论述\cite{GHit}。连续旋转、隐藏排列、信号和相应预算是本章另设的模型条件。实测高概率声明须给出独立标定、误差范围及适用版本。
+
+\subsection*{从复核满额到联合验收}
+对给定任务，应先求足以支持共同动作的最少信息。剩余候选只要共享一棵可验收策略，就可以停止识别。若做不到，再比较增加观测、增加行动轮数和接受受控失败概率的代价。
+
+四项容量达到 $8888$，只说明复核所需的资源已齐备。没有劳动记录的人能否取得探索资格、安排自主时间并使用设备，仍须另行核验。第~\ref{ch:new} 章沿用第~\ref{ch:old} 章的已知动作方向和初态 $8453$，把这些条件和供方现金约束写入联合目标，检验原来的六轮计划。
+
+\addtocontents{toc}{\protect\newpage}
+\chapter{独立探索条件下的第二轮联合求解}\label{ch:new}
+\section{扩充目标与旧路径失效}
+\begin{definition}[七维筹备图]
+第一轮的八包复核容量与第~\ref{ch:ledger} 章的三人试点各自使用专款和时段，仅共用一支改进队伍。三人试点目标为每人一份服务的准备条件。记
+\[
+ z=(K,V,P,J,E,T,W)\in\{0,\ldots,8\}^4\times\{0,1\}^3,\quad
+ z^*=(8,8,8,8,1,1,1).
+\]
+$E$ 表示无劳动门槛、无需本人垫资且可复核的入口，$T$ 表示三人均有必要的自主时间与设备，$W$ 表示供方所需工作现金 $3$ 已另行落实。位值一表示该项就绪。其余资源、资格和授权固定可用。压力初态人为取 $z_0=8453\,000$。
+\end{definition}
+
+令 $r^+(z)=z^*-z$。旧动作只作用于前四项。新增动作集合为
+\[
+ \A_1=\A_0\cup\{E,T,W\},\qquad
+ \A_2=\A_1\cup\{VE,JT,PW\}.
+\]
+单个新字母把对应条件改为就绪。联动动作把首字母所指的容量增加一单位，同时使第二个字母所指的条件就绪。所有坐标在目标处截断。即使位已就绪，联动名称仍允许用于增加原容量一份。同一后继的不同动作名仍代表不同安排。每轮只允许一个动作。
+\begin{center}\small
+\begin{tabular}{@{}cL{5.4cm}L{8.2cm}@{}}
+\toprule
+动作 & 共享的工作 & 必须另行保留的约束\\\midrule
+$VE$ & 同时建立核验及申请通道 & 探索资格不得读取劳动评分\\
+$JT$ & 共同安排救济及可用时段 & 不动用旧救济款，不以休息权换资格\\
+$PW$ & 同步核对两类账户 & 工作资金独立到账，旧支付不得延期\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{proposition}[旧动作的不变集]
+在 $z_0$ 上，原始七个方向的未覆盖残差为 $(0,0,0,0,1,1,1)$，平方范数为三。仅用 $\A_0$ 不可能命中 $z^*$。
+\end{proposition}
+\begin{proof}
+四个单方向张成前四维，全部旧动作的末三项都为零，正交投影直接给出读数。实际动作也保持 $ETW=000$。空词满足该性质，追加任何旧动作仍成立。该封闭集不含 $z^*$，故不可达。
+\end{proof}
+本章用七维投影安排筹备工作，未把它当作完整制度的最粗商。若工作资金来源尚无保证，须暂时删除 $W,PW$ 两种动作。
+
+\clearpage
+\section{九轮、八轮与解析距离公式}
+\begin{theorem}[分开改与联动改]\label{thm:eight}
+从 $8453\,000$ 出发，使用 $\A_1$ 的最短工期为九轮，使用 $\A_2$ 为八轮。若改从 $8453\,111$ 出发，三个动作集均只需六轮。
+\end{theorem}
+\begin{Certificate}[第三轮就绪的八轮路径]
+\begin{center}\small
+\begin{tabular}{@{}ccrrrrrrrcc@{}}
+\toprule
+$t$&动作&$K$&$V$&$P$&$J$&$E$&$T$&$W$&$8-Y$&未就绪位数\\\midrule
+0&--&8&4&5&3&0&0&0&5&3\\
+1&$JT$&8&4&5&4&0&1&0&4&2\\
+2&$VE$&8&5&5&4&1&1&0&4&1\\
+3&$PW$&8&5&6&4&1&1&1&4&0\\
+4&$J$&8&5&6&6&1&1&1&3&0\\
+5&$V$&8&7&6&6&1&1&1&2&0\\
+6&$PJ$&8&7&7&7&1&1&1&1&0\\
+7&$V$&8&8&7&7&1&1&1&1&0\\
+8&$PJ$&8&8&8&8&1&1&1&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+\end{Certificate}
+\begin{proof}
+分开改须在原六轮外各置一位，任意插入三动作即成九轮。最短词数为 $690\binom{9}{3}3!=347\,760$。允许联动时，初始残差总和 $15$，每步最多减少二，工期至少 $\lceil15/2\rceil=8$，表中取等。三位已满足时，旧目标仍需六轮，联动无法突破该下界。
+\end{proof}
+
+\begin{lemma}[任意四维缺口的距离]\label{lem:four}
+对非负整数缺口 $d$，记 $b_1,b_2,b_3$ 为 $KV,PJ,VJ$ 的原始增量。最短工期为
+\[
+ D_4(d)=\min_{\xi\in\{0,1\}^3}
+ \left(\sum_h \xi_h+\sum_{i=1}^4
+ \left\lceil\frac{\pos{d_i-\sum_h\xi_h b_{hi}}}{2}\right\rceil\right).
+\]
+\end{lemma}
+\begin{proof}
+截断加法满足先截断与最后截断等效，次序不影响终态。任一相同双项出现两次，可用对应两个单项等长替代。重复替代后每个双项至多一次。固定它们后，其余坐标各自以单项补足，恰为上式。替代只证距离，不保持路径计数和中间缺口。
+\end{proof}
+
+\clearpage
+\section{全状态距离与最短路径的完整计数}
+\begin{theorem}[联动距离的降维复算]\label{thm:dist}
+记缺位向量 $(e,t,w)=(1-E,1-T,1-W)$，四项原缺口 $d=(8-K,8-V,8-P,8-J)$。在 $\A_2$ 下，
+\[
+ \boxed{D_7(z)=e+t+w+D_4\big(\pos{d-(0,e,w,t)}\big).}
+\]
+正部按分量取值。
+\end{theorem}
+\cert{枚举八种末三位和 $9^4$ 种原容量。每个输入只需按引理~\ref{lem:four} 比较八个整数值，无须搜索候选动作词。}
+\begin{proof}
+每个缺位至少各占一轮。把首次置位改成对应联动不会增加剩余缺口。已置位后重复联动只给旧坐标加一，用对应旧单项加二可弱改进。各增量非负，移置位到开头不影响最终截断和。任意达标词因此可化成先做所需联动，随后只用旧动作且不更长的词。后缀至少需要所列 $D_4$ 轮。反向照此构造即取等。
+\end{proof}
+
+\begin{Certificate}[全状态工期分布]\label{cert:dist}
+同一列为最短工期 $h$。第一行计数合计 $6\,561$，第二行计数合计 $52\,488$。两行均以各自完整动作集计算。
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+$h$&0&1&2&3&4&5&6&7&8&9\\\midrule
+四维&1&11&48&129&270&473&694&879&980&952\\
+七维&1&17&115&437&1140&2339&4006&5807&7250&7925\\\midrule
+$h$&10&11&12&13&14&15&16&17&18&\\\midrule
+四维&807&602&385&204&91&30&5&0&0&\\
+七维&7557&6267&4538&2810&1444&610&192&32&1&\\\bottomrule
+\end{tabular}
+\end{center}
+\end{Certificate}
+
+\begin{proposition}[用多项式独立核对路径数]\label{prop:poly}
+设 $u_a$ 为动作 $a$ 未截断的实际增量，单独置位向量取一。令 $P(\mathbf z)=\sum_{a\in\A_2}\mathbf z^{u_a}$。对起始缺口 $r$ 以及其最短工期 $h$，最短动作词数为
+\[
+ N_h(r)=\sum_{\gamma\ge r}[\mathbf z^\gamma]P(\mathbf z)^h.
+\]
+取 $r=(0,4,3,5,1,1,1)$，得 $N_8(r)=475\,440$。
+\end{proposition}
+\begin{proof}
+幂展开时每个有序选择对应一个动作词，终点达标等价于增量和分量覆盖 $r$。若中间有原地步或提前命中，可删去冗余步，与最短性矛盾。附录~\ref{sec:path-counts} 逐次卷积并在缺口处截断指数，保留同项系数和。
+\end{proof}
+
+\clearpage
+\section{提前开放探索的代价}\label{sec:pareto}
+在最短工期 $h$ 已固定的前提下，记
+\[
+ A=\sum_{s=1}^h(8-Y(x_s)),\qquad
+ T_X=\sum_{s=0}^{h-1}\Ind_{\{E_sT_sW_s=0\}}.
+\]
+因位值单调，$T_X$ 恰为首次全部就绪的轮数。$A$ 度量未承诺的新容量缺口，不能用它推迟旧义务。若两指标均不大且至少一项更小，称前者支配后者。
+\begin{theorem}[最短工期内的全部非支配点]\label{thm:pareto}
+在 $8453\,000$ 与 $\A_2$ 下，非支配点和达到该点的动作词数量为
+\[
+\begin{array}{c|rrrrrr}
+ T_X&3&4&5&6&7&8\\\hline
+ A&19&17&16&15&14&13\\
+ \text{词数}&96&120&192&288&144&160
+\end{array}
+\]
+\end{theorem}
+\begin{proof}
+从终点的 $(0,0)$ 及计数一出发，仅沿使距离减少一的边反向递推。边 $z\to z'$ 的增量为 $(8-Y(x'),\Ind_{\{ETW=0\}})$。同一后继的受支配点加同一增量后仍受支配，故可删除。相同点合并并相加计数。依距离归纳，逐层恰保留所有非支配后缀的精确计数。附录~\ref{sec:path-counts} 用不删受支配点的正向递推复算上表。
+\end{proof}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1.93cm,y=.48cm]
+\foreach \y in {13,15,17,19}{\draw[black!16] (2.55,\y) node[left,font=\small,text=black]{$\y$}--(8.36,\y);}
+\draw[arr] (2.55,12)--(8.7,12) node[right]{$T_X$};
+\draw[arr] (2.55,12)--(2.55,20.15) node[above]{$A$};
+\draw[rust,line width=1.4pt] (3,19)--(4,17);
+\draw[inkblue,line width=1.4pt] (4,17)--(8,13);
+\foreach \x/\y in {3/19,4/17,5/16,6/15,7/14,8/13}{
+\draw[gray,dashed] (\x,12) node[below,text=black,font=\small]{$\x$}--(\x,\y);
+\fill[jade] (\x,\y) circle(2.6pt);}
+\node[font=\small,text=rust] at (5.2,18.1){再提前一轮，缺口增加二};
+\node[font=\small,text=inkblue] at (7.2,16.4){每提前一轮，缺口增加一};
+\end{tikzpicture}
+\caption{固定八轮总工期的取舍。连线仅标示相邻离散点的差分。}
+\end{figure}
+\begin{corollary}[权重切换]
+最小化 $A+\lambda T_X$，$\lambda\ge0$。当 $0\le\lambda<1$、$1<\lambda<2$、$\lambda>2$ 时，最优就绪轮数依次为 $8,4,3$。在 $1$ 处为 $4$ 至 $8$ 的全部整数，在 $2$ 处为 $3,4$。
+\end{corollary}
+\begin{proof}
+$4\le T_X\le8$ 段有 $A=21-T_X$，故目标斜率为 $\lambda-1$。从 $4$ 改为 $3$ 的目标差为 $2-\lambda$。在 $\lambda=0$ 时还须排除同缺口而更晚的点，此处已无晚于第八轮的方案。
+\end{proof}
+
+\chapter{知识再生产与跨期可持续性}\label{ch:knowledge}
+\section{从个人入口到可复用的知识}
+\begin{definition}[个人记录和共同存量]
+令 $k_{i,t}\ge0$ 为制度可见的个人知识记录，$x_{i,t}$ 为实际使用的探索服务，$\xi_{i,t}$ 为外部条件。设
+\[
+ k_{i,t+1}=(1-\delta_i)k_{i,t}+\phi_i(x_{i,t},\xi_{i,t}),\qquad
+ 0<\delta_i\le1,\quad\phi_i\ge0.
+\]
+记录反映所声明范围，不用来代表个人全部知识。共同存量 $\K_t\in\RR_+^d$ 只计可验证、来源明确且获准复用的对象。在同一版本坐标上令
+\[
+ \K_{t+1}=D\K_t+u_t,\quad D=I-\Delta,\quad
+ \Delta=\operatorname{diag}(\sigma_1,\ldots,\sigma_d),\quad 0<\sigma_j\le1.
+\]
+$u_t$ 是对认知和探索的新增对象按唯一标识去重后的非负向量。折减反映有效可用性变化。真实发现、合同验收、作者授权和公共复用分别登记。
+\end{definition}
+\begin{proposition}[空记录的吸收与解除]
+若 $k_{i,0}=0$，分配机制在任何其他条件下都令零记录者 $x_{i,t}=0$，且 $\phi_i(0,\xi)=0$，则每期均为零。独立入口使其在第 $s$ 期实际使用了正资源且 $\phi_i(x_{i,s},\xi_{i,s})>0$ 时，有 $k_{i,s+1}>0$。
+\end{proposition}
+\begin{proof}
+给定本期为零，递推右侧两项均为零，归纳成立。改变入口后，若某期新增项严格正，另一项非负，故下期为正。若 $\phi_i$ 恒为零，单纯提供入口不能推出正记录。
+\end{proof}
+\begin{theorem}[沉积与极限]\label{thm:stock}
+在固定坐标与许可口径下，
+\[
+ \K_T=D^T\K_0+\sum_{t=0}^{T-1}D^{T-1-t}u_t .
+\]
+若 $u_t\to\bar u$，则 $\K_t\to\Delta^{-1}\bar u$。
+\end{theorem}
+\cert{对一维 $\sigma=1,\ u_t=1/(t+1)$，每期有正输入而极限为零。}
+\begin{proof}
+初步代入，再乘 $D$ 并加 $u_T$，对 $T$ 归纳得展开式。记 $q=\max_j(1-\sigma_j)<1$。从任意 $n$ 起，误差上界为
+\[
+ \norm{\K_{n+m}-\Delta^{-1}\bar u}_\infty\le
+ q^m\norm{\K_n-\Delta^{-1}\bar u}_\infty+
+ \frac{\sup_{s\ge n}\norm{u_s-\bar u}_\infty}{1-q}.
+\]
+先令 $m$ 增大，再令 $n$ 增大即可。
+\end{proof}
+
+\clearpage
+\section{机会提前何时产生长期差异}
+\begin{theorem}[提早开放的增量分解]\label{thm:early}
+设早开与晚开两份合法计划的初始存量及折减矩阵相同。令 $\delta u_t=u_t^{\rm early}-u_t^{\rm late}$。在 $T$ 期末，
+\[
+ \delta\K_T=\sum_{t<T}D^{T-1-t}\delta u_t .
+\]
+若各期 $\delta u_t\ge0$，则逐坐标差非负。坐标 $j$ 上差严格为正，当且仅当至少有一期的 $\delta u_{t,j}>0$ 并且该项的保留系数为正。
+\end{theorem}
+\cert{同一对象只计一次。对 $\sigma_j=1$，末期以前的输入均无剩余。对 $0<\sigma_j<1$，每个有限期保留系数均为正。}
+\begin{proof}
+对定理~\ref{thm:stock} 的两个展开式作差，初值抵消。矩阵对角元素非负，有限个非负项的和严格为正等价于某项严格为正。
+\end{proof}
+\begin{corollary}[阶段优势与持续优势]
+若两计划从某期起的新增知识完全相同，则有限期的初始优势最终趋于零。若 $\delta u_t\to v\ge0$ 且 $v\ne0$，则存量差趋于 $\Delta^{-1}v\ne0$。
+\end{corollary}
+\begin{proof}
+第一种情形只剩 $D$ 的幂乘以固定差。第二种对差分递推应用同一误差上界。两者均使用 $q<1$。
+\end{proof}
+
+\begin{Certificate}[两种提早开放的反事实]
+在第~\ref{sec:pareto} 节取 $T_X=3$ 与 $T_X=8$ 的路径。另加假设，每轮末一旦就绪，该轮即交付并贡献一单位经核验的新增知识。取一维 $D=1/2$，初值零。第八轮末早开存量为 $\sum_{j=0}^{5}2^{-j}=63/32$，晚开为 $1$，差为 $31/32$。若此后两边每期投入相同，差在第 $8+m$ 轮末只剩 $31/2^{m+5}$。若早期试验只产生私人未授权材料，共同存量的差也可以始终为零。
+
+下表列出各自就绪后每轮都有一份可复用新增对象的情形。以轮末为读数时点，递推时先把上轮存量减半，再计入本轮的新对象。
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+轮末 &3&4&5&6&7&8&9&10\\ \midrule
+早开 & $1$ & $3/2$ & $7/4$ & $15/8$ & $31/16$ & $63/32$ & $127/64$ & $255/128$\\
+晚开 & $0$ & $0$ & $0$ & $0$ & $0$ & $1$ & $3/2$ & $7/4$\\
+差额 & $1$ & $3/2$ & $7/4$ & $15/8$ & $31/16$ & $31/32$ & $31/64$ & $31/128$\\\bottomrule
+\end{tabular}
+\end{center}
+\end{Certificate}
+\begin{remark}
+这一计算给出了从排程走向知识再生产时缺少的前件。八轮模型仅确定筹备时间，不能自行确定 $\delta u_t$。提前开放也可能占用复核能力，使另一类输入下降。此时须用带符号的差分逐项计算，不能继续套用非负比较。
+\end{remark}
+
+\clearpage
+\section{预算持续性与内生反馈}
+\begin{proposition}[跨期储备的精确条件]
+设公共基金 $F_{t+1}=F_t+I_t-O_t$，期末保护下限 $\underline F$，$I_t,O_t$ 为实际收入与支出。所有期末和初值达到下限当且仅当
+\[
+ F_0-\underline F\ge\sup_{n\ge0}\sum_{t<n}(O_t-I_t).
+\]
+\end{proposition}
+\begin{proof}
+递推望远镜求和，逐期改写 $F_n\ge\underline F$ 后取上确界。空和为零。若每期确定净支出为一，任何有限储备最终耗尽。期内先支后收仍须逐笔检验。
+\end{proof}
+\begin{theorem}[知识与服务相互作用的稳定区]\label{thm:feedback}
+设归一化的知识量与有效服务量为 $k,x$。在非空闭矩形 $B\subset\RR_+^2$ 上，规则
+\[
+ \Psi(k,x)=\big((1-\delta)k+f(x),\, (1-\gamma)x+g(k)\big)
+\]
+将 $B$ 映入自身。设 $0<\delta,\gamma\le1$，$f,g$ 的利普希茨常数分别为 $a,b\ge0$。若 $ab<\delta\gamma$，则 $B$ 内有唯一不动点，全部域内迭代收敛到该点。
+\end{theorem}
+\cert{取 $s>0$ 满足 $b/\gamma<s$ 且 $as<\delta$。当 $a=0$ 时第二个条件自动成立。记录矩形的前向不变性及各项现金、权利条件。}
+\begin{proof}
+在范数 $\norm{(k,x)}_s=\max(|k|,|x|/s)$ 下，映射差至多为输入差乘
+\[
+ q_s=\max\{1-\delta+as,\,1-\gamma+b/s\}<1 .
+\]
+由归纳，相邻两次迭代的距离至多为首次距离乘 $q_s^t$。几何尾和趋零，序列为柯西列，闭矩形内有极限。连续性给出不动点。两不动点距离至多为自身的 $q_s$ 倍，故唯一。
+\end{proof}
+\begin{Certificate}[有正反馈的非空例]
+取 $B=[0,4]^2,\delta=\gamma=1/2,\ f(x)=1/2+x/4,\ g(k)=1/2+k/4$。两坐标都落入 $[1/2,7/2]$，$s=1$ 给出 $q_s=3/4$。代入得唯一不动点 $(2,2)$。若 $f(x)=x/2,\ g(k)=k/2$，则处于等号边界，整条对角线均为不动点。
+\end{Certificate}
+本定理给出充分域。它不证明知识必然变现，反馈函数也不能替代公共预算与服务使用的实际记录。
+
+\chapter{联合演化充分性的总判据}\label{ch:main}
+\section{有限命中与持续保持的不同证书}
+\begin{definition}[完成一周期的动作]
+在第~\ref{ch:q} 章的有限系统上，把一次完整结算和服务周期内的有界计划作为复合动作。若有中间反馈，该动作是一棵有限策略树。令 $S$ 为满足期初硬约束的状态集。合法计划须在每个允许响应下通过全部前缀检查，按期兑现已成立义务，保留救济、选择及退出，并通过当前周期适用的四项功能检查。以 $\Gamma(x,a)$ 记全部可能末态，要求非空。随机情形取有限核的正概率支集。
+\end{definition}
+令 $\A^+(x)$ 为通过上述检查的计划集合，定义
+\[
+ S_0=S,\qquad S_{m+1}=\{x\in S:\exists a\in\A^+(x),\
+                                   \Gamma(x,a)\subseteq S_m\}.
+\]
+\begin{theorem}[最大持续可行集与商上求解]\label{thm:safe}
+上述递推至多严格缩减 $|S|$ 次，稳定集 $S_\infty$ 恰为存在策略可以在每条允许路径上持续满足周期要求的全部起点。若初始测试包含 $S$ 标志、计划合法性和各项完成记录，且计划的后继核在稳定商上良定义，则逐轮在商上计算再取原像与直接计算相同。
+\end{theorem}
+\cert{保留每轮剔除的状态及各计划的失败后继。在终集内为每点指定一个后继全留在终集的计划。}
+\begin{proof}
+算子对集合包含单调，且 $S_1\subseteq S$，故各轮递减。第零轮只问起点安全。归纳假定 $S_m$ 表示可保 $m$ 周期的起点，则存在合法首计划且所有末态可保 $m$ 周期，恰等价于可保 $m+1$ 周期。有限终止后，每个保留状态反复选用所记录的计划即可无限保持。反之若可无限保持，必属于每个 $S_m$。
+
+$S_0$ 是商块并。若 $S_m$ 是商块并，条件 $\Gamma(x,a)\subseteq S_m$ 等价于转到其补集的概率为零，按稳定性在同块内相同。合法动作也相同，故 $S_{m+1}$ 仍是商块并且投影交换。归纳完成。
+\end{proof}
+\begin{remark}
+在给定图中无期限地保持，要求未来响应域也完全由同一图描述。制度版本引入新行为、资金中断或新主体时，须重建受影响的状态与转移。当期收支相等不足以判断能否持续。
+\end{remark}
+\clearpage
+\begin{Certificate}[逐轮剔除]
+取 $S=\{a,b,c,d\}$，$f\notin S$ 表示下期缺少启动资金。各状态可选计划的后继集合分别为
+\[
+ a:\{b\},\qquad b:\{f\},\qquad c:\{a,c\}\ \text{或}\ \{c\},\qquad d:\{c,d\}.
+\]
+各计划都能履行本期义务。第一轮剔除 $b$，第二轮剔除 $a$，于是 $S_1=\{a,c,d\}$，$S_2=S_3=\{c,d\}$。在 $c$ 固定选择后继为 $\{c\}$ 的计划即可保持。状态 $a$ 能保证一个周期后的期初安全，却不能保证两个周期后的期初安全。
+\end{Certificate}
+
+\section{共同见证、联合实现与再生产}
+\begin{theorem}[有限域内的联合演化充分性]\label{thm:master}
+固定任务、主体、版本、期限和保护条件。设初态 $z$ 含全部必要观察，并有如下同源见证。
+\begin{enumerate}[label=\textnormal{J\arabic*},leftmargin=2.6em,itemsep=2pt]
+\item 每个声明科研任务由同一版本的程序、输入、结果和独立验证证书支持。
+\item 事件、贡献主体、验收、义务和回执逐项相联，重叠活动按唯一义务去重。
+\item 合同依第~\ref{ch:part} 章规则足额备款。可比贡献严格递增地映至权重，存在严格比较时差异池为正。合格过程均按约验收并有足额到期支付回执。
+\item 生活与接入底线有逐人缺口计算、专用补足和及时给付。
+\item 公共入口有真实辅助路径，声明的比较对满足定理~\ref{thm:nonint} 的两份执行条件。
+\item 正需求有正供给，配额按需，资源、质量与期限相容，交付和自愿撤回分别核验。
+\item 各项现金预留与实物占用处于同一个时序计划，供应方现金前缀可行且收入覆盖完整成本。
+\item 申诉、纠错、真实退出、换版保权和未履约转接通过各自的守卫及终端检查。
+\item 纳入公共知识的对象已核验、去重并获准复用。保留未决和未授权的独立状态。
+\end{enumerate}
+则在声明期间，该共同执行同时实现科研任务与适用的四项制度功能，逐人到期合同余额结清，终结的公共承诺有 $a_i=d_i+Z_i$。这些联合读数对定理~\ref{thm:joint} 的稳定商可回读。若将配对检验纳入结论，使用相应乘积系统的稳定商。
+\end{theorem}
+\cert{同一执行编号连接任务表、版本表、义务表、账户前缀、时段表、服务接收表、复核与授权表。配对执行另有自己的完整编号，不得互借资金或收据。}
+\begin{proof}
+J1、J2 固定原问题和贡献对应。J3 给出基本份额与同域严格差异，J4 以逐人最小补足保证底线。J5、J6 由非干扰和交付守恒给出第四功能。J7 排除分项各自可行但现金或时段冲突，J8 保证换版及退出不删除旧义务。J9 确定可复用增量。以上结论使用同一执行，故可取合取。每个必要终端读数均在登记的观察中，按引理~\ref{lem:factor} 和定理~\ref{thm:path} 可在商上回读。
+\end{proof}
+\begin{corollary}[从一次实现到跨期判定]
+若上述周期计划可从 $S_\infty$ 内持续选择，则共同义务可逐周期保持。若另有固定知识坐标、正折减和收敛的非零输入，公共知识存量有非零极限。
+\end{corollary}
+\begin{proof}
+分别应用定理~\ref{thm:safe} 与定理~\ref{thm:stock}。前者并不包含对后者的输入假设。
+\end{proof}
+
+\clearpage
+\section{一个同时通过各层的有限例}
+\begin{Certificate}[从复验到可复用反例]\label{cert:combined}
+取四个候选 $H=\{0,1,2,3\}$，任务要求保留所有使 $f(v)=v\bmod 2$ 等于零的输入。甲按顺序给出四个读数，乙独立检查“输入必须等于零”这一加强说法。验证器对表中每行按整数除法检查 $v=2q+r$ 且 $0\le r<2$，另核对候选无遗漏。
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$v$&$q$&$r$&保留&是否反驳加强说法\\\midrule
+0&0&0&是&否\\
+1&0&1&否&否\\
+2&1&0&是&是\\
+3&1&1&否&否\\\bottomrule
+\end{tabular}
+\end{center}
+设表及反例各有独立标识，二者获准合并入同一个可复用对象。甲乙权重 $1,3$ 为合同事前约定的合格工作包单位，不从比特数推算。丙只申请自主探索。采用核验记录~\ref{cert:ledger} 的时序。三人的申请均先受理，身份、复核和辅助费用由专户直付。一次核验及一次复核预留在不同的工作时段，供方再按三人顺序提供三个时段。各人可在交付前撤回本人的服务且原合同不变，实际三人都接受。两份配对执行的公共服务使用相同清单，只读资格、需要、用途、时段与本人选择。复核人独立于验收人，受理异议后按同一余数表重查，发现误记则在支付前更正。规则在本期固定，未改变旧约。
+\end{Certificate}
+\begin{proposition}[共同实现的非空性]
+在上例的有限域、规定工作量、各人可用时段和明示许可下，存在满足定理~\ref{thm:master} 的一个周期。若只核准上述合并对象，按对象数计的本期知识增量恰为一。
+\end{proposition}
+\begin{proof}
+四行余数唯一，故保留集恰为 $\{0,2\}$。乙提交 $v=2$，有 $f(2)=0$ 且 $2\ne0$。两项义务独立验收，允许各做四次逐行检查，均在有限预算内。合并对象的排除读数为 $\log_2(4/2)=1$。反例排除了加强说法，保留原任务中的输入 $2$。两种读数不重复计量。按定理~\ref{thm:witness} 两份配对账本分别可执行。丙无合同仍可使用。所有承诺已交付，无剩余争议。同一许可对象去重后只余一份。
+\end{proof}
+\begin{remark}
+下一周期若只重放同一份材料，可以继续产生合格复验服务，却不再产生这份对象的新增知识。这给出“持续付款”与“持续知识新增”之间的直接区别见证。
+\end{remark}
+
+\chapter{经验识别、试点与结论}\label{ch:exp}
+\section{复核合同与自主探索并行的试点}
+\begin{definition}[五层验收]
+对每项命题分别登记逻辑成立 $L$、事实前件已核实 $F$、实际执行有回执 $A$、比较效应可识别 $I$ 及跨期和规模证据 $S$。每项使用通过、否决、待核、不适用四值，不适用须附理由。形式可达只支持 $L$。真实单次实施至少需要 $L,F,A$，因果和推广主张另需相应的 $I,S$。
+\end{definition}
+
+可选择一个边界明确、成果可公开复查的数学任务。一组参与者按事前合同检查推导、形式化语义与反例，另一条通道向无合同者开放同类计算资源。两条通道可以服务同一人，但各有标识、资格、资金和退出记录。
+\begin{center}\small
+\begin{tabular}{@{}L{3.9cm}L{5.45cm}L{6.05cm}@{}}
+\toprule
+主动测试 & 保持或改变的量 & 否决该项结论的证据\\\midrule
+无合同者申请 & 固定需要与用途，只改合同 & 实际因无合同而被拒\\
+财富与评分互换 & 变更资产、评分，重放全流程 & 必须垫资或配额随无关评分变化\\
+设备与时间冲突 & 两人同一时段申请同一资源 & 两份承诺分别可行、合并超额\\
+结论未决 & 已合格履行过程合同 & 仅因未得正面发现而扣基本份额\\
+服务拒绝与撤回 & 比较供方失约和本人放弃 & 供方未交付却销去未履约余额\\
+错账与换版 & 错记后追回，再迁移到新版 & 钱回专户但受益人未收，或余债消失\\
+再次参与 & 控制工作质量和原有资格 & 纠错后的资格变化缺少可复核依据\\
+知识重复 & 重放同一反例与授权记录 & 已入库对象被再次计为新发现\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{Certificate}[分母与追踪]
+事先登记目标人群、真实有需求者、申请者、获准者、实际接收者和有效撤回者。若 $D_0$ 为有需求集合，$D_1,D_2,D_3$ 为逐步进入的嵌套集合，且分母正，则
+\[
+ \frac{|D_3|}{|D_0|}=
+ \frac{|D_1|}{|D_0|}\frac{|D_2|}{|D_1|}\frac{|D_3|}{|D_2|}.
+\]
+若中间集合为空，后续条件率记为未定义。记录入口前退出和原因未知者，不能把“仅在获准者中交付率很高”外推到全体。
+\end{Certificate}
+
+\clearpage
+\section{研究优先级的经验判断}
+\begin{proposition}[个人权益的多坐标辨识]
+对研究者记录
+\[
+ Z_i=(N_i,P_i,B_i,A_i,X_i,E_i),
+\]
+依次为准确归因、实际专业职责、到账收益、独立研发与表达、自主探索时间、真实退出及其他选择。前三项不能恢复后三项。
+\end{proposition}
+\cert{取两份合约具有相同署名、当期任务及收益，第一份保留每周两个自选时段，第二份要求同样两个时段待命。约定待命期间不可安排自主试验。}
+\begin{proof}
+两份合约在前三个坐标同值，在 $X_i$ 上已相异，因子化判据否定联合恢复。能否退出及能否继续开发仍应分别查验。
+\end{proof}
+
+研究主线可依近期任务的可辨识缺口调整。复核者尚不能重现结果时，先固定输入与误差边界。若复验已足、真实贡献未被认定，则优先修复身份、证据和申诉。若合同与救济均兑现、无合同者却无法使用工具，须单独考查入口、可用时间与供方条件。新任务再次遇到科学困难时，优先方向可以转回科研。
+
+\begin{remark}[何时能够报告主要约束转移]
+在同一范围、成本和期限下，应至少比较两个时期。旧期科研增益的可靠下界须高于其他可行路径的上界，新期制度或联合路径的下界须反向超过其余上界。若选择、制度版本、外部资源或参与者反应同时改变，须对这些因素给出独立比较。缺少这种证据时，只报告模型内优先级。八轮试验中的联动是制度部门之间的协同，不自动等同于第~\ref{ch:prod} 章的科研与制度两类投入联动。
+\end{remark}
+
+\section{结论}
+科研充分性要求保留足以辨认正确结果和后续反例的结构。社会充分性另要求保留真实参与者、已成立的义务和未来选择。两者相接时，最容易丢失的是哪项成果来自谁、谁实际取得何种回报、谁在下一期仍能提出自己的问题。定理~\ref{thm:joint} 给出保留这些区别的最粗稳定商，定理~\ref{thm:master} 则要求在同一次执行中核对相应的义务、资源与回执。
+
+保留全部指定读数与完成一项限期任务，对信息的要求可以不同。第~\ref{ch:uncertain} 章的四通道例有十二种可区分的响应类型。若只要求四轮内达到满额，一位可靠的事前信息配合逐轮总量反馈就已足够。按第~\ref{ch:replay} 节的策略，类型 $12$ 与 $14$ 的全过程读数相同，终点仍能核验满额。第~\ref{ch:new} 章把独立探索纳入目标后，单凭四项容量的满额回执就无法证明入口、时间、设备与供方资金已经落实。
+
+生产能力的扩张为开放认知工具创造条件。参与式分配回答已完成的工作如何兑现。独立探索保障还要回答尚无工作记录的人怎样获得第一次机会。只有当这些机会被自主使用，产生可验证、获准复用且没有重复计算的新知识时，社会制度才在该观察范围内反过来扩张科研基础。这个转化链中的每一步，都有其可以失败、可以复核、也可以被修复的具体条件。
+
+\appendix
+\chapter{有限复算证书与敏感性}\label{app:results}
+\section{三个动作集的全部工期比较}
+下表给 $\A_2$ 的 $7\times8$ 个工期。列标为就绪位 $(E,T,W)$，一表示已具备。对同一行，$\A_0$ 在 $111$ 列取该列数值，其余列不可达。$\A_1$ 在任一列取该行 $111$ 列工期加列标中零的个数。因此本表与这两条规则确定全部 $168$ 个情景的工期。
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+$KVPJ$ &000&001&010&011&100&101&110&111\\\midrule
+2888&6&5&5&4&5&4&4&3\\
+4466&8&7&7&7&7&7&7&6\\
+8453&8&7&7&7&7&7&7&6\\
+8446&7&6&6&6&6&6&6&5\\
+8488&5&4&4&3&4&3&3&2\\
+4888&5&4&4&3&4&3&3&2\\
+5555&8&7&7&7&7&7&7&6\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{Certificate}[代表路径与最短词数]
+对初态 $8453\,000$ 及 $\A_2$，以下每行可直接从左到右重放。列中的 $T_X$ 记首次三位全为一的轮次。每轮末将 $8-\min(K,V,P,J)$ 累加得到 $A$。
+\begin{center}\small
+\begin{tabular}{@{}rrlrl@{}}
+\toprule
+$T_X$&$A$&八轮动作词&该点词数&全部可用最优首步\\\midrule
+3&19&\texttt{JT VE PW J V PJ V PJ}&96&$JT$\\
+4&17&\texttt{J VE JT PW V PJ V PJ}&120&$J,VJ,JT$\\
+5&16&\texttt{J V JT PW VE PJ V PJ}&192&$J,PJ,VJ,JT$\\
+6&15&\texttt{J V PJ VE JT PW V PJ}&288&$J,PJ,VJ$\\
+7&14&\texttt{J V PJ PJ VE T PW VJ}&144&$J,PJ,VJ$\\
+8&13&\texttt{J V PJ V PJ JT PW E}&160&$J,PJ,VJ$\\\bottomrule
+\end{tabular}
+\end{center}
+对同一原容量 $8453$，沿上表列标顺序从 $000$ 到 $111$，允许联动时最短词总数依次为
+\[
+ (475440,\ 6720,\ 6300,\ 41300,\ 6510,\ 40740,\ 38472,\ 690).
+\]
+六个非支配点共对应 $1\,000$ 条最短词。其余 $474\,440$ 条同为八轮，但至少在一个次级指标上可改善且另一项不恶化。
+\end{Certificate}
+\begin{remark}
+计数按不同动作名称及次序区分。若把同一状态序列合并，或者禁止已就绪后的联动，都会改变计数。这里没有给任何路径赋予现实概率。
+\end{remark}
+
+\clearpage
+\section{邻域扰动与实施前复核}
+取 $8453$ 的逐坐标一单位邻域，与原取值域求交得
+\[
+ \mathcal N=\{7,8\}\times\{3,4,5\}\times\{4,5,6\}\times\{2,3,4\}.
+\]
+共有 $54$ 个不同输入。第一轮先最小工期、再最小 $A$。第二轮末三位从 $000$ 出发，按工期、$T_X$、$A$ 的次序比较。下表的每行合计均为 $54$。
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+最少轮数&5&6&7&8&9&10\\\midrule
+第一轮 &5&22&22&5&0&0\\
+第二轮联动 &0&1&13&26&13&1\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{Certificate}[第二轮的最优首步集合]
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+集合 & $\{JT\}$ & $\{VE,JT\}$ & $\{VE\}$ & $\{VE,JT,PW\}$ & $\{JT,PW\}$\\\midrule
+输入数 &34&10&6&2&2\\\bottomrule
+\end{tabular}
+\end{center}
+每个输入先列出保持最短工期的全部首步。对它们的后继加上边代价后，保留最小的 $(T_X,A)$ 以及所有并列首步。第一轮不含 $K$ 与 $KV$ 的最优首步覆盖全部 $54$ 个输入。第二轮在此偏好下，所有最优词均在第三轮完成三项准备。
+\end{Certificate}
+
+\begin{proposition}[首次就绪时间的普遍下界]
+在 $\A_2$ 中，若缺 $b$ 位，则任意路径至少 $b$ 轮才就绪。对任意初态均存在一条最短路径在第 $b$ 轮就绪。
+\end{proposition}
+\begin{proof}
+首项由每轮至多置一位得出。定理~\ref{thm:dist} 的构造恰把所需 $b$ 次联动排在开头，且总工期最短。因此第三轮就绪的普遍性来自给定动作规则。哪一项应当先做仍由累计缺口决定。
+\end{proof}
+
+\begin{remark}[适用范围]
+若同一团队能并行工作、联动需要额外时间、核验可能失败、资金有到账延迟或两个任务争用同一设备，应重新建立动作与状态。核对试点时还须分别记录费用承担人、服务使用条件、延误原因、本人选择、拒绝理由、投诉和实际补救。合成参数不得回填为现实回执。
+\end{remark}
+
+\chapter{可独立运行的复算核心}\label{app:code}
+\section{距离公式与逐状态核对}\label{sec:distance-check}
+将本附录三段程序按原次序合并为一个 UTF-8 文本，使用 Python 3.9 或更新版本运行，不启用关闭断言的优化选项。程序仅使用标准库。七维向量在代码中存储剩余缺口，故末三位与附录~\ref{app:results} 表头的就绪位互补。
+
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=0.78]
+"""Joint Evolutionary Sufficiency. Run with Python 3.9+ without -O."""
+from collections import Counter
+from itertools import product, combinations
+from functools import lru_cache
+from fractions import Fraction as Q
+assert __debug__
+
+axes = 'KVPJETW'
+ops = 'K V P J KV PJ VJ E T W VE JT PW'.split()
+def vec(a):
+    word = 2*a if len(a) == 1 and a in axes[:4] else a
+    return tuple(word.count(k) for k in axes)
+U = [vec(a) for a in ops]
+def sub(d, u):
+    return tuple(max(i-j, 0) for i,j in zip(d,u))
+
+@lru_cache(None)
+def four(d):
+    k,v,p,j = d
+    return min(a+b+c + sum((max(r,0)+1)//2 for r in
+               (k-a, v-a-c, p-b, j-b-c))
+               for a,b,c in product((0,1),repeat=3))
+
+def seven(d):
+    e,t,w = d[4:]
+    return e+t+w+four(sub(d[:4], (0,e,w,t)))
+
+@lru_cache(None)
+def distance(d):
+    if not any(d):
+        return 0
+    return 1+min(distance(y) for u in U if (y:=sub(d,u)) != d)
+
+hist4, hist7 = Counter(), Counter()
+for d in product(range(9),repeat=4):
+    hist4[four(d)] += 1
+    for f in product((0,1),repeat=3):
+        assert distance(d+f) == seven(d+f)
+        hist7[seven(d+f)] += 1
+for h in (hist4, hist7):
+    print(sum(h.values()), [h[j] for j in range(max(h)+1)])
+\end{Verbatim}
+\clearpage
+\section{按层统计与生成多项式}\label{sec:path-counts}
+第一种算法按前缀累计两种代价，最后才删除受支配的点。总残差超过剩余轮数两倍的分支必不可能命中，故可跳过。第二种算法保留全部 $13^8$ 个动作词的聚合系数，直接检查终点。
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1.0]
+def fronts(r, menu, h):
+    # Preserve every cost pair up to the last layer.
+    wave = Counter({(r,0,0):1})
+    for step in range(h):
+        new = Counter()
+        for (d,A,t), n in wave.items():
+            assert any(d)
+            for u in U[:menu]:
+                y = sub(d,u)
+                if y != d and sum(y) <= 2*(h-step-1):
+                    new[y,A+max(y[:4]),t+max(d[4:])] += n
+        wave = new
+    pts = {(A,t):n for (d,A,t),n in wave.items() if not any(d)}
+    front = {p:n for p,n in pts.items() if not any(
+             a <= p[0] and b <= p[1] and (a,b) != p for a,b in pts)}
+    return sum(pts.values()), front
+
+old = (0,4,3,5,0,0,0)
+new = (0,4,3,5,1,1,1)
+assert fronts(old,7,6) == (690,{(12,0):16})
+assert fronts(new,10,9)[0] == 347760
+answer = fronts(new,13,8)
+assert answer == (475440,{(13,8):160,(14,7):144,(15,6):288,
+                           (16,5):192,(17,4):120,(19,3):96})
+print(answer)
+
+# Coefficient sum including all named actions, even clipped steps.
+poly = Counter({new:1})
+for i in range(8):
+    nxt = Counter()
+    for d,n in poly.items():
+        for u in U:
+            nxt[sub(d,u)] += n
+    poly = nxt
+    assert sum(poly.values()) == 13**(i+1)
+assert poly[(0,)*7] == 475440
+\end{Verbatim}
+\clearpage
+\section{反馈策略、区别词与周转资金}\label{sec:feedback-check}
+反馈函数的第 $j$ 项表示仅第 $j$ 个坐标可能有缺口的世界，零值表示无需继续处理。读数相同的世界进入同一递归分支。后半段逐批检查供方先支出再收款。
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1.0]
+def feasible(d,h):
+    if not any(d):
+        return True
+    if max(d)>2*h:
+        return False
+    for u in U[:7]:
+        y = sub(d,u)
+        levels = set(y)-{0}
+        if all(feasible(tuple(r if r==l else 0 for r in y),h-1)
+               for l in levels):
+            return True
+    return False
+assert not feasible((4,)*4,3) and feasible((4,)*4,4)
+
+bits = list(product((0,1),repeat=3))
+words = Counter(next(j+2 for j in range(3) if x[j]!=y[j])
+                for x,y in combinations(bits,2))
+assert words == {2:16,3:8,4:4}
+base = (3,3,2,6,1)
+hit = Counter()
+for k,w,p,b,m in product((3,6),(3,6),(2,1),(6,12),(1,2)):
+    q = min(6,k,b//p,m*w)
+    fund,cash = b,w
+    for _ in range(m):
+        cash -= Q(q,m)
+        assert cash >= 0
+        fund -= p*Q(q,m)
+        cash += p*Q(q,m)
+        assert fund >= 0
+    if q==6:
+        hit[sum(x!=y for x,y in zip(base,(k,w,p,b,m)))] += 1
+assert hit == {3:4,4:4,5:1}
+assert Q(1,6)-Q(1,10)-Q(2,5) == Q(-1,3)
+assert sum(Q(1,2)**i for i in range(6)) == Q(63,32)
+print('All checks passed.',words,hit)
+\end{Verbatim}
+上述检查覆盖两个距离直方图、三组基准路径数、六个非支配点、定理~\ref{thm:diag} 中单项缺口在总量反馈下的三轮不可行性与四轮可行性，以及 $32$ 组现金时序。其余逐项核验可按正文各表重建。正文与附录的数值均为模型计量单位。
+
+\chapter{隐藏通道的两种复算方法}\label{app:channels}
+\section{按剩余缺口计算最大成功类型数}\label{sec:channel-count}
+初始缺口 $(4,2,0,0)$ 有十二个不同排列。单项动作 $s$ 写成 $ss$，双项写成 $st$。各通道按编号出现次数扣减缺口，最低为零。新缺口 $r$ 的读数为 $8-\max_k r_k$。
+
+将多重集 $D$ 经动作 $a$ 更新后按读数 $o$ 分为 $D_{a,o}$，保留重数。零轮时只计全零向量。各分支独立选取后续策略，最大成功类型数满足
+\[
+ M_0(D)=\sum_{r\in D}\Ind_{\{r=0\}},\qquad
+ M_{h+1}(D)=\max_{a\in A}\sum_{o:D_{a,o}\ne\varnothing}M_h(D_{a,o}).
+\]
+将本附录两段代码依次合为一个 UTF-8 文本，用 Python 3.9 或更新版本运行，保留断言。每行依次输出轮数、按正文表列顺序排列的成功数和行最大值。
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=0.84]
+from collections import Counter, defaultdict
+from functools import lru_cache
+from itertools import permutations, product
+assert __debug__
+
+channels = '1234'
+actions = '11 22 33 44 12 34 24'.split()
+start = tuple(sorted(set(permutations((4, 2, 0, 0)))))
+assert len(start) == 12
+
+def after(rows, a, h):
+    groups = defaultdict(list)
+    for d in rows:
+        r = tuple(max(0, x-a.count(k)) for x,k in zip(d, channels))
+        groups[8-max(r)].append(r)
+    return sum(best(tuple(sorted(g)), h-1) for g in groups.values())
+
+@lru_cache(None)
+def best(rows, h):
+    if h == 0:
+        return rows.count((0, 0, 0, 0))
+    return max(after(rows, a, h) for a in actions)
+
+expected = {3: (2,)*4 + (1,)*3, 4: (7,)*4 + (8,)*3, 5: (12,)*7}
+for h, row in expected.items():
+    counts = tuple(after(start, a, h) for a in actions)
+    assert counts == row
+    print(h, counts, max(counts))
+\end{Verbatim}
+
+\clearpage
+\section{按累计投入重建极大成功集合}\label{sec:channel-sets}
+从 $B=U,z=0$ 出发，各通道累计投入在 4 截断。按第~\ref{ch:bounds} 节的递推，以读数 $Y_{ij}(z)=\min(8,4+z_i,6+z_j)$ 划分类型。固定首动作时仅限制根节点，后续各节点仍可选全部七个动作。
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1.0]
+U = frozenset(i+j for i,j in permutations(channels, 2))
+zero = (0, 0, 0, 0)
+
+def read(t, z):
+    i, j = map(int, t)
+    return min(8, 4+z[i-1], 6+z[j-1])
+
+@lru_cache(None)
+def covers(B, z, h, menu=tuple(actions)):
+    if h == 0:
+        return {frozenset(t for t in B if read(t, z) == 8)}
+    pool = set()
+    for a in menu:
+        w = tuple(min(4, x+a.count(k)) for x,k in zip(z, channels))
+        groups = defaultdict(set)
+        for t in B:
+            groups[read(t, w)].add(t)
+        choices = [covers(frozenset(g), w, h-1) for g in groups.values()]
+        for branch in product(*choices):
+            pool.add(frozenset().union(*branch))
+    return {s for s in pool if not any(s < t for t in pool)}
+
+for h, row in expected.items():
+    for a, n in zip(actions, row):
+        assert max(map(len, covers(U, zero, h, (a,)))) == n
+family = covers(U, zero, 4)
+sizes = Counter(map(len, family))
+assert sizes == {5: 4, 6: 4, 7: 40, 8: 7}
+c0 = frozenset('12 13 14 21 23 24 31 42'.split())
+c1 = frozenset('13 24 31 32 34 41 42 43'.split())
+assert c0 in family and c1 in family and c0 | c1 == U
+witness = {'12 13 24': c0, '14': frozenset('12 13 14 24 31 41 42 43'.split()),
+           '23': frozenset('13 21 23 24 31 32 34 42'.split()),
+           '34': frozenset('12 21 23 24 31 32 34 43'.split())}
+for reports, s in witness.items():
+    assert s in family and len(s) == 8
+    assert all(t in s and t[::-1] in s for t in reports.split())
+print(len(family), sorted(sizes.items()))
+\end{Verbatim}
+
+三、四、五轮的最大成功类型数依次为 $2,8,12$。四轮的 $55$ 个极大集合中，大小为 $5,6,7,8$ 的分别有 $4,4,40,7$ 个。最后一组断言核对第~\ref{ch:signal} 节的六种报告。每个所列集合同时覆盖报告对应的两个有序类型和另外六个类型，故其条件成功率为 $q+6(1-q)/10$。
+
+\chapter{文献来源、原文定位与理论接续}
+\label{app:sources}
+
+文献~\cite{GHit,GFactor} 的定位沿用原稿所列标签。下表右栏给出本文的定义和论证位置。两轮有限模型的输入与复算分别见文献~\cite{R1,R2} 所指的本文定义和附录。
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}
+\toprule
+来源文献 & 原文定位 & 本稿调用与扩展\\
+\midrule
+\endfirsthead
+\toprule
+来源文献 & 原文定位 & 本稿调用与扩展\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+《率与商》\cite{G} & \mbox{\footnotesize\texttt{thm:saturated-quotient}} & 用演化饱和构造最粗稳定商，见定理~\ref{thm:joint}。\\
+有限命中~\cite{GHit} & \mbox{\footnotesize\texttt{chap:lhts}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:measurement}}\hspace{0.65em}\mbox{\footnotesize\texttt{chap:tph}}\hspace{0.65em}\mbox{\footnotesize\texttt{lem:projection}} & 本文的分量记录、下降界与方向覆盖见第~\ref{sec:lhts-example}~节，换基误差见第~\ref{ch:uncertain}~章。\\
+有限命中~\cite{GHit} & \mbox{\footnotesize\texttt{chap:graph}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:finitehit}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:prune}} & 本文采用冻结图上的有限命中判据，见第~\ref{sec:lhts-example}~节“有限命中与不可达证书”。\\
+观察条件化~\cite{GFactor} & \mbox{\footnotesize\texttt{prop:factor}} & 用引理~\ref{lem:factor} 判定指定输出能否经观察映射因子化。\\
+市场参与~\cite{E} & \mbox{\footnotesize\texttt{chap:capacity-transfer}}\hspace{0.65em}\mbox{\footnotesize\texttt{cor:constraint-governance-transfer}} & 在产能约束松弛的前提下辨别互补稀缺。\\
+分配治理~\cite{E2} & \mbox{\footnotesize\texttt{thm:update-invariance}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:markov-preservation}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:example-equilibrium}} & 按制度更新核查既有权利、随机任务商与纠错博弈。\\
+权利边界~\cite{E3} & \mbox{\footnotesize\texttt{prop:old-rights}} & 区分新增规则与已经成立的义务。\\
+规范竞技~\cite{E4} & \mbox{\footnotesize\texttt{lem:rank-conflict}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:rank-dag}} & 检验不同任务的局部比较能否同时保持。\\
+有限修复~\cite{E5} & \mbox{\footnotesize\texttt{def:coverage}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:all-finite}} & 从单步覆盖条件推至有限轨迹，核对修复残差。\\
+资格保护~\cite{E6} & \mbox{\footnotesize\texttt{ch:example}} & 核对错账、复核和补偿的有限实例。\\
+认知探索~\cite{X} & \mbox{\footnotesize\texttt{thm:independent}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:pay}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:exclude}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:bundle}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:noninterference}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:delivery}} & 区分第四功能、过程合同与排除读数，核查资源、非干扰及实际交付。\\
+认知探索~\cite{X} & \mbox{\footnotesize\texttt{thm:example}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:knowledge}}\hspace{0.65em}\mbox{\footnotesize\texttt{prop:stable}}\hspace{0.65em}\mbox{\footnotesize\texttt{thm:main}} & 以三人共同计划和知识递推为起点，考察联合任务的持续可行性。\\
+\end{longtable}
+\endgroup
+
+本文在上述工作基础上给出统一的稳定商、不确定正交基下的命中与辨识条件、联动距离及计数复核、提前开放的跨期分解、持续可行集与反馈实例。附录~\ref{app:code} 与附录~\ref{app:channels} 可分别独立复算，仅用 Python 标准库，无需另取数据文件、程序包或求解器。
+
+% 原稿所用版本的检索记录，行号仅适用于当时的文本。
+% Gao Zheng（高政）. G 框架扩展文稿合并本. \sourcelabel{G_Framework_Plus.txt}。本文所引为项目内文本，使用行号及章节双重定位。
+% 任务测试的演化饱和与最粗任务充分商，第 444124--444172 行。LHTS 分量登记与测量误差，第 447410--447461 行。TPH 轨迹族与正交覆盖，第 447574--447641 行。G-HIT 冻结图、有限命中与保解剪枝，第 447741--447813 行。因子化判据，第 450511--450527 行。
+% 后 AI 经济学项目合并本. \sourcelabel{ai_economics.txt}。所用版本包含《市场参与的形式系统》《后 AI 转型中的分配传导失灵与可核验治理》《偏好多样性、权利边界与可兑现分配》《规范竞技、多元评价与共同权利底线》《生产条件重构与有限工程修复的形式系统》《防作弊约束下的可循环参与经济》六篇。
+% 生产能力松弛与互补稀缺，第 713--833、1133--1158 行。权利迁移与经济任务商，第 9250--9289、9361--9418 行。纠错博弈，第 9667--9740 行。多元比较与分配修复，第 11789--11822、14479--14532 行。错账与复核实例，第 16861--17045 行。
+% Gao Zheng（高政）. 认知与探索的平等参与式分配——后 AI 时代从生产能力解放到人类认知能力解放的制度构造. 2026-12-14. \sourcelabel{cognition_exploration_participation_formal_system.tex}。
+% 该独立稿以项目七篇形式系统为基础。四功能反模型，第 304--341 行。过程合同与排除读数，第 439--541 行。资源、非干扰与交付，第 645--881 行。三人共同计划，第 991--1149 行。知识递推、稳定性和总定理，第 1155--1392 行。
+\clearpage
+\begin{thebibliography}{99}
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\small\raggedright
+\interlinepenalty=10000
+\setlength{\itemsep}{4pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+\hypersetup{filecolor=blue,runcolor=blue}
+\def\UrlFont{\ttfamily\footnotesize}
+\renewcommand{\urlunderscore}{\mbox{\ttfamily\char95}}
+
+\bibitem{G}
+Gao Zheng（高政）. 《率与商：G 框架语义微积分与传统微积分之间的同伦映射形式系统》. 2026-09-12.
+\newblock 收录于 Gao, Z. (2026). \emph{Meta-Mathematical Theory based on Pan-Logic Analysis and Pan-Iterative Analysis (GaoZheng G-Framework) and the Principal-Bundle-Based Generalized Noncommutative Lie Algebra (GaoZheng G-Algebra) 中文工作笔记}. Version v5.2. Zenodo.
+\newblock \href{https://github.com/CTaiDeng/GAlgebraPlus/blob/v4.3.0/project_docs/G_Framework/notebook_tex_v5.2/20260912_gframework_rate_quotient_semantic_calculus_traditional_calculus_homotopy_mapping_formal_system.tex}{单篇源文稿（TeX）}。原文定位见附录~\ref{app:sources}。
+\newblock 文集 DOI \href{https://doi.org/10.5281/zenodo.22739417}{\nolinkurl{10.5281/zenodo.22739417}}。\href{https://zenodo.org/records/22739417}{Zenodo 记录 22739417}。
+\newblock 任务测试的演化饱和与最粗任务充分商见 \sourcelabel{thm:saturated-quotient}。
+
+\bibitem{GHit}
+Gao Zheng（高政）. 《曲率、任务商与受控能力释放：G 框架同伦修复、有限命中与可审计智能形式系统》. 2026-09-28.
+\newblock LHTS 分量登记与测量误差见 \sourcelabel{chap:lhts}、\sourcelabel{thm:measurement}，TPH 轨迹族与正交覆盖见 \sourcelabel{chap:tph}、\sourcelabel{lem:projection}，G-HIT 冻结图、有限命中与保解剪枝见 \sourcelabel{chap:graph}、\sourcelabel{thm:finitehit}、\sourcelabel{thm:prune}。
+\newblock 本文对应第~\ref{sec:lhts-example}~节及第~\ref{ch:uncertain}~章。
+
+\bibitem{GFactor}
+Gao Zheng（高政）. 《任务商、类型展开与观察条件化：G 框架逻辑--现实接口、反身治理与现实回读形式系统》. 2026-09-28.
+\newblock 任务输出的因子化判据见 \sourcelabel{prop:factor}。
+\newblock 本文对应引理~\ref{lem:factor}。
+
+\bibitem{E}
+Gao Zheng（高政）. 《市场参与的形式系统：参与式分配、能者多得与最小救济的演化机制》\nobreak. 2026-09-29.\par\nobreak
+源文稿~\href{run:../tex1/market_participation_formal_system.tex}{\nolinkurl{docs/tex1/market_participation_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+\newblock 生产能力松弛与互补稀缺见 \sourcelabel{chap:capacity-transfer}、\sourcelabel{cor:constraint-governance-transfer}。
+
+\bibitem{E2}
+Gao Zheng（高政）. 《后 AI 转型中的分配传导失灵与可核验治理：参与式分配、贡献激励、真实退出与最小救济的条件性扩展》\nobreak. 2026-10-13.\par\nobreak
+源文稿~\href{run:../tex2/market_participation_governance_supplement.tex}{\nolinkurl{docs/tex2/market_participation_governance_supplement.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+\newblock 权利迁移、经济任务商与纠错博弈见 \sourcelabel{thm:update-invariance}、\sourcelabel{thm:markov-preservation}、\sourcelabel{thm:example-equilibrium}。
+
+\bibitem{E3}
+Gao Zheng（高政）. 《偏好多样性、权利边界与可兑现分配：不依赖控制者个人善意的市场参与制度及其条件性证明》\nobreak. 2026-10-14.\par\nobreak
+源文稿~\href{run:../tex3/preference_rights_institution_formal_system.tex}{\nolinkurl{docs/tex3/preference_rights_institution_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+\newblock 既有义务与新规则见 \sourcelabel{prop:old-rights}。
+
+\bibitem{E4}
+Gao Zheng（高政）. 《规范竞技、多元评价与共同权利底线：后 AI 参与经济的条件性制度构造与证明》\nobreak. 2026-10-17.\par\nobreak
+源文稿~\href{run:../tex4/normative_competition_plural_standards_formal_system.tex}{\nolinkurl{docs/tex4/normative_competition_plural_standards_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+\newblock 多元比较见 \sourcelabel{lem:rank-conflict}、\sourcelabel{thm:rank-dag}。
+
+\bibitem{E5}
+《生产条件重构与有限工程修复的形式系统：分配复形、共同安全核心与理想吸收的相对同调》\nobreak. 原稿未署作者及日期。\par\nobreak
+源文稿~\href{run:../tex5/production_conditions_finite_repair_formal_system.tex}{\nolinkurl{docs/tex5/production_conditions_finite_repair_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+\newblock 分配修复的单步覆盖与有限轨迹归纳见 \sourcelabel{def:coverage}、\sourcelabel{thm:all-finite}。
+
+\bibitem{E6}
+Gao Zheng（高政）. 《可循环参与服务的资格保护：真实履约、收益兑现与最小制度修复的条件性形式系统》\nobreak. 2026-11-09.\par\nobreak
+源文稿~\href{run:../tex6/human_participation_anticheat_minimal_repair_formal_system.tex}{\nolinkurl{docs/tex6/human_participation_anticheat_minimal_repair_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+\newblock 错账、复核与补偿实例见 \sourcelabel{ch:example}。
+
+\bibitem{X}
+Gao Zheng（高政）. 《认知与探索的平等参与式分配：后 AI 时代从生产能力解放到人类认知能力解放的制度构造》\nobreak. 2026-12-14.\par\nobreak
+源文稿~\href{run:../tex8/cognition_exploration_participation_formal_system.tex}{\nolinkurl{docs/tex8/cognition_exploration_participation_formal_system.tex}}\quad\mbox{\hyperref[app:sources]{原文定位}}。
+\newblock 四功能反模型见 \sourcelabel{thm:independent}，过程合同与排除读数见 \sourcelabel{thm:pay}、\sourcelabel{thm:exclude}，资源、非干扰与交付见 \sourcelabel{thm:bundle}、\sourcelabel{thm:noninterference}、\sourcelabel{thm:delivery}，三人共同计划见 \sourcelabel{thm:example}，知识递推、稳定性和总定理见 \sourcelabel{thm:knowledge}、\sourcelabel{prop:stable}、\sourcelabel{thm:main}。
+
+\bibitem{R1}
+《科研商空间与社会商空间的演化充分任务》. 第一轮有限模型，2026-12-19.
+\newblock 四项容量及动作见定义~\ref{def:first}，路径计数、反馈决策与区别词的复算见附录~\ref{sec:path-counts}、\ref{sec:feedback-check}。
+
+\bibitem{R2}
+《科研复核与独立探索的联合检验》. 第二轮有限模型，2026-12-19.
+\newblock 七维排程与敏感性见附录~\ref{app:results}，距离、路径计数与分批结算的复算见附录~\ref{sec:distance-check} 至~\ref{sec:feedback-check}。
+\end{thebibliography}
+\end{CJK*}
+\end{document}
